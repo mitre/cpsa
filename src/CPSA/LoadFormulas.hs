@@ -126,6 +126,7 @@ data Mode
   = RoleSpec
   | UnusedVars
   | Liberal
+  | RuleSpec
 
 -- Load a single security goal, a universally quantified formula
 -- Returns the goal and the antecedent with position information.
@@ -146,6 +147,12 @@ loadImplication sig md _ prot g vars (L pos [S _ "implies", a, c]) =
   do
     antec <- loadCheckedConj sig md pos prot vars vars a
     (g, vc) <- loadConclusion sig pos prot g vars c
+    case md of
+      RuleSpec -> 
+        case [p | (_, forms) <- vc, (p, Component _ _) <- forms] of
+          p : _ -> fail (shows p "component not allowed in rule conclusion")
+          []    -> return ()
+      _ -> return ()
     let f (evars, form) = (evars, map snd form)
     let consq = map f vc        -- Expunge position info
     let goal =
@@ -213,6 +220,9 @@ loadCheckedConj sig UnusedVars pos prot vars unbound x =
   loadUsedVars sig pos prot vars unbound x
 loadCheckedConj sig Liberal pos prot vars unbound x =
   loadLiberalVars sig pos prot vars unbound x
+-- loadRule used to use UnusedVars so proceed the same way here
+loadCheckedConj sig RuleSpec pos prot vars unbound x = 
+  loadUsedVars sig pos prot vars unbound x
 
 --- Load a conjunction of atomic formulas and ensure the formula is
 --- role specific.
@@ -334,40 +344,41 @@ loadPrimary sig _ _ kvars (L pos [S _ "=", x, y]) =
   do
     t <- loadTerm sig kvars False x
     t' <- loadTerm sig kvars False y
-    case isStrdVar t == isStrdVar t' of
+    case isStrdVar t == isStrdVar t' &&
+          isIndxTerm t == isIndxTerm t' of
       True -> return (pos, Equals t t')
       False -> fail (shows pos "Sort mismatch in equality")
 loadPrimary sig _ _ kvars (L pos [S _ "component", x, y]) =
   do
     t <- loadTerm sig kvars False x
     t' <- loadTerm sig kvars False y
-    case isStrdVar t || isStrdVar t' of
-      True -> fail (shows pos "Strand variable in component formula")
+    case isStrdVar t || isStrdVar t' || isIndxTerm t || isIndxTerm t' of
+      True -> fail (shows pos "Strand variable or index in component formula")
       False -> return (pos, Component t t')
 loadPrimary sig _ _ kvars (L pos [S _ "non", x]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     return (pos, Non t)
 loadPrimary sig _ _ kvars (L pos [S _ "pnon", x]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     return (pos, Pnon t)
 loadPrimary sig _ _ kvars (L pos [S _ "uniq", x]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     return (pos, Uniq t)
 loadPrimary sig _ _ kvars (L pos [S _ "uniq-at", x, y, z]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     t' <- loadNodeTerm sig kvars y z
     return (pos, UniqAt t t')
 loadPrimary sig _ _ kvars (L pos [S _ "ugen", x]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     return (pos, Ugen t)
 loadPrimary sig _ _ kvars (L pos [S _ "ugen-at", x, y, z]) =
   do
-    t <- loadAlgTerm sig kvars x
+    t <- loadAtomTerm sig kvars x
     t' <- loadNodeTerm sig kvars y z
     return (pos, UgenAt t t')
 loadPrimary sig _ _ kvars (L pos [S _ "gen-st", x]) =
@@ -428,8 +439,12 @@ loadPrimary sig _ p kvars (L pos [S _ "p", Q _ name, x, ht]) =
   do
     r <- lookupRole pos p name
     t <- loadStrdTerm sig kvars x
-    h <- loadTerm sig kvars False ht
-    return (pos, Length r t h)
+    h <- loadIndxTerm sig kvars ht
+    case intOfIndex h of 
+      Just i | i > 0 && i <= length (rtrace r) -> 
+        return (pos, Length r t h)
+      Just _ -> fail (shows pos "Bad length")
+      Nothing -> fail (shows pos "Index is variable, not integer")
 loadPrimary sig _ p kvars (L pos [S _ "p", Q _ name, Q var x, y, z]) =
   do
     r <- lookupRole pos p name
@@ -459,6 +474,14 @@ loadAlgTerm sig ts x =
       True -> fail (shows (annotation x) "Expecting an algebra term")
       False -> return t
 -- Load a term and make sure it does not have sort strd, or indx
+
+loadAtomTerm :: MonadFail m => Sig -> [Term] -> SExpr Pos -> m Term
+loadAtomTerm sig ts x = 
+  do 
+    t <- loadTerm sig ts False x 
+    case isAtom t of 
+      True -> return t
+      False -> fail (shows (annotation x) "Expecting an atom")
 
 loadAlgChanTerm :: MonadFail m => Sig -> [Term] -> SExpr Pos -> m Term
 loadAlgChanTerm sig ts x =
@@ -499,7 +522,10 @@ loadIndxTerm sig ts x =
       True -> return t
       False ->
         case isIndxConst t of
-          True -> return t
+          True -> 
+            case intOfIndex t of 
+              Just i | i >= 0 -> return t
+              _ -> fail (shows (annotation x) "Expecting a non-negative indx value")
           False -> fail (shows (annotation x) "Expecting an indx variable")
 
 -- Load a term and make sure it describes a node

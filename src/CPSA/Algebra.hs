@@ -90,6 +90,7 @@ module CPSA.Algebra (name, alias,
     isLocnSort,
     isIndxVar,
     isIndxConst,
+    isIndxTerm,
     intOfIndex,
     termsWellFormed,
     occursIn,
@@ -580,6 +581,9 @@ isIndxVar _ = False
 isIndxConst :: Term -> Bool
 isIndxConst (Y _) = True
 isIndxConst _ = False
+
+isIndxTerm :: Term -> Bool
+isIndxTerm t = isIndxVar t || isIndxConst t
 
 intOfIndex :: Term -> Maybe Int
 intOfIndex (Y q) = Just q

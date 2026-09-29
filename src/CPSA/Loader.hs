@@ -770,7 +770,7 @@ loadRule :: MonadFail m => Sig -> Prot -> Gen -> Pos ->
             [SExpr Pos] -> m (Gen, Rule)
 loadRule sig prot g pos (S _ name : x : xs) =
   do
-    (g, goal, _) <- loadSentence sig UnusedVars pos prot g x
+    (g, goal, _) <- loadSentence sig RuleSpec pos prot g x
     comment <- alist [] xs      -- Ensure remaining is an alist
     return (g, Rule { rlname = name,
                       rlgoal = goal,

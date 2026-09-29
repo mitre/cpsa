@@ -516,8 +516,12 @@ step p h sref ks m oseen n seen todo toobig (ReductStable lk : reducts) =
               then modifyIORef' sref
                      ((label lk, content lk, prob (content lk)) :)
               else return ()
-            wrt p h (commentPreskel lk [] []
-                     (if optGlobalShapes p then Candidate else Shape) Nada "")
+            let ns = unrealized (content lk)
+            let kind = if null ns then 
+                          if optGlobalShapes p then Candidate else Shape
+                       else Fringe
+            wrt p h (commentPreskel lk [] ns kind Nada "")
+                     --(if optGlobalShapes p then Candidate else Shape) Nada "")
       -- z ("unseen", label lk) $
             step p h sref ks m oseen n seen todo toobig reducts
 
@@ -686,7 +690,7 @@ fast p h ks m n (lk : todo) =
                    Gnl kids -> (length kids, kids))
       let msg = show len ++ " in cohort"
       let shape = (case red of
-                     Stable -> Shape
+                     Stable -> if null ns then Shape else Fringe
                      Crt _ -> Ordinary
                      Gnl _ -> Ordinary)
       wrt p h (commentPreskel lk [] ns shape Nada msg)

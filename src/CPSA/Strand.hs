@@ -1134,6 +1134,8 @@ data Gist = Gist
       gpnon :: [Term],   -- A list of penetrator non-originating terms
       gunique :: [Term], -- A list of uniquely-originating terms
       guniqgen :: [Term], -- A list of uniquely-generated terms
+      gauth :: [Term],   -- A list of auth channels
+      gconf :: [Term],   -- A list of conf channels
       gabsent :: [(Term, Term)], -- A list of absent terms
       ggenSt :: [Term],  -- A list of terms for generated states
       gfacts :: [Fact],  -- A list of facts
@@ -1146,6 +1148,8 @@ data Gist = Gist
       npnon :: !Int,     -- Number of penetrator non-originating terms
       nunique :: !Int,   -- Number of uniquely-originating terms
       nuniqgen :: !Int,  -- Number of uniquely-generating terms
+      nauth :: !Int,     -- Number of auth channels
+      nconf :: !Int,     -- Number of conf channels
       nabsent :: !Int,   -- Number of absent terms
       ngenSt :: !Int,    -- Number of generated states
       nfacts :: !Int,    -- Number of facts
@@ -1161,6 +1165,8 @@ mkGist k =
            gpnon = gpnon,
            gunique = gunique,
            guniqgen = guniqgen,
+           gauth = gauth,
+           gconf = gconf,
            gabsent = gabsent,
            ggenSt = ggenSt,
            gfacts = gfacts,
@@ -1173,6 +1179,8 @@ mkGist k =
            npnon = length gpnon,
            nunique = length gunique,
            nuniqgen = length guniqgen,
+           nauth = length gauth,
+           nconf = length gconf,
            nabsent = length gabsent,
            ngenSt  = length ggenSt,
            nfacts = length gfacts,
@@ -1188,6 +1196,8 @@ mkGist k =
       gpnon = kpnon k
       gunique = kunique k
       guniqgen = kuniqgen k
+      gauth = kauth k
+      gconf = kconf k
       gabsent = kabsent k
       ggenSt = kgenSt k
       gfacts = kfacts k
@@ -1258,6 +1268,8 @@ sameSkyline g g' =
     npnon g == npnon g' &&
     nunique g == nunique g' &&
     nuniqgen g == nuniqgen g' &&
+    nauth g == nauth g' &&
+    nconf g == nconf g' &&
     nabsent g == nabsent g' &&
     ngenSt g == ngenSt g' &&
     nfacts g == nfacts g' &&
@@ -1398,12 +1410,15 @@ checkFacts g g' (_, e) perm =
 checkOrigs :: Gist -> Gist -> (Gen, Env) -> Bool
 checkOrigs g g' env =
     not (null
-         [ env''''' |
-           env' <- checkOrig env (gnon g) (gnon g'),
-           env'' <- checkOrig env' (gpnon g) (gpnon g'),
-           env''' <- checkOrig env'' (gunique g) (gunique g'),
-           env'''' <- checkOrig env''' (guniqgen g) (guniqgen g'),
-           env''''' <- checkAbs env'''' (gabsent g) (gabsent g')])
+         [ env7 |
+           env1 <- checkOrig env (gnon g) (gnon g'),
+           env2 <- checkOrig env1 (gpnon g) (gpnon g'),
+           env3 <- checkOrig env2 (gunique g) (gunique g'),
+           env4 <- checkOrig env3 (guniqgen g) (guniqgen g'),
+           -- checkOrig works for channel assumptions too
+           env5 <- checkOrig env4 (gauth g) (gauth g'),  
+           env6 <- checkOrig env5 (gconf g) (gconf g'),
+           env7 <- checkAbs env6 (gabsent g) (gabsent g')])
 
 -- Try all permutations as done above
 checkOrig :: (Gen, Env) -> [Term] -> [Term] -> [(Gen, Env)]
@@ -3797,9 +3812,13 @@ fmatchList _ _ _ = []
 
 fmatch :: Term -> FTerm -> (Gen, Env) -> [(Gen, Env)]
 fmatch z (FSid s) e =
-  strdMatch z s e
+  if isStrdVar z then strdMatch z s e else []
 fmatch t (FTerm t') e =
-  match t t' e
+  if isStrdVar t then []
+  else if isIndxVar t || isIndxConst t then
+         if isIndxVar t' || isIndxConst t' then match t t' e else []
+  else if isIndxVar t' || isIndxConst t' then []
+  else match t t' e
 
 -- Equality
 geq :: [Term] -> Term -> Term -> Sem
@@ -3837,10 +3856,10 @@ geq ebvs t t' _ (g, e)
 --}
 
 gcomponent :: Term -> Term -> Sem
-gcomponent t t' k (g, e) =
-    let result = foldl (\ges cmpt -> (geq [] t cmpt k (g, e)) ++ ges)
+gcomponent t t' _ (g, e) =
+    let result = foldl (\ges cmpt -> match t cmpt (g, e) ++ ges)
                  []
-                 (components t') in
+                 (components (instantiate e t')) in
     --    z ("> " ++ (show (length result))) result
     result
 
@@ -4556,7 +4575,7 @@ ureq rule x y k (g, e)
       u = if matched e x
           then instantiate e x
           else x
-      v = if matched e x
+      v = if matched e y
           then instantiate e y
           else y
 

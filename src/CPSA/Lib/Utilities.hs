@@ -57,7 +57,7 @@ replaceNth _ n _
 
 maybeNth :: [a] -> Int -> Maybe a
 maybeNth as i =
-    case i < L.length as of
+    case i >= 0 && i < L.length as of
       True -> Just (as !! i)
       False -> Nothing
 
