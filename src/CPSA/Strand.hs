@@ -4451,7 +4451,7 @@ urugenAt rule t (z, ht) k (g, e) =
     (_, _, Nothing) ->
         Failing ("In rule " ++ rule ++ ", ugen-at did not get an index")
     (True, Just s, Just i)
-      | elem (t', [(s, i)]) (korig k) -> Some (k, (g, e))
+      | elem (t', [(s, i)]) (kugen k) -> Some (k, (g, e))
       | not $ isAtom t'               -> None
       | i >= height (strandInst k s)  ->
           None                  -- Definitely None, since any
