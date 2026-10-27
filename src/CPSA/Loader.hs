@@ -453,12 +453,13 @@ transitionIndices c =
       loop so_far i (_ : c')        = loop so_far (i+1) c'
 
       subseqSend _ _ []             = Nothing
-      subseqSend j ch ((In (ChMsg _ _ _)) : c')
-                                    = subseqSend (j+1) ch c'
-      subseqSend j ch ((Out (ChMsg ct ch' _)) : c')
-          | ch == ch'               = Just j
+      subseqSend j ch ((In (ChMsg ct _ _)) : c')
           | ct == Locn              = subseqSend (j+1) ch c'
           | otherwise               = Nothing
+      subseqSend j ch ((Out (ChMsg ct ch' _)) : c')
+          | ct /= Locn              = Nothing
+          | ch == ch'               = Just j
+          | otherwise               = subseqSend (j+1) ch c'
       subseqSend _ _ (_ : _)        = Nothing
 
 loadCritSecs :: MonadFail m => [SExpr Pos] -> m [(Int, Int)]

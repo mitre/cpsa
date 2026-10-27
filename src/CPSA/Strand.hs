@@ -4494,7 +4494,7 @@ urconf rule t k (g, e) =
   case matched e t of
     True
       | elem t' (kconf k) -> Some (k, (g, e))
-      | not $ isAtom t' -> None
+      | not $ isChan t' -> None
       | otherwise -> Some (k', (g, e))
         where
           k' = newPreskel
@@ -4513,7 +4513,7 @@ urauth rule t k (g, e) =
   case matched e t of
     True
       | elem t' (kauth k) -> Some (k, (g, e))
-      | not $ isAtom t' -> None
+      | not $ isChan t' -> None
       | otherwise -> Some (k', (g, e))
         where
           k' = newPreskel
@@ -5201,7 +5201,7 @@ rlconf name t k (g, e) =
   case matched e t of
     True
       | elem t' (kconf k) -> [(k, (g, e))]
-      | not $ isAtom t' -> []
+      | not $ isChan t' -> []
       | otherwise ->
         [(k', (g, e))]
         where
@@ -5221,7 +5221,7 @@ rlauth name t k (g, e) =
   case matched e t of
     True
       | elem t' (kauth k) -> [(k, (g, e))]
-      | not $ isAtom t' -> []
+      | not $ isChan t' -> []
       | otherwise ->
         [(k', (g, e))]
         where
