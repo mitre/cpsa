@@ -221,7 +221,7 @@ options =
       Option [] ["generalize"] (NoArg Generalize)
       "use generalization instead of global shape check",
       Option [] ["no-deorig"] (NoArg NoDeorig)
-      "disable the deorigination augmentation fix (known to introduce incompleteness)",
+      "disable deorigination alternatives (known to introduce incompleteness)",
       Option [] ["small-escape-sets"] (NoArg SmallEscapeSets)
       "use the original, narrower escape-set check instead of treating every variable outside the pov as free (also re-enables end-of-step thinning)",
       Option ['a'] ["algebra"]  (ReqArg Algebra "STRING")

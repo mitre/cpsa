@@ -18,7 +18,7 @@ data Options = Options {
       optTryYoungNodesFirst :: Bool, -- True when visiting young nodes first
       optGoalsSat :: Bool , -- True when goals satisfied stops tree expansion
       optGlobalShapes :: Bool,  -- True when doing global shape check
-      optDeorig :: Bool,        -- True when deorigination augmentation fix on
+      optDeorig :: Bool,        -- True when deorigination alternatives on
       optSmallEscapeSets :: Bool, -- True when using the original, narrower
                                    -- escape-set check instead of treating
                                    -- variables outside the pov as free

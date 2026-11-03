@@ -308,7 +308,7 @@ data Mode = Mode
       visitOldStrandsFirst :: Bool,
       reverseNodeOrder :: Bool,
       globalShapes :: Bool,     -- generalization = listener deletion only
-      deorig :: Bool,           -- deorigination augmentation fix on
+      deorig :: Bool,           -- deorigination alternatives on
       smallEscapeSets :: Bool } -- True => use the original, narrower
                                 -- escape-set check instead of treating
                                 -- variables outside the pov as free
@@ -622,7 +622,7 @@ solveNode mode ectx k a ct pos eks n t escape =
     mgs $ filterProgress k $ cons ++ augs ++ lsns ++ dhs
     where
       thin = cohortThin mode
-      cons = contractions ectx thin k ct pos eks n t escape cause
+      cons = contractions ectx (deorig mode) thin k ct pos eks n t escape cause
       augs = augmentations ectx (deorig mode) thin k ct pos eks n escape cause
       lsns = addListeners ectx thin k ct pos eks n t escape cause
       dhs = theDHSubcohort ectx thin k a ct pos eks n escape cause
@@ -736,16 +736,71 @@ perms alist range (s:domain) =
 -- Contractions
 
 -- Contract the critical message at the given position.
-contractions :: EscapeContext -> Bool -> Preskel -> CMT -> Place -> [Term] -> Node -> ChMsg ->
+contractions :: EscapeContext -> Bool -> Bool -> Preskel -> CMT -> Place -> [Term] -> Node -> ChMsg ->
                 Set CMT -> Cause -> [(Preskel, [Sid])]
-contractions ectx thin k ct pos eks n t escape cause =
+contractions ectx deorig thin k ct pos eks n t escape cause =
     [ kphi' |
            let anc = cmtAncestors t pos,
-           subst <- solve escape anc (gen k, emptySubst) ++
-                    constSolve (gen k, emptySubst) ct,
+           subst0 <- solve escape anc (gen k, emptySubst) ++
+                     constSolve (gen k, emptySubst) ct,
+           subst <- if deorig then contractionDeoriginations k subst0
+                    else [subst0],
            (k', n, phi, subst') <- contract thin k n cause subst,
            maybeSolved ectx ct pos eks escape k' n subst' (kabsent k),
            kphi' <- filterSolvedAfterRules ectx ct pos eks escape n subst' (kabsent k) (k', phi) ]
+
+-- A contraction can make a previously unconstrained output equal to a
+-- uniquely originating value.  Before skeletonization rejects the new
+-- origination, offer refinements that receive the value earlier instead.
+-- Keep the original contraction too; all candidates still pass through
+-- contract's ordinary skeletonization and homomorphism checks.
+contractionDeoriginations :: Preskel -> (Gen, Subst) -> [(Gen, Subst)]
+contractionDeoriginations k subst =
+    nubSnd (subst : repair [] subst)
+    where
+      repair repaired gs@(_, sigma) =
+          case conflicts sigma of
+            [] -> [gs]
+            (u, origins) : _ ->
+                [ result |
+                  (s, i, c) <- origins,
+                  notElem (u, (s, i)) repaired,
+                  In inT <- take i c,
+                  sub <- S.toList
+                      (cmFoldCarriedTerms (flip S.insert) S.empty
+                          (cmSubstitute sigma inT)),
+                  gs'@(_, sigma') <- cmtUnify sub (TM u) gs,
+                  -- A successful repair supplies a reception before i.
+                  -- Any remaining origination must therefore be earlier.
+                  let c' = map (evtMap $ substitute sigma') c,
+                  case originationPos (substitute sigma' u) c' of
+                    Nothing -> True
+                    Just j -> j < i,
+                  result <- repair ((u, (s, i)) : repaired) gs' ]
+
+      -- Original origination nodes must be preserved.  Account for all
+      -- parent unique terms that the substitution identifies with u.
+      -- If none had an origin, any single new origin may be retained.
+      conflicts sigma =
+          [ (u, removable) |
+            u <- L.nub (kunique k),
+            let u' = substitute sigma u,
+            let fixed = L.nub
+                    [ n | (v, ns) <- korig k,
+                          substitute sigma v == u', n <- ns ],
+            let origins =
+                    [ (s, i, c) |
+                      (s, instance') <- zip [0..] (insts k),
+                      let c = trace instance',
+                      let c' = map (evtMap $ substitute sigma) c,
+                      Just i <- [originationPos u' c'] ],
+            let removable =
+                    if null fixed then
+                        if length origins > 1 then origins else []
+                    else
+                        [ origin | origin@(s, i, _) <- origins,
+                                   notElem (s, i) fixed ],
+            not (null removable) ]
 
 constSolve :: (Gen, Subst) -> CMT -> [(Gen, Subst)]
 constSolve subst ct =
