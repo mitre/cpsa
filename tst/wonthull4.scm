@@ -1,6 +1,9 @@
 (herald wonthull4 (bound 14))
 ;;;  Wonthull 4: Derived from wonthull2 using mesg vars
 
+;;;  Init POV is expected to have infinite number of shapes with
+;;;  deorigination into mesg vars.
+
 (defprotocol wonthull2 basic
   (defrole init (vars (a name) (x1 x2 x3 x4 text))
     (trace

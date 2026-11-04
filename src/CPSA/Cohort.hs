@@ -908,17 +908,22 @@ receivedAtAll ct past (_, subst) =
 
 -- Keep the originating substitution and, when the critical term is not
 -- received anywhere, also offer alternatives that bind a received
--- subterm to the critical term and fold it within the escape set
--- (generating the missing reception).
+-- subterm to the critical term or an escape-set member and fold it within
+-- the escape set.  A message variable may need to receive an entire escape
+-- ciphertext: binding it to the critical term first would lose that option
+-- (and can require a cyclic substitution during folding).
 deoriginate :: CMT -> Set CMT -> Trace -> (Gen, Subst) -> [(Gen, Subst)]
 deoriginate ct escape past subst
     | receivedAtAll ct past subst = [subst]   -- already received; nothing to add
     | otherwise =
-        subst :                               -- keep the originating option
+        nubSnd $ subst :                      -- keep the originating option
         [ s' |
           In inT <- past,
-          sub <- S.toList (cmFoldCarriedTerms (flip S.insert) S.empty inT),
-          s  <- cmtUnify sub ct subst,        -- receive the critical term
+          sub <- S.toList (cmFoldCarriedTerms (flip S.insert) S.empty
+                              (cmSubstitute (snd subst) inT)),
+          target <- S.toList (S.insert ct escape),
+          s  <- cmtUnify sub target subst,
+          receivedAtAll ct past s,
           s' <- cowt ct escape past [s] ]     -- pull it within the escape set
 
 -- Terms considered for binding with the carried terms in an outbound

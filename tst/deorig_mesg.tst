@@ -1,6 +1,8 @@
+
 (herald deorig-mesg)
 
 (comment "CPSA 4.4.9")
+
 (comment "All input read from tst/deorig_mesg.scm")
 
 (defprotocol deorig-mesg basic
@@ -25,10 +27,26 @@
   (traces ((send (enc x k)) (recv x)))
   (label 0)
   (unrealized (0 1))
-  (dead)
   (maps ((0) ((k k) (x x))))
   (origs (x (0 0)))
-  (comment "empty cohort"))
+  (comment "1 in cohort - 1 not yet seen"))
+
+(defskeleton deorig-mesg
+  (vars (x text) (k akey))
+  (defstrand init 2 (x x) (k k))
+  (defstrand resp 2 (x (enc x k)) (y x))
+  (precedes ((0 0) (1 0)) ((1 1) (0 1)))
+  (non-orig (invk k))
+  (uniq-orig x)
+  (operation nonce-test (added-strand resp 2) x (0 1) (enc x k))
+  (strand-map 0)
+  (traces ((send (enc x k)) (recv x)) ((recv (enc x k)) (send x)))
+  (label 1)
+  (parent 0)
+  (realized)
+  (shape)
+  (maps ((0) ((k k) (x x))))
+  (origs (x (0 0))))
 
 (comment "Nothing left to do")
 
@@ -54,7 +72,7 @@
   (non-orig (invk k))
   (uniq-orig z)
   (traces ((send (enc z k)) (recv z)) ((recv (enc z k)) (send z)))
-  (label 1)
+  (label 2)
   (realized)
   (shape)
   (maps ((0 1) ((k k) (z z))))

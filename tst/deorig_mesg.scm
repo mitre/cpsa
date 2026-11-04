@@ -1,5 +1,10 @@
 (herald deorig-mesg)
 
+;; CPSA-003 regression: both input skeletons must produce a shape.
+;; The search must bind resp's received mesg variable to (enc z k),
+;; rather than first binding it to z and then trying to fold z into
+;; its own encryption.  The second input supplies the intended witness.
+
 (defprotocol deorig-mesg basic
   (defrole init
     (vars (k akey) (x text))
