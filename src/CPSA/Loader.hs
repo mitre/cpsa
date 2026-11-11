@@ -209,22 +209,12 @@ loadRole sig gen pos (S _ name :
       let r = mkRole name vs c ns as us gs b d h comment prios reverseSearch
 
       let pr = pr_t { preruleCs = stateSegs,
-                      preruleTrans = transitionIndices c,
                       preruleFacts = facts,
                       preruleGensts = genstates,
                       preruleAssumes = assumes }
 
---         let (gen', transRls) = transRules sig gen r (transitionIndices c)
---         -- :: Gen -> Role -> [Int] -> (Gen, [Rule])
---         let (gen'', csRls) = csRules sig gen' r cs
---         let (gen''', gsRls) = genStateRls sig gen'' r genstates
---         let (genFour, factRls) = genFactRls sig gen''' r facts
-
       case roleWellFormed r of
-        Return () -> return (gen, r, pr
-                           --  (gsRls ++ csRls ++ transRls),
-                           --  factRls
-                            )
+        Return () -> return (gen, r, pr)
         Fail msg -> fail (shows pos $ showString "Role not well formed: " msg)
 loadRole _ _ pos _ = fail (shows pos "Malformed role")
 
@@ -239,7 +229,6 @@ varsSeen vs t =
     all (flip elem vs) (addVars [] t)
 
 data PreRules = PreRules { preruleCs      :: [(Int,Int)],
-                           preruleTrans   :: [(Int,Int)],
                            preruleFacts   :: [SExpr Pos],
                            preruleGensts  :: [SExpr Pos],
                            preruleAssumes :: [SExpr Pos],
@@ -250,7 +239,6 @@ data PreRules = PreRules { preruleCs      :: [(Int,Int)],
 
 emptyPreRules :: PreRules
 emptyPreRules = PreRules { preruleCs = [],
-                           preruleTrans = [],
                            preruleFacts = [],
                            preruleGensts = [],
                            preruleAssumes = [],
@@ -394,38 +382,6 @@ balancedStores c =
       --}
 
 
--- Given a trace, return a list of pairs of indices.  The first member
--- of each pair is the index of a state event.  If the state event is
--- a stor, then the second member is equal to the first.  If the state
--- event is a load, then there is a matching stor in the state
--- segment, and the second member is its index.
-
-transitionIndices :: Trace -> [(Int, Int)]
-transitionIndices c =
-    reverse $ loop [] 0 c
-    where
-      loop so_far _ [] = so_far
-      loop so_far i ((Out (ChMsg ct _ _)) : c')
-           | ct == Locn              = loop ((i,i) : so_far) (i+1) c'
-           | otherwise              = loop so_far (i+1) c'
-      loop so_far i ((In (ChMsg ct ch _)) : c')
-           | ct == Locn              =
-               case subseqSend (i+1) ch c' of
-                 Just j             -> loop ((i,j) : so_far) (i+1) c'
-                 Nothing            -> loop so_far (i+1) c'
-           | otherwise              = loop so_far (i+1) c'
-      loop so_far i (_ : c')        = loop so_far (i+1) c'
-
-      subseqSend _ _ []             = Nothing
-      subseqSend j ch ((In (ChMsg ct _ _)) : c')
-          | ct == Locn              = subseqSend (j+1) ch c'
-          | otherwise               = Nothing
-      subseqSend j ch ((Out (ChMsg ct ch' _)) : c')
-          | ct /= Locn              = Nothing
-          | ch == ch'               = Just j
-          | otherwise               = subseqSend (j+1) ch c'
-      subseqSend _ _ (_ : _)        = Nothing
-
 loadCritSecs :: MonadFail m => [SExpr Pos] -> m [(Int, Int)]
 loadCritSecs [] = return []
 loadCritSecs (L pos [(N _ i), (N _ j)] : rest)
@@ -435,117 +391,6 @@ loadCritSecs (L pos [(N _ i), (N _ j)] : rest)
           pairs <- loadCritSecs rest
           return ((i,j) : pairs)
 loadCritSecs s = fail ("loadCritSecs:  Malformed int pairs: " ++ (show s))
-
-stateSegments :: Trace -> [(Int,Int)]
-stateSegments c =
-    findSegments [] 0 c
-    where
-      -- findSegments soFar index c
-      -- is called when the original trace has the state segments
-      -- soFar that are completed *before* index, and the tail c of
-      -- the original trace remains to be explored.
-      
-      findSegments soFar _ [] = soFar
-                                
-      findSegments soFar i (In (ChMsg ct _ _) : c)
-          | ct == Locn          = findLower soFar i (i+1) c
-          | otherwise           = findSegments soFar (i+1) c
-
-      findSegments soFar i ((Out (ChMsg ct _ _)) : c)
-          | ct == Locn          = findUpper soFar i (i+1) c
-          | otherwise           = findSegments soFar (i+1) c
-
-      findSegments soFar i (_ : c) =
-          findSegments soFar (i+1) c
-
-      findLower soFar i j [] = (i,j-1) : soFar
-                               
-      findLower soFar i j (In (ChMsg ct _ _) : c')
-          | ct == Locn           = findLower soFar i (j+1) c'
-          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
-                                  
-      findLower soFar i j (In _ : c') = findSegments ((i,j-1) : soFar) (j+1) c'
-
-      findLower soFar i j (Out m : c') = findUpper soFar i j (Out m : c')
-
-      findUpper soFar i j [] = (i,j-1) : soFar
-
-      findUpper soFar i j (Out (ChMsg ct _ _) : c')
-          | ct == Locn           = findUpper soFar i (j+1) c'
-          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
-                                  
-      findUpper soFar i j (Out _ : c') = findSegments ((i,j-1) : soFar) (j+1) c'
-
-      findUpper soFar i j (In m : c') = findSegments ((i,j-1) : soFar) j (In m : c')
-
-{--      -- findEnd soFar i j bool c
-
-      -- is called where the original trace has the state segments
-      -- soFar that are completed *before* i, and there is a state
-      -- segment that began at i and may still extend; we are
-      -- currently inspecting index j which is the start of the
-      -- unexplored suffix c; the boolean flag is True if we're in the
-      -- upper storing part of the state segment, and False in the
-      -- lower loading part.
-
-      findEnd soFar i j _ [] = (i,j-1) : soFar
-                                     
-      findEnd soFar i j False ((In (ChMsg ch _)) : c')
-          | isLocn ch           = findEnd soFar i (j+1) False c'
-          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
-      findEnd soFar i j False ((Out (ChMsg ch _)) : c')
-          | isLocn ch           = findEnd soFar i (j+1) True c'
-          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
-                                  
-      findEnd soFar i j True (In m : c') =
-          findSegments ((i,j-1) : soFar) j (In m : c')
-      findEnd soFar i j True (Out (ChMsg ch _) : c') 
-          | isLocn ch           = findEnd soFar i (j+1) True c'
-          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
-              
-      findEnd soFar i j _ (_ : c') =
-          findSegments ((i,j-1) : soFar) (j+1) c'
---}
-                       
-      
-
-{-    findSegments [] 0 c
-    where
-      findSegments soFar _ [] = soFar
-      findSegments soFar i ((Out _) : c) =
-          findSegments soFar (i+1) c
-      findSegments soFar i ((In (Plain _)) : c) =
-          findSegments soFar (i+1) c
-      findSegments soFar i ((In (ChMsg ch _)) : c)
-          | isLocn ch           = findEnd soFar i (i+1) c False
-          -- the flag False means that no Outs have yet been observed
-          | otherwise            = findSegments soFar (i+1) c
-
-      -- findEnd scans for the end of the segment starting at start.
-      -- i is always the index of the start of c in the full trace.
-      -- The boolean flag is False until Outs have been observed.
-
-      findEnd soFar start i [] _                         = (start,(i-1)) : soFar
-
-      findEnd soFar start i ((In (Plain _)) : c) _       =
-          findSegments ((start,(i-1)) : soFar) (i+1) c
-      findEnd soFar start i ((Out (Plain _)) : c) _      =
-          findSegments ((start,(i-1)) : soFar) (i+1) c
-      findEnd soFar start i c@((In (ChMsg _ _)) : _) True =
-          findSegments ((start,(i-1)) : soFar)  i c
-                       
-      -- in the previous case we save the start of c for findSegments
-      -- to decide what to do.
-
-      findEnd soFar start i ((In (ChMsg ch _)) : c) False
-          | isLocn ch           = findEnd soFar start(i+1) c False
-          | otherwise           = findSegments ((start,(i-1)) : soFar) (i+1) c
-      findEnd soFar start i ((Out (ChMsg ch _)) : c) _
-          | isLocn ch           = findEnd soFar start (i+1) c True
-          | otherwise           = findSegments ((start,(i-1)) : soFar) (i+1) c
-
---}
-
 
 failwith :: MonadFail m => String -> Bool -> m ()
 failwith msg test =
@@ -582,10 +427,6 @@ hasLocn rl =
 initPreRuleCS :: MonadFail m => Sig -> Gen -> Prot -> Role -> PreRules -> m (Gen, [Rule])
 initPreRuleCS sig gen _ rl pr =
     return (csRules sig gen rl (preruleCs pr))
-
-initPreRulesTrans :: MonadFail m => Sig -> Gen -> Prot -> Role -> PreRules -> m (Gen, [Rule])
-initPreRulesTrans sig gen _ rl pr =
-    return (transRls sig gen rl (preruleTrans pr))
 
 initPreRulesFacts :: MonadFail m => Sig -> Gen -> Prot -> Role -> PreRules -> m (Gen, [Rule])
 initPreRulesFacts sig gen _ rl pr =
@@ -669,12 +510,11 @@ initRules sig g prot prs =
     -- Must generate neqRules, factRules, assumeRules, relyRules,
     -- guarRules, cheqRules, and,
     -- if b is true, the state rules:
-    -- transRules, genStateRules, csRules, and the omnipresent state
+    -- genStateRules, csRules, and the omnipresent state
     -- rules for
     -- scissors, cake, (inv) shears, and interruptions
 
     -- let (g',neqs) = neqRules sig g in
-    -- let (g'', trans) = transRules g' in
     let anyState = any (\(rl,_) -> hasLocn rl) prs in
     do
       --let (g1, const) = constRule sig g
@@ -698,14 +538,13 @@ initRules sig g prot prs =
 
       -- Now here are the ones for states
 
-      (g,trRls) <- iterPreRules initPreRulesTrans sig g prot prs
       (g,csRls) <- iterPreRules initPreRuleCS sig g prot prs
       (g,gsRls) <- iterPreRules initPreRulesGensts sig g prot prs
 
       return (g,
                neqs ++ -- const ++ 
                     fixedStateRls ++ fcRls ++
-                    asRls ++ trRls ++ csRls ++ gsRls,
+                    asRls ++ csRls ++ gsRls,
                rlRls ++ grRls ++ cqRls)
 
 {--

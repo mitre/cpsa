@@ -3343,7 +3343,7 @@ satisfy (Component t t') _ = gcomponent t t'
 satisfy (Commpair n n') _ = gcommpair n n'
 satisfy (SameLocn n n') _ = gsamelocn n n'
 satisfy (StateNode n) _ = gstateNode n
-satisfy (Trans (t, t')) _ = gafact "trans" [t, t']
+satisfy (Trans n) _ = gtrans n
 satisfy (LeadsTo n n') _ =
     \k ge ->
         do
@@ -3480,12 +3480,11 @@ skelToConj g k =
       confForms = [ Conf t | t <- kconf k ]
       authForms = [ Auth t | t <- kauth k ]
 
-      -- Facts. The internal "trans" fact is skipped (the displayer
-      -- skips it too). A fact argument may reference a strand (FSid),
-      -- which we map to that strand's variable; ordinary terms (FTerm)
-      -- pass through unchanged.
+      -- User facts, including facts named "trans".  A fact argument may
+      -- reference a strand (FSid), which we map to that strand's variable;
+      -- ordinary terms (FTerm) pass through unchanged.
       factForms = [ AFact name (map ftermTerm fts)
-                  | Fact name fts <- kfacts k, name /= "trans" ]
+                  | Fact name fts <- kfacts k ]
         where ftermTerm (FSid s)  = sv !! s
               ftermTerm (FTerm t) = t
 
@@ -3721,6 +3720,26 @@ nodeMatch (z, t) (s, j) (g, e) =
                      True -> strdMatch z s (g, e)
                      False -> [])
         Nothing -> []
+
+-- Structural transition semantics, independent of application facts.
+transitionNodes :: Preskel -> [Node]
+transitionNodes k =
+    [ (s, i)
+    | (s, inst) <- zip [0..] (insts k)
+    , i <- transitionPositions (trace inst)
+    ]
+
+gtrans :: NodeTerm -> Sem
+gtrans n k ge@(_, e) =
+    case nodeLookup e n of
+      Just p
+        | p `elem` transitions -> [ge]
+        | otherwise -> []
+      Nothing -> do
+        p <- transitions
+        nodeMatch n p ge
+    where
+      transitions = transitionNodes k
 
 -- Non-origination
 ggnon :: Term -> Sem
@@ -4238,7 +4257,7 @@ urwt rule (Component t t') =
 urwt rule (Commpair n n') = urcommpair rule n n'
 urwt rule (SameLocn n n') = ursamelocn rule n n'
 urwt rule (StateNode n) = urstateNode rule n
-urwt rule (Trans (t,t')) = urafact rule "trans" [t, t']
+urwt rule (Trans n) = urtrans rule n
 urwt rule (LeadsTo n n') =
     uconjoin rule [(Commpair n n'), (Prec n n'), (StateNode n)]
     -- Commpair and StateNode n entails StateNode n' too
@@ -4619,6 +4638,15 @@ ursamelocn rule n n' k (g, e) =
             (_,_) -> None
       (_,_) -> Failing ("In rule " ++ rule ++ ", same-locn did not get two node terms")
 
+-- Unary rules cannot choose between multiple transition nodes.
+urtrans :: String -> NodeTerm -> URewrite
+urtrans rule n k ge =
+    case rtrans rule n k ge of
+      [] -> None
+      [(k', ge')] -> Some (k', ge')
+      _ -> Failing ("In rule " ++ rule ++
+                    ", trans requires a branching choice of transition node")
+
 urstateNode :: String -> NodeTerm -> URewrite
 urstateNode rule n k (g, e) =
     case nodeLookup e n of
@@ -4816,7 +4844,7 @@ rwt rule (Component t t') =
 rwt rule (Commpair n n') = rcommpair rule n n'
 rwt rule (SameLocn n n') = rsamelocn rule n n'
 rwt rule (StateNode n) = rstateNode rule n
-rwt rule (Trans (t,t')) = rafact rule "trans" [t, t']
+rwt rule (Trans n) = rtrans rule n
 rwt rule (LeadsTo n n') =
     \k ge ->
         do
@@ -5344,6 +5372,24 @@ rsamelocn name n n' k (g, e) =
             ([c],[c']) -> req name c c' k (g, e)
             (_,_) -> []
       (_,_) -> error ("In rule " ++ name ++ ", same-locn did not get two node terms")
+
+-- A conclusion can select an existing transition on an established
+-- strand, but cannot extend a strand or identify locations to create one.
+-- Unassigned logical indices are matched; assigned symbolic indices are
+-- resolved through req so substitutions reach the candidate and environment.
+rtrans :: String -> NodeTerm -> Rewrite
+rtrans rule n@(z, t) k ge@(_, e) =
+    case strdLookup e z of
+      Just s | s >= 0 && s < nstrands k -> do
+        i <- transitionPositions (trace $ insts k !! s)
+        (k', ge') <-
+            if matched e t then req rule t (indxOfInt i) k ge
+            else do
+              ge' <- nodeMatch n (s, i) ge
+              return (k, ge')
+        ge'' <- gtrans n k' ge'
+        return (k', ge'')
+      _ -> []
 
 rstateNode :: String -> NodeTerm -> Rewrite
 rstateNode name n k (g, e) =

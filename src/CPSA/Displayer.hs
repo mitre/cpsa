@@ -290,13 +290,7 @@ displayPOV (Just _) = [S () "Some"]
 --}
 
 displayFacts :: Context -> [Fact] -> [SExpr ()]
-displayFacts ctx =
-    foldr
-    (\(Fact name fs) soFar -> 
-         case name of
-           "trans" -> soFar
-           _ -> (L () (S () name : map (displayFterm ctx) fs)) : soFar)
-    []
+displayFacts ctx = map (displayFact ctx)
 
 displayFact :: Context -> Fact -> SExpr ()
 displayFact ctx (Fact name fs) =

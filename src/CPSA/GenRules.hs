@@ -144,24 +144,6 @@ constRule sig g =
          [([],[Equals v1 v2])]) in
     (g4, [r])-}
 
-transRls :: Sig -> Gen -> Role -> [(Int,Int)] -> (Gen, [Rule])
-transRls sig g rl =
-    L.foldl
-     (\(g, rs) pair ->
-          let (g', r) = f g pair in
-          (g', r : rs))
-     (g, [])
-     where
-       f g (i,j) =
-           let (g', z) = newVar sig g "z" "strd" in
-           ruleOfClauses sig g' ("trRl_" ++ (rname rl) ++ "-at-" ++ (show i))
-             [z]
-             [(Length rl z (indxOfInt (j+1)))]
-             [                  --one disjunct
-              ([],              -- no existentially bound vars
-               [(Trans (z, (indxOfInt i)))] -- one conjunct
-               )]
-
 -- Suppose that start is the index of the first event in a state
 -- sequence, and end is the index of the last event in it.
 -- If there are no loads, then return Right start since this is the

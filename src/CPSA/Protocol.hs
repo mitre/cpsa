@@ -8,7 +8,8 @@
 
 module CPSA.Protocol (Event (..), evtCm, evtTerm, evtChan, evtMap, evt,
     inbnd, outbnd, evtIsLoad, evtIsStor, evtIsState,
-    Trace, tterms, locnsUnique, originates, originationPos,
+    Trace, tterms, locnsUnique, stateSegments, transitionPositions,
+    originates, originationPos,
     generates, generationPos, firstOccursPos,
     acquiredPos, gainedPos, genGainedPos, usedPos, insPrecedeOuts,
     Role, rname, rvars, rtrace, rnon, rpnon, runique, runiqgen, rabsent,
@@ -172,6 +173,67 @@ locnsUnique ((Out (ChMsg ct ch _)) : c') =
       checkStores c' _ = locnsUnique c'
 
 locnsUnique (_ : c') = locnsUnique c'
+
+-- Inclusive state-segment bounds, in reverse trace order.  A segment is
+-- a sequence of loads followed by stores; communication or a load after
+-- a store starts a new segment.
+stateSegments :: Trace -> [(Int,Int)]
+stateSegments c =
+    findSegments [] 0 c
+    where
+      -- findSegments soFar index c
+      -- is called when the original trace has the state segments
+      -- soFar that are completed *before* index, and the tail c of
+      -- the original trace remains to be explored.
+
+      findSegments soFar _ [] = soFar
+
+      findSegments soFar i (In (ChMsg ct _ _) : c)
+          | ct == Locn          = findLower soFar i (i+1) c
+          | otherwise           = findSegments soFar (i+1) c
+
+      findSegments soFar i ((Out (ChMsg ct _ _)) : c)
+          | ct == Locn          = findUpper soFar i (i+1) c
+          | otherwise           = findSegments soFar (i+1) c
+
+      findSegments soFar i (_ : c) =
+          findSegments soFar (i+1) c
+
+      findLower soFar i j [] = (i,j-1) : soFar
+
+      findLower soFar i j (In (ChMsg ct _ _) : c')
+          | ct == Locn           = findLower soFar i (j+1) c'
+          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
+
+      findLower soFar i j (In _ : c') = findSegments ((i,j-1) : soFar) (j+1) c'
+
+      findLower soFar i j (Out m : c') = findUpper soFar i j (Out m : c')
+
+      findUpper soFar i j [] = (i,j-1) : soFar
+
+      findUpper soFar i j (Out (ChMsg ct _ _) : c')
+          | ct == Locn           = findUpper soFar i (j+1) c'
+          | otherwise           = findSegments ((i,j-1) : soFar) (j+1) c'
+
+      findUpper soFar i j (Out _ : c') = findSegments ((i,j-1) : soFar) (j+1) c'
+
+      findUpper soFar i j (In m : c') = findSegments ((i,j-1) : soFar) j (In m : c')
+
+-- Transition positions in the current instantiated trace prefix.  Every
+-- store qualifies; a load qualifies only when this segment writes to its
+-- location.  Location comparison does not unify or inspect payloads.
+transitionPositions :: Trace -> [Int]
+transitionPositions tr =
+    concatMap transitions (reverse $ stateSegments tr)
+    where
+      transitions (start, end) =
+          [ i | (i, event) <- events, isTransition event ]
+          where
+            events = zip [start..] (take (end - start + 1) $ drop start tr)
+            written = [ loc | (_, Out (ChMsg Locn loc _)) <- events ]
+            isTransition (Out (ChMsg Locn _ _)) = True
+            isTransition (In (ChMsg Locn loc _)) = loc `elem` written
+            isTransition _ = False
 
 -- The set of terms in a trace.
 tterms :: Trace -> [Term]
