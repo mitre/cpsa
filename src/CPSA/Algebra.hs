@@ -1694,7 +1694,7 @@ unifyTermLists [] [] s = [s]
 unifyTermLists (t : u) (t' : u') s =
     do
       s' <- unifyChase t t' s
-      unifyTermLists u u' s'
+      if acyclicSubst (snd s') then unifyTermLists u u' s' else []
 unifyTermLists _ _ _ = []
 
 unifyGroup :: Group -> Group -> GenSubst -> [GenSubst]
