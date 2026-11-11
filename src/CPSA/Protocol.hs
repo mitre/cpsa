@@ -8,7 +8,7 @@
 
 module CPSA.Protocol (Event (..), evtCm, evtTerm, evtChan, evtMap, evt,
     inbnd, outbnd, evtIsLoad, evtIsStor, evtIsState,
-    Trace, tterms, originates, originationPos,
+    Trace, tterms, locnsUnique, originates, originationPos,
     generates, generationPos, firstOccursPos,
     acquiredPos, gainedPos, genGainedPos, usedPos, insPrecedeOuts,
     Role, rname, rvars, rtrace, rnon, rpnon, runique, runiqgen, rabsent,
@@ -136,6 +136,42 @@ evtIsState evt = evtIsLoad evt || evtIsStor evt
 -- A trace is a list of events.  The terms in the trace are
 -- stored in causal order.
 type Trace = [Event]
+
+-- Within a state segment, loads and stores separately use distinct locations.
+locnsUnique :: Trace -> Bool
+locnsUnique [] = True
+locnsUnique ((In (ChMsg ct ch _)) : c') =
+    if ct == Locn
+    then
+        checkLoads c' [ch]
+    else
+        locnsUnique c'
+    where
+      checkLoads ((In (ChMsg ct ch _)) : c') seen =
+          if ct == Locn
+          then
+              not (ch `elem` seen) &&
+              checkLoads c' (ch : seen)
+          else
+              locnsUnique c'
+      checkLoads c' _ = locnsUnique c'
+
+locnsUnique ((Out (ChMsg ct ch _)) : c') =
+    if ct == Locn
+    then
+        checkStores c' [ch]
+    else locnsUnique c'
+    where
+      checkStores ((Out (ChMsg ct ch _)) : c') seen =
+          if ct == Locn
+          then
+              not (ch `elem` seen) &&
+              checkStores c' (ch : seen)
+          else
+              locnsUnique c'
+      checkStores c' _ = locnsUnique c'
+
+locnsUnique (_ : c') = locnsUnique c'
 
 -- The set of terms in a trace.
 tterms :: Trace -> [Term]

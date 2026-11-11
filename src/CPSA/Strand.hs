@@ -887,6 +887,7 @@ constituentModInv atom t =
 
 preskelWellFormed :: Preskel -> Bool
 preskelWellFormed k =
+    all (locnsUnique . trace) (insts k) &&
     varSubset (knon k) terms &&
     varSubset (kpnon k) terms &&
     all nonCheck (knon k) &&
@@ -926,6 +927,8 @@ traceWellFormed k =
 verbosePreskelWellFormed :: MonadFail m => Preskel -> m ()
 verbosePreskelWellFormed k =
     do
+      failwith "strand trace has multiple loads or stors on same locn"
+                   $ all (locnsUnique . trace) (insts k)
       failwith "a variable in non-orig is not in some trace"
                    $ varSubset (knon k) terms
       failwith "a variable in pen-non-orig is not in some trace"

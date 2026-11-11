@@ -376,42 +376,6 @@ balancedStores c =
 --}
 
 
-locnsUnique :: Trace -> Bool
-locnsUnique [] = True
-locnsUnique ((In (ChMsg ct ch _)) : c') =
-    if ct == Locn
-    then
-        checkLoads c' [ch]
-    else
-        locnsUnique c'
-    where
-      checkLoads ((In (ChMsg ct ch _)) : c') seen =
-          if ct == Locn
-          then 
-              not (ch `elem` seen) &&
-              checkLoads c' (ch : seen)
-          else
-              locnsUnique c'
-      checkLoads c' _ = locnsUnique c'
-                        
-locnsUnique ((Out (ChMsg ct ch _)) : c') =
-    if ct == Locn
-    then
-        checkStores c' [ch]
-    else locnsUnique c'
-    where
-      checkStores ((Out (ChMsg ct ch _)) : c') seen =
-          if ct == Locn
-          then 
-              not (ch `elem` seen) &&
-              checkStores c' (ch : seen)
-          else
-              locnsUnique c'
-      checkStores c' _ = locnsUnique c'
-
-locnsUnique (_ : c') = locnsUnique c'
-    
-
 {-- 
     check c []
     where
