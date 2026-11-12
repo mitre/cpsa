@@ -20,7 +20,16 @@ compactView :: Handle -> Config -> [Preskel] -> IO ()
 compactView h config preskels =
     do
       let (width, height, es) = draw config preskels
-      hPutStrLn h $ show $ docRoot config width height es
+      let legend = "?: realized shape candidate awaiting global shape checking."
+      let hasCandidates = any shapeCandidate preskels
+      let legendWidth = fromIntegral (length legend) * font config * 0.6
+      let legendText = mc "text"
+                       [("x", showL (mx config)),
+                        ("y", showL (height + font config))] legend
+      let width' = if hasCandidates then max width (legendWidth + 2 * mx config) else width
+      let height' = if hasCandidates then height + 2 * font config else height
+      let es' = if hasCandidates then es ++ [legendText] else es
+      hPutStrLn h $ show $ docRoot config width' height' es'
       hClose h
       return ()
 

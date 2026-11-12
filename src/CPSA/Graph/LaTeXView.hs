@@ -41,7 +41,7 @@ writeLnPreskel h m pp k s =
               writeItem h m pp (protSrc k)
               hPutStrLn h "\\end{verbatim}"
         Just _ -> return ()
-      hPutStrLn h (showString "\n\\paragraph{Label " $ shows (label k) "}\n")
+      hPutStrLn h ("\n\\paragraph{Label " ++ displayLabel k ++ "}\n")
       hPutStrLn h (show (matrix k))
       hPutStrLn h "\n\\begin{verbatim}"
       writeItem h m pp (preskelSrc k)

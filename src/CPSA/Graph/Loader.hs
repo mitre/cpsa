@@ -13,7 +13,8 @@
 
 module CPSA.Graph.Loader (Preskel, Dir (..), Vertex, protocol, role, env,
                           inst, part, lastVertex, vertices, Node, vnode,
-                          strands, label, parent, seen, unrealized, shape, noSkel,
+                          strands, label, displayLabel, parent, seen, unrealized,
+                          shape, shapeCandidate, noSkel,
                           empty, realized, rulesApply, protSrc, preskelSrc, initial,
                           strand, pos, leadstosuccs, prev, next, msg, aborted, 
                           dead, dir, succs, preds, State, loadFirst, loadNext)
@@ -37,6 +38,7 @@ data Preskel = Preskel
       initial :: [Vertex],      -- The initial node in each strand
       unrealized :: Maybe [Vertex], -- Nodes not realized if available
       shape :: Bool,            -- Is preskel a shape?
+      shapeCandidate :: Bool,   -- Is the shape marker provisional?
       empty :: Bool,            -- Does preskel have an empty cohort?
       realized :: Bool,         -- Is preskel realized?
       rulesApply :: Bool,           -- Is preskel closed under rules?
@@ -46,6 +48,10 @@ data Preskel = Preskel
       protSrc :: SExpr Pos,     -- Source for the protocol
       preskelSrc :: SExpr Pos } -- Source for this preskeleton
     deriving Show
+
+-- Keep display annotations separate from numeric identifiers and link targets.
+displayLabel :: Preskel -> String
+displayLabel k = show (label k) ++ if shapeCandidate k then "?" else ""
 
 instance Eq Preskel where
     k0 == k1 = label k0 == label k1
@@ -265,6 +271,10 @@ loadInsts s pos p tag revInsts _ xs =
       let heights = map (length . trace) insts
       unrealized <- loadNodes heights (assoc "unrealized" xs)
       let shape = maybe False (const True) (assoc "shape" xs)
+      let shapeCandidate =
+              case assoc "shape" xs of
+                Just [S _ "candidate"] -> True
+                _ -> False
       let empty = elem "empty cohort" (qassoc "comment" xs)
       let realized = maybe False (const True) (assoc "realized" xs)
       let rulesApply = elem "Not closed under rules" (qassoc "comment" xs)
@@ -292,6 +302,7 @@ loadInsts s pos p tag revInsts _ xs =
                              initial = initial,
                              unrealized = unrealized',
                              shape = shape,
+                             shapeCandidate = shapeCandidate,
                              empty = empty,
                              realized = realized,
                              rulesApply = rulesApply,

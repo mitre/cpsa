@@ -106,10 +106,12 @@ data ButtonKind
     | Realized                  -- realized but not a shape
 
 -- A button that displays a preskeleton
-kbutton :: Config -> Float -> Float -> ButtonKind -> Int -> Element
-kbutton conf x y kind label =
-    mc "text" attrs (show label)
+kbutton :: Config -> Float -> Float -> ButtonKind -> Bool -> Int -> Element
+kbutton conf x y kind candidate label =
+    if candidate then tooltip "Shape candidate; not yet confirmed by global checking" [button]
+    else button
     where
+      button = mc "text" attrs (show label ++ if candidate then "?" else "")
       attrs = [("x", showL x), ("y", showL y), ("style", props style),
                ("onclick", onclick conf label)]
       style = italic kind [("text-anchor", "middle"), ("fill", color kind)]

@@ -49,7 +49,8 @@ header addScript cmts ks =
      " </style>"]
     ++ maybeScript addScript ++
     ["</head>",
-     "<body>"]
+     "<body>",
+     "<p>?: realized shape candidate awaiting global shape checking.</p>"]
 
 maybeScript :: Bool -> [String]
 maybeScript False = []
@@ -160,6 +161,7 @@ kdrawer h conf margin pp tid (t:ts) =
       let id = label k
       hPutStr h $ "<p id=\"" ++ itemid id ++ "\">Item"
       anchor h (\_ -> treeid tid) id
+      if shapeCandidate k then hPutStr h "?" else return ()
       case parent k of
         Nothing -> return ()
         Just p ->
@@ -249,7 +251,7 @@ body h conf margin pp k s =
               hPutSExpr h margin pp (protSrc k)
         Just _ -> return ()
       hPutStrLn h ""
-      hPutStrLn h $ show $ mc "p" [] ("Item " ++ show (label k))
+      hPutStrLn h $ show $ mc "p" [] ("Item " ++ displayLabel k)
       hPutStrLn h ""
       let (width, height, es) = skel conf k
       hPutStrLn h $ show $ docRoot conf width height (defs conf : es)

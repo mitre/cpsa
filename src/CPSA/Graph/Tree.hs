@@ -309,7 +309,7 @@ folddup f z t =
 
 button :: Config -> Float -> Float -> Bool -> Tree -> Element
 button conf x y dup t =
-    kbutton conf x y kind (label (vertex t))
+    kbutton conf x y kind (shapeCandidate (vertex t)) (label (vertex t))
     where
       kind =
           case (alive t, dup) of

@@ -108,7 +108,7 @@ title conf k =
     where
       (w, _) = dim conf (strands k) 0
       (_, y) = npos conf snd (0, (-1))
-      content = protocol k ++ " " ++ show (label k)
+      content = protocol k ++ " " ++ displayLabel k
       header = text conf (w / 2) y (content ++ annotation)
       annotation =
           case unrealized k of
