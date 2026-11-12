@@ -1,0 +1,16 @@
+;; Regression context: CPSA 4.4.9 accepted invalid wrapped index constants.
+;; Required behavior: Reject zero role lengths and negative node positions; accept valid controls.
+
+(herald "wrapped negative node position")
+
+(defprotocol index-node-position basic
+  (defrole r
+    (vars (a text))
+    (trace (send a))))
+
+(defskeleton index-node-position
+  (vars (a text))
+  (defstrand r 1 (a a))
+  (goals
+    (forall ((z strd))
+      (implies (p "r" z 1) (state-node z (idx -1))))))

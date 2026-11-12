@@ -1,0 +1,1 @@
+tst/regressions/index-bounds-negative-state.bad:16:42: Expecting a non-negative indx value

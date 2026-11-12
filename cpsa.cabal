@@ -52,7 +52,7 @@ Data-Files:
 Data-Dir:               doc
 Extra-Source-Files:
   Makefile ChangeLog README NEWS mkghci cpsatst fixperms setup.bat
-  cinstall dbtst doc/README
+  cinstall dbtst tst/checktst tst/updatetst tst/cpsagraphtst doc/README
   doc/src/cpsa.bib doc/src/cmstrands.mp doc/src/macros.tex
   doc/src/cpsa4manual/ns_skel1.pdf doc/src/cpsa4manual/intro.tex
   doc/src/cpsa4manual/cmstrands.mp doc/src/cpsa4manual/state-rules.scm
@@ -154,12 +154,13 @@ Extra-Source-Files:
   src/ocaml/token.mli src/ocaml/scanner.mll src/ocaml/sexpr.ml
   src/ocaml/sexpr.mli src/ocaml/sexpr_type.ml tst/README tst/Makefile
   tst/ab.scm tst/ab.tst tst/abc.scm tst/abc.tst tst/aik.scm
-  tst/aik.tst tst/atomic-open-closed.scm tst/atomic-open-closed.tst
+  tst/aik.tst
+  tst/atomic-open-closed.scm tst/atomic-open-closed.tst
   tst/attest.scm tst/attest.tst tst/auth-enc.scm tst/auth-enc.tst
   tst/auth-hash.scm tst/auth-hash.tst tst/blanchet_doorsep.prot
   tst/blanchet_doorsep.tst tst/blanchet-strandmax.scm
   tst/blanchet-strandmax.tst tst/blanchet.scm tst/blanchet.tst
-  tst/bug_example.scm tst/bug_example.tst tst/cert_lang.scm
+  tst/bug_example.lisp tst/bug_example.tst tst/cert_lang.scm
   tst/cert_lang.tst tst/chan-envelope.scm tst/chan-envelope.tst
   tst/chan-mesg.scm tst/chan-mesg.tst tst/chan-perrig-song.scm
   tst/chan-perrig-song.tst tst/chan-unilateral.scm
@@ -170,7 +171,7 @@ Extra-Source-Files:
   tst/completeness-test.tst tst/crushing.scm tst/crushing.tst
   tst/dass_simple.scm tst/dass_simple.tst tst/denning-sacco.scm
   tst/denning-sacco.tst tst/deorig_contract.scm
-  tst/deorig_contract.tst tst/deorig_mesg.scm tst/deorig_mesg.tst
+  tst/deorig_contract.tst
   tst/deorig_simple.scm tst/deorig_simple.tst
   tst/dev-subatomic-open-closed.scm tst/dev-subatomic-open-closed.tst
   tst/devlocn.scm tst/devlocn.tst tst/dh_encrypt_hack.scm
@@ -183,7 +184,7 @@ Extra-Source-Files:
   tst/disclosure.tst tst/doorsep.scm tst/doorsep.tst
   tst/doorsep2invk.scm tst/doorsep2invk.tst tst/dy.lsp tst/dy.tst
   tst/encsig.scm tst/encsig.tst tst/envelope.scm tst/envelope.tst
-  tst/epmo_acctnum-key-hash.scm tst/epmo_acctnum-key-hash.tst
+  tst/epmo_acctnum-key-hash.lsp tst/epmo_acctnum-key-hash.tst
   tst/epmo_acctnum.lsp tst/epmo_acctnum.tst tst/epmo-hash.scm
   tst/epmo-hash.tst tst/epmo-key-hash.scm tst/epmo-key-hash.tst
   tst/epmo.scm tst/epmo.tst tst/expand.scm tst/expand.tst
@@ -216,7 +217,7 @@ Extra-Source-Files:
   tst/pkinit.tst tst/preprocess.scm tst/preprocess.tst tst/print.scm
   tst/print.tst tst/prottrans.scm tst/prottrans.tst tst/pruning1.scm
   tst/pruning1.tst tst/puzzle_example.scm tst/puzzle_example.tst
-  tst/reflect.scm tst/reflect.tst tst/renamings.scm tst/renamings.tst
+  tst/reflect.lisp tst/reflect.tst tst/renamings.scm tst/renamings.tst
   tst/role_uniq.scm tst/role_uniq.tst tst/rule-node.scm
   tst/rule-node.tst tst/rule-order.scm tst/rule-order.tst
   tst/sigenc.scm tst/sigenc.tst tst/sorted_epmo_acctnum.scm
@@ -249,7 +250,7 @@ Extra-Source-Files:
   coq/Sem_tactics.v coq/Comp.v coq/Alt_sem.v coq/Match.v coq/Alg.v
   coq/Exec.v coq/Intro.v coq/Nonce.v coq/Preamble.v
   coq/Unilateral_proof.v coq/Makefile coq/Run.v coq/procdoc.tex
-  coq/Run_sem.v coq/_CoqProject coq/Monad.v coq/procdoc.mk coq/README
+  coq/Run_sem.v coq/_RocqProject coq/Monad.v coq/procdoc.mk coq/README
   coq/Sem.v coq/mkdist coq/Unilateral_role.v coq/mkdoc
   coq/Examples/Bad_unilateral.v coq/Examples/Bad_unilateral_proof.v
   coq/Examples/Bad_unilateral_role.v coq/Examples/Blanchet.v
@@ -262,13 +263,19 @@ Extra-Source-Files:
   coq/Examples/Otway_rees_proof.v coq/Examples/Otway_rees_role.v
   coq/Examples/README coq/Examples/Yahalom.v
   coq/Examples/Yahalom_proof.v coq/Examples/Yahalom_role.v
-  coq/Examples/_CoqProject coq/Examples/bad_unilateral.scm
+  coq/Examples/_RocqProject coq/Examples/bad_unilateral.scm
   coq/Examples/blanchet.scm coq/Examples/blanchet_akey.scm
   coq/Examples/invk.scm coq/Examples/nsl.scm
   coq/Examples/otway_rees.scm coq/Examples/update
   coq/Examples/yahalom.scm coq/Proc.v
   coq/Derives.v coq/unilateral.scm coq/Unilateral.v coq/Role.v
   coq/Subst.v coq/CSem.v coq/CRun.v coq/CRun_csem.v
+  tst/regressions/README.md
+  tst/regressions/*.scm
+  tst/regressions/*.tst
+  tst/regressions/*.bad
+  tst/regressions/*.stderr
+  tst/regressions/deferred/*.scm
 
 Source-Repository head
   Type:     git

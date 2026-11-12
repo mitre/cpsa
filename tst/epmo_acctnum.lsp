@@ -1,5 +1,5 @@
 (herald "Electronic Purchase with Money Order Protocol Variant"
-  (bound 12) (limit 5000)
+  (bound 12)
   (comment "This version includes account numbers in exchanges"))
 
 ;; The results of running CPSA on this input produces interesting

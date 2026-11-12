@@ -1,6 +1,8 @@
+
 (herald dhca (algebra basic) (bound 12))
 
 (comment "CPSA 4.4.9")
+
 (comment "All input read from tst/dh-ca_hack.scm")
 
 (defprotocol dhca basic
@@ -2740,13 +2742,12 @@
     ((send (enc gy b (privk ca)))) ((send (enc gy b (privk ca)))))
   (label 83)
   (parent 76)
-  (seen 79)
-  (seen-ops
-    (79 (operation generalization deleted (3 0)) (strand-map 0 1 2)))
   (realized)
+  (seen 79)
+  (seen-ops (79 (homomorphism-check 0 1 2)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx gy akey) (a b ca name))
@@ -3709,9 +3710,11 @@
   (label 107)
   (parent 90)
   (realized)
+  (seen 105)
+  (seen-ops (105 (homomorphism-check 0 1 2 3 4)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
@@ -4078,9 +4081,11 @@
   (label 116)
   (parent 93)
   (realized)
+  (seen 111)
+  (seen-ops (111 (homomorphism-check 0 1 2 3 4 5)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (b ca a b-0 ca-0 name))
@@ -4160,13 +4165,12 @@
       (send (enc "check" n (enc "dh" gy gy dhkey)))))
   (label 118)
   (parent 94)
-  (seen 104)
-  (seen-ops
-    (104 (operation generalization deleted (3 0)) (strand-map 0 1 2 4)))
   (realized)
+  (seen 106)
+  (seen-ops (106 (homomorphism-check 0 1 2 4 3)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (a b ca name))
@@ -4404,14 +4408,12 @@
     ((send (enc gy b-0 (privk ca)))))
   (label 124)
   (parent 96)
-  (seen 106)
-  (seen-ops
-    (106 (operation generalization deleted (3 0))
-      (strand-map 0 1 2 4 5)))
   (realized)
+  (seen 106)
+  (seen-ops (106 (homomorphism-check 0 1 2 4 5)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
@@ -4451,9 +4453,11 @@
   (label 125)
   (parent 96)
   (realized)
+  (seen 122)
+  (seen-ops (122 (homomorphism-check 0 1 2 3 4 5)))
   (maps
     ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (a b ca b-0 name))
@@ -4531,9 +4535,11 @@
   (label 127)
   (parent 97)
   (realized)
+  (seen 112)
+  (seen-ops (112 (homomorphism-check 0 1 2 4 3)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx gy akey) (a b ca name))
@@ -4772,9 +4778,11 @@
   (label 133)
   (parent 99)
   (realized)
+  (seen 115)
+  (seen-ops (115 (homomorphism-check 0 1 2 4 3 5)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
@@ -4815,9 +4823,11 @@
   (label 134)
   (parent 99)
   (realized)
+  (seen 131)
+  (seen-ops (131 (homomorphism-check 0 1 2 3 4 5)))
   (maps
     ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx gy akey) (a b ca b-0 name))
@@ -4938,14 +4948,12 @@
     ((send (enc gx a (privk ca)))))
   (label 137)
   (parent 100)
-  (seen 109)
-  (seen-ops
-    (109 (operation generalization deleted (3 0))
-      (strand-map 0 1 2 4 5)))
   (realized)
+  (seen 115)
+  (seen-ops (115 (homomorphism-check 0 1 2 4 5 3)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gx) (gy gx) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx akey) (b ca a name))
@@ -5236,14 +5244,12 @@
     ((send (enc gx a (privk ca-0)))))
   (label 144)
   (parent 102)
-  (seen 112)
-  (seen-ops
-    (112 (operation generalization deleted (3 0))
-      (strand-map 0 1 2 4 5)))
   (realized)
+  (seen 112)
+  (seen-ops (112 (homomorphism-check 0 1 2 4 5)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gx) (gy gx) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx akey) (a b ca a-0 ca-0 name))
@@ -5372,14 +5378,12 @@
     ((send (enc gy a (privk ca-0)))) ((send (enc gy b-0 (privk ca-0)))))
   (label 147)
   (parent 103)
-  (seen 115)
-  (seen-ops
-    (115 (operation generalization deleted (3 0))
-      (strand-map 0 1 2 4 5 6)))
   (realized)
+  (seen 115)
+  (seen-ops (115 (homomorphism-check 0 1 2 4 5 6)))
   (maps
     ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx gy akey) (b a b-0 ca name))
@@ -5462,9 +5466,11 @@
   (label 149)
   (parent 103)
   (realized)
+  (seen 139)
+  (seen-ops (139 (homomorphism-check 0 1 2 3 4 5 6)))
   (maps
     ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (origs (n (1 2))))
 
 (defskeleton dhca
   (vars (dhkey skey) (n text) (gx gy akey) (a b ca a-0 b-0 ca-0 name))
@@ -5510,385 +5516,6 @@
   (shape)
   (maps
     ((0 1) ((a a) (b b) (ca ca) (gx gx) (gy gy) (n n) (dhkey dhkey))))
-  (origs (n (1 2))))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (ca b name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (3 2)) ((2 0) (1 0)) ((2 0) (3 0))
-    ((3 3) (1 3)) ((4 0) (0 0)) ((4 0) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((4 0) (3 2)))
-  (strand-map 0 1 2 3 4)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))))
-  (label 151)
-  (parent 107)
-  (seen 105)
-  (seen-ops
-    (105 (operation generalization weakened ((4 0) (1 3)))
-      (strand-map 0 1 2 3 4)))
-  (realized)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (a b ca name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a a) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject a) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (3 2)) ((2 0) (1 0)) ((3 3) (1 3))
-    ((4 0) (3 0)) ((5 0) (0 0)) ((5 0) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((5 0) (3 2)))
-  (strand-map 0 1 2 3 4 5)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca))))
-    ((recv (enc gy a (privk ca))) (send (cat gy (enc gy a (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy a (privk ca)))) ((send (enc gy b (privk ca)))))
-  (label 152)
-  (parent 116)
-  (seen 111)
-  (seen-ops
-    (111 (operation generalization weakened ((5 0) (1 3)))
-      (strand-map 0 1 2 3 4 5)))
-  (realized)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b-0)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (1 0)) ((2 0) (4 0))
-    ((3 0) (1 1)) ((4 3) (1 3)) ((5 0) (0 0)) ((5 0) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((5 0) (4 2)))
-  (strand-map 0 1 2 3 4 5)
-  (traces
-    ((recv (enc gy b-0 (privk ca)))
-      (send (cat gy (enc gy b-0 (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca)))
-      (recv (cat gy (enc gy b-0 (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b-0 (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b-0 (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b-0 (privk ca)))))
-  (label 153)
-  (parent 125)
-  (seen 122)
-  (seen-ops
-    (122 (operation generalization weakened ((5 0) (1 3)))
-      (strand-map 0 1 2 3 4 5)))
-  (realized)
-  (maps
-    ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (0 0)) ((2 0) (1 0))
-    ((3 0) (0 2)) ((3 0) (4 0)) ((4 3) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((3 0) (1 1)))
-  (strand-map 0 1 2 3 4)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey)))))
-  (label 154)
-  (parent 127)
-  (realized)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b-0)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (0 0)) ((2 0) (1 0))
-    ((3 0) (0 2)) ((3 0) (4 0)) ((4 3) (1 3)) ((5 0) (4 2)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((3 0) (1 1)))
-  (strand-map 0 1 2 3 4 5)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b-0 (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b-0 (privk ca)))))
-  (label 155)
-  (parent 133)
-  (realized)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 1 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b-0) (b b-0)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (1 0)) ((3 0) (1 1))
-    ((3 0) (4 0)) ((4 3) (1 3)) ((5 0) (0 0)) ((5 0) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((5 0) (4 2)))
-  (strand-map 0 1 2 3 4 5)
-  (traces
-    ((recv (enc gy b-0 (privk ca)))
-      (send (cat gy (enc gy b-0 (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca)))
-      (recv (cat gy (enc gy b-0 (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b-0 (privk ca))))
-    ((recv (enc gy b-0 (privk ca)))
-      (send (cat gy (enc gy b-0 (privk ca))))
-      (recv
-        (cat gy (enc gy b-0 (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b-0 (privk ca)))))
-  (label 156)
-  (parent 134)
-  (seen 131)
-  (seen-ops
-    (131 (operation generalization weakened ((5 0) (1 3)))
-      (strand-map 0 1 2 3 4 5)))
-  (realized)
-  (maps
-    ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b a b-0 ca name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b-0) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a a) (b b-0)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject a) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (1 0)) ((3 0) (1 1))
-    ((4 3) (1 3)) ((5 0) (4 0)) ((6 0) (0 0)) ((6 0) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((6 0) (4 2)))
-  (strand-map 0 1 2 3 4 5 6)
-  (traces
-    ((recv (enc gy b-0 (privk ca)))
-      (send (cat gy (enc gy b-0 (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca)))
-      (recv (cat gy (enc gy b-0 (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b-0 (privk ca))))
-    ((recv (enc gy a (privk ca))) (send (cat gy (enc gy a (privk ca))))
-      (recv
-        (cat gy (enc gy b-0 (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy a (privk ca)))) ((send (enc gy b-0 (privk ca)))))
-  (label 157)
-  (parent 149)
-  (seen 139)
-  (seen-ops
-    (139 (operation generalization weakened ((6 0) (1 3)))
-      (strand-map 0 1 2 3 4 5 6)))
-  (realized)
-  (maps
-    ((0 1) ((a b-0) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (0 0)) ((2 0) (1 0))
-    ((3 0) (4 0)) ((4 3) (1 3)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((3 0) (0 2)))
-  (strand-map 0 1 2 3 4)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey)))))
-  (label 158)
-  (parent 154)
-  (seen 109)
-  (seen-ops
-    (109 (operation generalization separated b-0)
-      (strand-map 0 1 2 3 4)))
-  (realized)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
-
-(defskeleton dhca
-  (vars (dhkey skey) (n text) (gy akey) (b ca b-0 name))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand resp 4 (dhkey dhkey) (n n) (gy gy) (h gy) (a b) (b b)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand ca 1 (gz gy) (subject b) (ca ca))
-  (defstrand init 4 (dhkey dhkey) (n n) (gx gy) (h gy) (a b) (b b-0)
-    (ca ca))
-  (defstrand ca 1 (gz gy) (subject b-0) (ca ca))
-  (precedes ((1 2) (0 2)) ((1 2) (4 2)) ((2 0) (0 0)) ((2 0) (1 0))
-    ((3 0) (4 0)) ((4 3) (1 3)) ((5 0) (4 2)))
-  (non-orig dhkey (invk gy) (privk ca))
-  (uniq-orig n)
-  (operation generalization weakened ((3 0) (0 2)))
-  (strand-map 0 1 2 3 4 5)
-  (traces
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((recv (enc gy b (privk ca))) (recv (cat gy (enc gy b (privk ca))))
-      (send
-        (cat gy (enc gy b (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (recv (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b (privk ca)))) ((send (enc gy b (privk ca))))
-    ((recv (enc gy b (privk ca))) (send (cat gy (enc gy b (privk ca))))
-      (recv
-        (cat gy (enc gy b-0 (privk ca)) (enc n (enc "dh" gy gy dhkey))))
-      (send (enc "check" n (enc "dh" gy gy dhkey))))
-    ((send (enc gy b-0 (privk ca)))))
-  (label 159)
-  (parent 155)
-  (realized)
-  (shape)
-  (maps
-    ((0 1) ((a b) (b b) (ca ca) (gx gy) (gy gy) (n n) (dhkey dhkey))))
   (origs (n (1 2))))
 
 (comment "Nothing left to do")

@@ -1,0 +1,19 @@
+;; Regression context: CPSA 4.4.9 allowed distinct role locations to collapse in state segments.
+;; Required behavior: Preserve unique state locations at input and during search.
+
+(herald "Role-template duplicate state location control")
+
+(defprotocol location-template-duplicate-control basic
+  (defrole double-store
+    (vars (l locn))
+    (trace
+      (stor l "first")
+      (stor l "second"))))
+
+;; The duplicate is visible directly in the role template, so locnsUnique
+;; must reject this protocol. CPSA 4.4.9 already rejected this control,
+;; but missed collisions introduced by mapping distinct role variables
+;; to the same instance location later.
+(defskeleton location-template-duplicate-control
+  (vars (l locn))
+  (defstrand double-store 2 (l l)))

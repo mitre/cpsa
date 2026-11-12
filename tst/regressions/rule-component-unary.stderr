@@ -1,0 +1,1 @@
+tst/regressions/rule-component-unary.bad:23:9: component not allowed in rule conclusion

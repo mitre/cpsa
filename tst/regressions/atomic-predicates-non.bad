@@ -1,0 +1,18 @@
+;; Regression context: CPSA 4.4.9 accepted compound terms where atom predicates require atoms.
+;; Required behavior: Reject compounds in atom predicates and accept the atomic control.
+
+(herald "Reject compound terms in atom-sorted predicates")
+
+(defprotocol atomic-predicates basic
+  (defrole r
+    (vars)
+    (trace (send (cat "a" "b")))))
+
+(defgoal atomic-predicates
+  (forall
+   ((z strd))
+   (implies
+    (and
+     (p "r" z 1)
+     (non (cat "x" "y")))
+    (non (cat "x" "y")))))

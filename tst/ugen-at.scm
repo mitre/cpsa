@@ -21,15 +21,27 @@
 		      (enc b k n-a n-b (ltk a c)))))
     (uniq-gen k))
 
-  (defrule uniq-at
+  (defrule uniq-at-skey
     (forall
-     ((z strd) (i indx) (v mesg))
+     ((z strd) (i indx) (v skey))
      (implies (uniq-at v z i)
 	      (fact remember v z))))
 
-  (defrule ugen-at
+  (defrule uniq-at-text
     (forall
-     ((z strd) (i indx) (v mesg))
+     ((z strd) (i indx) (v text))
+     (implies (uniq-at v z i)
+	      (fact remember v z))))
+
+  (defrule ugen-at-skey
+    (forall
+     ((z strd) (i indx) (v skey))
+     (implies (ugen-at v z i)
+	      (fact remember-gen v z))))
+
+  (defrule ugen-at-text
+    (forall
+     ((z strd) (i indx) (v text))
      (implies (ugen-at v z i)
 	      (fact remember-gen v z)))))
 

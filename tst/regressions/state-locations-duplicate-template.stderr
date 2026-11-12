@@ -1,0 +1,1 @@
+tst/regressions/state-locations-duplicate-template.bad:7:3: Role not well formed: role trace has multiple loads or stors on same locn

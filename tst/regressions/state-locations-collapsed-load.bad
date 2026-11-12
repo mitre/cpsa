@@ -1,0 +1,69 @@
+;; Regression context: CPSA 4.4.9 allowed distinct role locations to collapse in state segments.
+;; Required behavior: Preserve unique state locations at input and during search.
+
+(herald "State-location collapse soundness probe"
+	(reverse-nodes))
+
+(defprotocol location-collapse basic
+  (defrole double-store
+    (vars (l0 l1 locn) (n m text))
+    (trace
+      (stor l0 (cat n "first"))
+      (stor l1 (cat m "second")))
+    (uniq-orig n m))
+  (defrole recv-first
+    (vars (l0 locn) (n text))
+    (trace
+     (load l0 (cat n "first")))
+    (gen-st (cat n "first")))
+  (defrole recv-second
+    (vars (l1 locn) (m text))
+    (trace
+     (load l1 (cat m "second")))
+    (gen-st (cat m "second"))))
+
+
+(defskeleton location-collapse
+  (vars (l locn) (n m text))
+  (defstrand double-store 2 (l0 l) (l1 l) (n n) (m m))
+  (defstrand recv-first 1 (l0 l) (n n))
+  ;(defstrand recv-second 1 (l1 l) (m m))
+  )
+
+(defskeleton location-collapse
+  (vars (l locn) (n m text))
+  (defstrand double-store 2 (l0 l) (l1 l) (n n) (m m))
+  ;(defstrand recv-first 1 (l0 l) (n n))
+  (defstrand recv-second 1 (l1 l) (m m))
+  )
+
+(defskeleton location-collapse
+  (vars (l locn) (n m text))
+  (defstrand double-store 2 (l0 l) (l1 l) (n n) (m m))
+  (defstrand recv-first 1 (l0 l) (n n))
+  (defstrand recv-second 1 (l1 l) (m m))
+  )
+
+
+(defprotocol location-collapse1 basic
+  (defrole stor-first
+    (vars (l0 locn) (n text))
+    (trace
+     (stor l0 (cat n "first")))
+    (uniq-orig n))
+  (defrole stor-second
+    (vars (l1 locn) (m text))
+    (trace
+     (stor l1 (cat m "second")))
+    (uniq-orig m))
+  (defrole double-load
+    (vars (l0 l1 locn) (n m text))
+    (trace
+     (load l0 (cat n "first"))
+     (load l1 (cat m "second")))
+    (gen-st (cat n "first"))
+    (gen-st (cat m "second"))))
+
+(defskeleton location-collapse1
+  (vars (l locn) (n m text))
+  (defstrand double-load 2 (l0 l) (l1 l) (n n) (m m)))

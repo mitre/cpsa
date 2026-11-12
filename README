@@ -131,10 +131,21 @@ $ /bin/sh fixperms
 : To run the test suite type:
 $ ./cpsatst
 
-Tests with the .scm extension are expected to complete without error,
-tests with the .lsp extension are expected to fail, and tests with the
-.lisp extension are not run.  New users should read tst/README, and
-then browse the files it suggests while reading CPSA documentation.
+The runner requires Bash 3.2 or newer and runs both the legacy suite and
+behavior regressions. Use --legacy-only or --regressions-only to select
+one suite, and --group NAME to select a behavior regression group. A
+positional directory (for example, ./cpsatst tst-harder) runs that
+legacy directory alone. Commands have a 20-second timeout; use
+--timeout SECONDS for longer analyses. Generated outputs and logs go
+to dist/cpsatst instead of the input directories.
+
+Legacy .scm and .prot tests must complete successfully. For .lsp tests,
+the expected exit status follows whether the saved .tst records a
+search-limit abort. Files ending in .lisp are not run. Behavior
+regressions compare complete .tst output or .stderr diagnostics for
+rejected .bad inputs. See tst/regressions/README.md for commands and
+expected-output review instructions. New users should also read
+tst/README and browse the examples it suggests.
 
 ADDITIONAL PROGRAMS
 

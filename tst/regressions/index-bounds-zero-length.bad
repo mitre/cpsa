@@ -1,0 +1,15 @@
+;; Regression context: CPSA 4.4.9 accepted invalid wrapped index constants.
+;; Required behavior: Reject zero role lengths and negative node positions; accept valid controls.
+
+(herald "wrapped zero role length")
+
+(defprotocol index-role-length basic
+  (defrole r
+    (vars (a text))
+    (trace (send a))))
+
+;; CPSA's displayer uses (idx n) for internal index constants. CPSA 4.4.9
+;; accepted this wrapped zero even though role heights must be positive.
+(defgoal index-role-length
+  (forall ((z strd))
+    (implies (p "r" z (idx 0)) (p "r" z (idx 0)))))

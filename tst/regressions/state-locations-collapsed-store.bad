@@ -1,0 +1,19 @@
+;; Regression context: CPSA 4.4.9 allowed distinct role locations to collapse in state segments.
+;; Required behavior: Preserve unique state locations at input and during search.
+
+(herald "State-location collapse soundness probe")
+
+(defprotocol location-collapse basic
+  (defrole double-store
+    (vars (l0 l1 locn))
+    (trace
+      (stor l0 "first")
+      (stor l1 "second"))))
+
+;; The role passes the loader's syntactic check because l0 and l1 are
+;; different role variables.  This instance maps them to the same actual
+;; location.  The manual says a state segment cannot store twice to the
+;; same location.
+(defskeleton location-collapse
+  (vars (l locn))
+  (defstrand double-store 2 (l0 l) (l1 l)))

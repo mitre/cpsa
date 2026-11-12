@@ -1,0 +1,28 @@
+;; Regression context: CPSA 4.4.9 accepted unsupported component conclusions and then crashed.
+;; Required behavior: Reject component rule conclusions; keep antecedent and equality controls valid.
+
+(herald "Component predicate in a general rule conclusion" (algebra basic))
+
+(defprotocol general-rule-component basic
+  (defrole r
+    (vars (x y text))
+    (trace
+      (send (cat x y))))
+
+  ;; Neither disjunct holds in the supplied skeleton. CPSA 4.4.9 accepted the
+  ;; component conclusion and crashed in the general rewrite engine. The
+  ;; loader must reject that unsupported conclusion before search.
+  (defrule component-or-marker
+    (forall ((z strd) (x y text))
+      (implies
+        (and
+          (p "r" z 1)
+          (p "r" "x" z x)
+          (p "r" "y" z y))
+        (or
+          (component x y)
+          (fact alternate x))))))
+
+(defskeleton general-rule-component
+  (vars (a b text))
+  (defstrand r 1 (x a) (y b)))

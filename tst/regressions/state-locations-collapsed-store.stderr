@@ -1,0 +1,1 @@
+tst/regressions/state-locations-collapsed-store.bad:17:1: Skeleton not well formed: strand trace has multiple loads or stors on same locn

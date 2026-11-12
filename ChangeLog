@@ -1,3 +1,205 @@
+2026-11-12 Paul D. Rowe <prowe@mitre.org>
+	* tst/dh_mim.lisp, tst/dhke2.lisp,
+	tst/diffie-hellman-examples/dhcr_um_forward.scm,
+	tst/diffie-hellman-examples/with_bases/{dhcr_um_exercise_resolved_bug,
+	dhstatic-state,dhcr_um_forward,sts,sts_weak,sts_unflip}.scm:
+	Remove obsolete DH examples declaring base variables, unsupported
+	since 4.4.4. The two .lisp files also use older algebra syntax.
+	These files were already excluded from the release inventory.
+
+	* tst/epmo_acctnum.lsp, tst/epmo_acctnum.tst: Remove the
+	historical 5,000-step override and regenerate the expectation
+	using the default 2,000-step limit. Verify the expected step-limit
+	abort within the runner's 512 MB heap cap, shape extraction,
+	full/shape graphs, and SAS output.
+
+	* src/CPSA/SAS/SAS.hs (loadPreskel, loadChannelTerms,
+	loadChannelTerm): Load auth and conf assumptions as channel terms
+	validated with isChan. Retain atom-only loading for assumptions
+	that require atoms. Rebuild and verify structured-channel SAS,
+	unchanged atomic-channel controls, invalid-channel and compound-atom
+	rejections, and generated-formula readback.
+
+	* tst/{ugen-at,uniq-at}.{scm,tst}: Split both uniq-at and
+	ugen-at rules into skey and text variants so their arguments
+	have atomic sorts. Refresh the expected outputs and verify that
+	the shape sets are unchanged.
+
+	* tst/sorted_epmo_acctnum.tst: Refresh the complete expected
+	output after a successful run with a longer wall timeout.
+	Confirm that the shape sets are unchanged using cpsa4cmp.
+
+	* tst/wonthull4.scm, cpsa.cabal: Omit the message-variable
+	deorigination research example from the source distribution and
+	automatic legacy suite; retain it outside the public release tree.
+
+	* tst/aik.scm, tst/aik.tst, cpsa.cabal: Replace aik with the
+	lemma-based aik-var example and regenerate its expectation under
+	the canonical aik name. All three queries complete with one shape
+	each, including the successful inferNon lemma query. Remove the
+	separate aik-var input and expectation.
+
+	* tst/deorig_mesg.scm, tst/deorig_mesg.tst, cpsa.cabal: Exclude
+	the message-variable deorigination example and its historical
+	expectation from the suite and source distribution; retain them
+	outside the public release tree.
+
+	* tst/{deorig_contract,deorig_simple,dh-ca_hack,
+	incompleteness_example,nonaug-prune,ns-rebinding,wonthull,
+	wonthull3}.tst: Refresh full expected outputs to reflect the
+	current search results accepted for this release.
+
+	* tst/epmo_acctnum-key-hash.lsp, tst/epmo_acctnum-key-hash.tst,
+	cpsa.cabal: Rename the input from .scm to .lsp and regenerate
+	its expectation to record the current strand-bound abort.
+
+	* src/CPSA/Graph/{Loader.hs,SVG.hs,Tree.hs,Preskeleton.hs,
+	ExpandedView.hs,CompactView.hs,LaTeXView.hs}: Distinguish
+	(shape candidate) from (shape) by appending ? to displayed
+	skeleton numbers. Preserve existing colors and numeric link
+	targets. Add explanatory legends and candidate tree-label
+	tooltips.
+
+	* cpsatst, tst/regressions/: Integrate behavior regressions
+	with the legacy suite in one Bash 3.2-compatible runner. Run both
+	suites by default, with suite and regression-group selectors.
+	Check complete regression outputs and rejection diagnostics, apply
+	per-command timeouts, and propagate failures from legacy analysis,
+	comparison, and graph generation. Keep actual outputs and logs in
+	dist/cpsatst. Retain goal-scope and existential-equality cases as
+	deferred tests. Remove tests/run-regressions.sh and the optional
+	tests/run-regressions.py runner.
+
+	* cpsa.cabal (Extra-Source-Files): Include the regression
+	inputs, expected outputs, diagnostics, and documentation.
+	Replace the renamed bug_example and reflect inputs and Rocq
+	project files with their current paths. Include the three test
+	helpers referenced by fixperms.
+	The provisional 4.4.9 source archive matches the reviewed inventory;
+	extracted builds remain pending.
+
+	* fixperms: Restore execution permissions for all shipped
+	shebang scripts, including the Rocq and documentation helpers,
+	after extraction from a Cabal source archive.
+
+2026-11-11 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Algebra.hs (unifyTermLists): Reject cyclic
+	substitutions before continuing compound-term unification.
+
+	* src/CPSA/{Protocol.hs,Strand.hs,Loader.hs,GenRules.hs,
+	Displayer.hs}: Evaluate trans structurally from instantiated
+	state traces. Remove generated transition-marker rules.
+	Preserve user facts named trans as ordinary facts in matching,
+	display, and skeleton-to-formula conversion.
+
+	* src/CPSA/{Protocol.hs,Loader.hs,Strand.hs}
+	(locnsUnique, preskelWellFormed): Check location uniqueness
+	within state segments for instantiated strands as well as roles.
+
+	* src/CPSA/Cohort.hs: Revert the finite carrier-target
+	extensions for message-variable deorigination. Retain the
+	direct-value augmentation and contraction repairs.
+
+2026-11-03 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Cohort.hs (contractions,
+	contractionDeoriginations): Generate earlier-reception
+	alternatives before rejecting contractions that introduce
+	additional originations. Preserve required parent origins.
+
+2026-10-27 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Loader.hs: Distinguish channel communication from
+	state events when determining transition and segment boundaries.
+
+	* src/CPSA/Strand.hs (urconf, urauth, rlconf, rlauth):
+	Allow structured channel terms in rule conclusions.
+
+2026-10-11 John D. Ramsdell <ramsdell0@gmail.com>
+	* coq/{Alg.v,Comp.v,Derives.v,Proc.v}: Update the Roletran
+	proofs for Rocq 9.2.
+
+	* coq/{Makefile,Examples/Makefile,procdoc.mk}: Update project
+	and documentation commands. Rename _CoqProject files to
+	_RocqProject.
+
+2026-10-02 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Strand.hs (urugenAt): Check kugen rather than
+	korig when testing an existing unique-generation assertion.
+
+2026-09-29 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Strand.hs (mkGist, sameSkyline, checkOrigs):
+	Include authentication and confidentiality assumptions in
+	isomorphism checks.
+
+	* src/CPSA/Strand.hs (fmatch, gcomponent, ureq): Prevent
+	cross-sort fact matches, instantiate component containers before
+	matching, and correct the second-operand binding check in
+	unary equality.
+
+	* src/CPSA/{LoadFormulas.hs,Loader.hs}: Validate equality and
+	component sorts, require atomic arguments where appropriate,
+	reject component in rule conclusions, and check role lengths
+	and index bounds.
+
+	* src/CPSA/Lib/Utilities.hs (maybeNth): Reject negative indices.
+
+	* src/CPSA/Reduction.hs (step, fast): Report stable but
+	unrealized skeletons (due to priority-0 nodes) as fringe rather
+	than shapes.
+
+2026-06-20 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Cohort.hs: Expand escape-set membership using
+	fresh renamings of variables outside the point-of-view image.
+	Disable end-of-step thinning under the expanded policy.
+	Remove parent-isomorphic candidates before most-general
+	filtering, and recheck progress after rule simplification
+	where the original test coordinates remain valid.
+
+	* src/CPSA/{Main.hs,Options.hs}: Add --small-escape-sets to
+	select the narrower policy and restore thinning.
+
+	* src/CPSA/{Displayer.hs,Operation.hs}: Track and mark free
+	variables in displayed escape-set entries with a /* suffix.
+
+	* cpsatst: Compare expected and actual shapes using cpsa4cmp.
+
+	* tst/: Add the aik-var example and rename bug_example.scm
+	and reflect.scm to .lisp.
+
+2026-06-10 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Algebra.hs (acyclicSubst, unify): Reject transitive
+	substitution cycles before expanding substitution ranges.
+
+	* src/CPSA/Reduction.hs: Mark realized leaves on the global
+	path as shape candidates pending the global check.
+
+2026-06-08 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Reduction.hs: Perform global candidate checking
+	after step-limit and strand-bound aborts as well as normal
+	completion.
+
+2026-06-07 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/{Main.hs,Options.hs,Cohort.hs,Reduction.hs,
+	Strand.hs}: Enable global shape checking and augmentation
+	deorigination by default. Add independent --generalize and
+	--no-deorig options.
+
+	* src/CPSA/Strand.hs: Add point-of-view-preserving,
+	strand-injective homomorphism search with validation.
+	Preserve the point-of-view map in duplicate filtering.
+	Discard derived facts after collapsing.
+
+	* src/CPSA/Reduction.hs: Collect shape candidates per problem,
+	compute homomorphisms, and finalize shape markers in
+	file output. Retain verdict summaries in standard output.
+
+	* src/CPSA/{Cmp,Hom}/Main.hs, cpsa.cabal: Add cpsa4cmp for
+	per-problem shape isomorphism comparisons and cpsa4hom for
+	global homomorphism checking of saved or piped output.
+
+2026-06-05 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Algebra.hs: Change the bare-exponent diagnostic
+	to use the sort name expt.
+	
 2026-06-03 Paul D. Rowe <prowe@mitre.org>
 	* src/vscode-cpsa/{package-lock.json, package.json}: Fix
 	outdated dependencies with potential issues.

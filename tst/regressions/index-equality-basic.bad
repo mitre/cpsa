@@ -1,0 +1,19 @@
+;; Regression context: CPSA 4.4.9 accepted equality across index and message sorts.
+;; Required behavior: Reject mixed-sort equality and accept the well-sorted controls.
+
+(herald "Cross-sort index equality goal" (algebra basic))
+
+(defprotocol index-equality-goal basic
+  (defrole r
+    (vars)
+    (trace
+      (send "hello"))))
+
+;; The conclusion has no order-sorted model: an indx value cannot equal a
+;; quoted message constant. The loader must reject this ill-sorted goal.
+(defgoal index-equality-goal
+  (forall ((z strd))
+    (implies
+      (p "r" z 1)
+      (exists ((i indx))
+        (= i "not-an-index")))))

@@ -1,0 +1,1 @@
+tst/regressions/rule-component-general.bad:23:11: component not allowed in rule conclusion

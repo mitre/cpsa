@@ -19,6 +19,13 @@
       (send (enc (enc "aic" i k x (privk pc)) ek)))
     (non-orig (privk mf))))
 
+(deflemma both inferNon aikprot
+  (forall
+   ((z strd) (ek akey))
+   (implies
+    (strand pca z 2 (ek ek))
+    (non (invk ek)))))
+
 (defskeleton aikprot
   (vars (i x mf pc name) (ek k akey) (srk skey))
   (defstrand tpm 4 (mf mf) (pc pc))

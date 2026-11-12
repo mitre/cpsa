@@ -1,0 +1,27 @@
+;; Regression context: CPSA 4.4.9 accepted unsupported component conclusions and then crashed.
+;; Required behavior: Reject component rule conclusions; keep antecedent and equality controls valid.
+
+(herald "Component predicate in a unary rule conclusion" (algebra basic))
+
+(defprotocol unary-rule-component basic
+  (defrole r
+    (vars (x y text))
+    (trace
+      (send (cat x y))))
+
+  ;; Since y is atomic, this conclusion constrains x and y to be equal.
+  ;; CPSA 4.4.9 accepted this unsupported conclusion and crashed in rewriting.
+  ;; The loader must reject the component conclusion. The equality control
+  ;; exercises the supported way to impose the corresponding constraint.
+  (defrule component-is-reflexive
+    (forall ((z strd) (x y text))
+      (implies
+        (and
+          (p "r" z 1)
+          (p "r" "x" z x)
+          (p "r" "y" z y))
+        (component x y)))))
+
+(defskeleton unary-rule-component
+  (vars (a b text))
+  (defstrand r 1 (x a) (y b)))

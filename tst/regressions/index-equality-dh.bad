@@ -1,0 +1,23 @@
+;; Regression context: CPSA 4.4.9 accepted equality across index and message sorts.
+;; Required behavior: Reject mixed-sort equality and accept the well-sorted controls.
+
+(herald "Cross-sort index/DH-exponent equality goal"
+  (algebra diffie-hellman))
+
+(defprotocol dh-index-exponent-equality-goal diffie-hellman
+  (defrole r
+    (vars (x rndx))
+    (trace
+      (send (exp (gen) x)))))
+
+;; The antecedent identifies x as the role's random exponent.  The
+;; conclusion is impossible in the order-sorted semantics: no value can be
+;; both a node index and a Diffie-Hellman exponent.
+(defgoal dh-index-exponent-equality-goal
+  (forall ((z strd) (x rndx))
+    (implies
+      (and
+        (p "r" z 1)
+        (p "r" "x" z x))
+      (exists ((i indx))
+        (= i x)))))

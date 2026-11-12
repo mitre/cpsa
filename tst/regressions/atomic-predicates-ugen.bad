@@ -1,0 +1,17 @@
+;; Regression context: CPSA 4.4.9 accepted compound terms where atom predicates require atoms.
+;; Required behavior: Reject compounds in atom predicates and accept the atomic control.
+
+(herald "compound term in atom-sorted ugen predicate")
+
+(defprotocol compound-generation-predicate basic
+  (defrole r
+    (vars)
+    (trace (send (cat "a" "b")))))
+
+;; The manual describes ugen as holding of an atom. CPSA 4.4.9 accepted the
+;; pair; downstream algebra code assumed the atom invariant and threw an error.
+(defgoal compound-generation-predicate
+  (forall ((z strd))
+    (implies
+      (and (p "r" z 1) (ugen (cat "a" "b")))
+      (ugen (cat "a" "b")))))

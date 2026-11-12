@@ -1,56 +1,378 @@
-#! /bin/sh
+#!/usr/bin/env bash
+# Run legacy CPSA analyses and complete-output behavior regressions.
+# Requires Bash 3.2 and ordinary Unix tools; no Python or GNU timeout.
 
-# This script runs the test suite, and then reduces the data for
-# inspection.  If you see "cpsa4 failed", something is very wrong.  If
-# differences appear in the output, there might be a problem.
+set -o pipefail
+export LC_ALL=C
 
-# The following scripts in the tst directory might also serve as a
-# template for your needs, but probably not.  Look at doc/cpsa.mk
-# first.
+ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 2
+FIXTURES=tst/regressions
+results_dir=$ROOT/dist/cpsatst
+legacy_dir=$ROOT/tst
+suite=all
+suite_explicit=false
+legacy_dir_given=false
+timeout_seconds=20
+no_build=false
+list_only=false
+cpsa=
+groups=()
+passed=0
+failed=0
+solver_pid=
+watchdog_pid=
 
-# ./cpsashapesall
-# ./cpsagraphall
+usage() {
+    cat <<'EOF'
+Usage: ./cpsatst [OPTIONS] [DIRECTORY]
+  --all               Run legacy tests and behavior regressions (default)
+  --legacy-only       Run only legacy .scm, .prot, and .lsp tests
+  --regressions-only  Run only behavior regressions
+  --group NAME        Select a regression prefix; repeatable; implies
+                      --regressions-only unless a suite was explicitly selected
+  --no-build          Use current Cabal-built executables without rebuilding
+  --cpsa PATH         Use this solver and skip building; other legacy tools
+                      must already be built when legacy tests are selected
+  --timeout SECONDS   Positive integer timeout per command (default: 20)
+  --results-dir DIR   Actual outputs and logs (default: dist/cpsatst)
+  --list              List selected runs without building or executing
+  --help              Show this help
 
-CPSAFLAGS="+RTS -M512m -N -RTS"
-CPSADIFF=
-TST=${1:-tst}
-
-# Analyze the results of a CPSA run.
-analyze () {
-    echo cpsa4cmp "$1.tst" "$1.txt"
-    cabal run cpsa4cmp -v0 -- ${CPSADIFF} "$1.tst" "$1.txt"
-    echo cpsa4graph -o "$1.xhtml" "$1.txt"
-    cabal run cpsa4graph -v0 -- -o "$1.xhtml" "$1.txt"
-    echo cpsa4shapes -o "${1}_shapes.txt" "$1.txt"
-    cabal run cpsa4shapes -v0 -- -o "${1}_shapes.txt" "$1.txt"
-    echo cpsa4graph -o "${1}_shapes.xhtml" "${1}_shapes.txt"
-    cabal run cpsa4graph -v0 -- -o "${1}_shapes.xhtml" "${1}_shapes.txt"
-    echo cpsa4sas -o "${1}_sas.text" "${1}.txt"
-    cabal run cpsa4sas -v0 -- -o "${1}_sas.text" "${1}.txt"
+DIRECTORY selects a legacy input directory and implies --legacy-only unless a
+suite was explicitly selected. With no options, run both suites from tst/.
+Legacy tests compare shape sets and generate graphs, extracted shapes, and SAS.
+Regressions compare complete .tst outputs or .stderr rejection diagnostics.
+Deferred regressions and .lisp inputs are excluded. Expected files never change.
+Exit status: 0 all passed, 1 test failures, 2 setup or command-line errors.
+EOF
 }
 
-for i in ${TST}/*.scm
-do
-    b=${TST}/`basename "$i" .scm`
-    echo cpsa4 ${CPSAFLAGS} -o "$b.txt" "$i"
-    time cabal run cpsa4 -v0 -- ${CPSAFLAGS} -o "$b.txt" "$i" || echo cpsa4 failed.
-    analyze "$b"
+error() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
+
+while (($#)); do
+    case $1 in
+        --all|--legacy-only|--regressions-only)
+            case $1 in
+                --all) suite=all ;;
+                --legacy-only) suite=legacy ;;
+                --regressions-only) suite=regressions ;;
+            esac
+            suite_explicit=true
+            shift ;;
+        --group|--cpsa|--timeout|--results-dir)
+            (($# >= 2)) || error "Missing value for $1"
+            [[ -n $2 ]] || error "Empty value for $1"
+            case $1 in
+                --group) groups+=("$2") ;;
+                --cpsa) cpsa=$2; no_build=true ;;
+                --timeout) timeout_seconds=$2 ;;
+                --results-dir) results_dir=$2 ;;
+            esac
+            shift 2 ;;
+        --no-build) no_build=true; shift ;;
+        --list) list_only=true; shift ;;
+        --help|-h) usage; exit 0 ;;
+        --) shift; (($# == 1)) || error "Expected one directory after --"
+            $legacy_dir_given && error "Only one legacy directory is allowed"
+            legacy_dir=$1; legacy_dir_given=true; shift ;;
+        -*) error "Unknown option: $1" ;;
+        *) $legacy_dir_given && error "Only one legacy directory is allowed"
+            legacy_dir=$1; legacy_dir_given=true; shift ;;
+    esac
+done
+[[ $timeout_seconds =~ ^[1-9][0-9]*$ ]] || error "Timeout must be a positive integer"
+if ! $suite_explicit; then
+    if ((${#groups[@]})); then suite=regressions
+    elif $legacy_dir_given; then suite=legacy
+    fi
+fi
+[[ $suite != legacy || ${#groups[@]} == 0 ]] || error "--group requires regressions"
+[[ $suite != regressions ]] || ! $legacy_dir_given || error "DIRECTORY requires legacy tests"
+
+# Resolve caller paths before changing directory, including paths with spaces.
+case $results_dir in /*) ;; *) results_dir=$PWD/$results_dir ;; esac
+case $legacy_dir in /*) ;; *) legacy_dir=$PWD/$legacy_dir ;; esac
+if [[ -n $cpsa ]]; then
+    case $cpsa in
+        /*) ;;
+        */*) cpsa=$PWD/$cpsa ;;
+        *) cpsa=$(command -v "$cpsa") || error "Executable not found" ;;
+    esac
+fi
+cd -- "$ROOT" || exit 2
+shopt -s nullglob
+inputs=()
+legacy_inputs=()
+if [[ $suite != legacy ]]; then
+    inputs=("$FIXTURES"/*.scm "$FIXTURES"/*.bad)
+    ((${#inputs[@]})) || error "No regression inputs found"
+fi
+if [[ $suite != regressions ]]; then
+    [[ -d $legacy_dir ]] || error "Legacy directory does not exist: $legacy_dir"
+    legacy_dir=$(CDPATH= cd -- "$legacy_dir" && pwd -P) || exit 2
+    legacy_inputs=("$legacy_dir"/*.scm "$legacy_dir"/*.prot "$legacy_dir"/*.lsp)
+    ((${#legacy_inputs[@]})) || error "No legacy inputs found in $legacy_dir"
+fi
+
+selected() {
+    local stem=${1##*/} group
+    stem=${stem%.*}
+    ((${#groups[@]})) || return 0
+    for group in "${groups[@]}"; do
+        [[ $stem == "$group" || $stem == "$group"-* ]] && return 0
+    done
+    return 1
+}
+
+for group in "${groups[@]}"; do
+    matched=false
+    for input in "${inputs[@]}"; do
+        stem=${input##*/}; stem=${stem%.*}
+        [[ $stem == "$group" || $stem == "$group"-* ]] && matched=true
+    done
+    $matched || error "No active inputs match group: $group"
 done
 
-for i in ${TST}/*.prot
-do
-    b=${TST}/`basename "$i" .prot`
-    echo cpsa4prot  "$i" '|' cpsa4 ${CPSAFLAGS} -o "$b.txt"
-    cabal run cpsa4prot -v0 -- "$i" | \
-	time cabal run cpsa4 -v0 -- ${CPSAFLAGS} -o "$b.txt" || \
-	echo cpsa4 failed.
-    analyze "$b"
-done
+if $list_only; then
+    for input in "${legacy_inputs[@]}"; do printf 'legacy: %s\n' "$input"; done
+    for input in "${inputs[@]}"; do
+        selected "$input" || continue
+        printf 'regression: %s\n' "$input"
+        if [[ $input == "$FIXTURES/priority-fringe.scm" ]]; then
+            printf 'regression: %s --noisochk\n' "$input"
+        fi
+    done
+    exit 0
+fi
 
-for i in ${TST}/*.lsp
-do
-    b=${TST}/`basename "$i" .lsp`
-    echo cpsa4 ${CPSAFLAGS} -o "$b.txt" "$i"
-    time cabal run cpsa4 -v0 -- ${CPSAFLAGS} -o "$b.txt" "$i"
-    analyze "$b"
+mkdir -p -- "$results_dir" || exit 2
+results_dir=$(CDPATH= cd -- "$results_dir" && pwd -P) || exit 2
+fixture_dir=$(CDPATH= cd -- "$FIXTURES" && pwd -P) || exit 2
+case $results_dir/ in
+    "$fixture_dir/"*) error "Results directory must be outside the fixture directory" ;;
+esac
+if [[ $suite != regressions ]]; then
+    case $results_dir/ in
+        "$legacy_dir/"*) error "Results directory must be outside the legacy input directory" ;;
+    esac
+fi
+regression_results=$results_dir/regressions
+legacy_results=$results_dir/legacy
+mkdir -p -- "$regression_results" "$legacy_results" || exit 2
+# Check the actual subdirectories too: an existing symlink must not redirect
+# generated output into either collection of inputs and expected results.
+regression_results=$(CDPATH= cd -- "$regression_results" && pwd -P) || exit 2
+legacy_results=$(CDPATH= cd -- "$legacy_results" && pwd -P) || exit 2
+for output_dir in "$regression_results" "$legacy_results"; do
+    case $output_dir/ in
+        "$fixture_dir/"*) error "Results directory must be outside the fixture directory" ;;
+    esac
+    if [[ $suite != regressions ]]; then
+        case $output_dir/ in
+            "$legacy_dir/"*) error "Results directory must be outside the legacy input directory" ;;
+        esac
+    fi
 done
+executables=(exe:cpsa4)
+if [[ $suite != regressions ]]; then
+    executables+=(exe:cpsa4cmp exe:cpsa4graph exe:cpsa4shapes exe:cpsa4sas exe:cpsa4prot)
+fi
+if ! $no_build; then
+    cabal build "${executables[@]}" --offline --build-summary="$results_dir/build.log" || exit 2
+fi
+if [[ -z $cpsa ]]; then cpsa=$(cabal list-bin exe:cpsa4) || exit 2; fi
+[[ -x $cpsa ]] || error "CPSA executable is not executable: $cpsa"
+if [[ $suite != regressions ]]; then
+    cmp=$(cabal list-bin exe:cpsa4cmp) || exit 2
+    graph=$(cabal list-bin exe:cpsa4graph) || exit 2
+    shapes=$(cabal list-bin exe:cpsa4shapes) || exit 2
+    sas=$(cabal list-bin exe:cpsa4sas) || exit 2
+    prot=$(cabal list-bin exe:cpsa4prot) || exit 2
+    for executable in "$cmp" "$graph" "$shapes" "$sas" "$prot"; do
+        [[ -x $executable ]] || error "Executable is not executable: $executable"
+    done
+fi
+
+cleanup() {
+    # Reap the watchdog first; its own trap reaps its sleep process.
+    if [[ -n $watchdog_pid ]]; then
+        kill -TERM "$watchdog_pid" 2>/dev/null
+        wait "$watchdog_pid" 2>/dev/null
+        watchdog_pid=
+    fi
+    if [[ -n $solver_pid ]]; then
+        kill -KILL "$solver_pid" 2>/dev/null
+        wait "$solver_pid" 2>/dev/null
+        solver_pid=
+    fi
+    return 0
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+run_solver() {
+    local marker=$1
+    shift
+    "$@" <&0 &
+    solver_pid=$!
+    (
+        # Do not inherit the parent's traps or leave an orphaned timer when a
+        # fast test finishes. wait lets Bash handle TERM promptly during sleep.
+        trap - EXIT INT TERM
+        sleep "$timeout_seconds" &
+        sleeper=$!
+        trap 'kill "$sleeper" 2>/dev/null; wait "$sleeper" 2>/dev/null; exit 0' TERM INT
+        wait "$sleeper" || exit 0
+        if kill -0 "$solver_pid" 2>/dev/null; then
+            : > "$marker"
+            kill -TERM "$solver_pid" 2>/dev/null
+            sleep 2 &
+            sleeper=$!
+            wait "$sleeper"
+            kill -KILL "$solver_pid" 2>/dev/null
+        fi
+    ) &
+    watchdog_pid=$!
+    wait "$solver_pid"
+    solver_status=$?
+    solver_pid=
+    kill -TERM "$watchdog_pid" 2>/dev/null
+    wait "$watchdog_pid" 2>/dev/null
+    watchdog_pid=
+}
+
+compare_file() {
+    local expected=$1 actual=$2 report=$3
+    if [[ ! -f $expected || ! -f $actual ]]; then
+        printf '  Missing expected or actual file: %s / %s\n' "$expected" "$actual" >&2
+        return 1
+    fi
+    if ! diff -u -- "$expected" "$actual" > "$report"; then
+        printf '  Output differs; see %s\n' "$report" >&2
+        return 1
+    fi
+}
+
+run_case() {
+    local input=$1 name=$2
+    shift 2
+    local base=$regression_results/$name expected=${input%.*} ok=true
+    rm -f -- "$base.txt" "$base.stdout" "$base.stderr" "$base.diff" \
+        "$base.stderr.diff" "$base.timeout" || return 2
+    run_solver "$base.timeout" "$cpsa" "$@" -o "$base.txt" "$input" \
+        > "$base.stdout" 2> "$base.stderr"
+    if [[ -f $base.timeout ]]; then
+        printf '  Timed out after %s seconds\n' "$timeout_seconds" >&2
+        ok=false
+    elif [[ $input == *.bad ]]; then
+        if [[ $solver_status != 1 ]]; then
+            printf '  Expected rejection status 1; got %s\n' "$solver_status" >&2
+            ok=false
+        fi
+        compare_file "$expected.stderr" "$base.stderr" "$base.stderr.diff" || ok=false
+        if [[ -s $base.txt || -s $base.stdout ]]; then
+            printf '  Loader rejection produced unexpected normal output\n' >&2
+            ok=false
+        fi
+    else
+        if [[ $solver_status != 0 ]]; then
+            printf '  Expected success status 0; got %s (see %s.stderr)\n' \
+                "$solver_status" "$base" >&2
+            ok=false
+        fi
+        compare_file "$FIXTURES/$name.tst" "$base.txt" "$base.diff" || ok=false
+        if [[ -s $base.stderr || -s $base.stdout ]]; then
+            printf '  Unexpected stdout or stderr; see %s.{stdout,stderr}\n' "$base" >&2
+            ok=false
+        fi
+    fi
+    if $ok; then
+        printf 'PASS %s\n' "$name"
+        passed=$((passed + 1))
+    else
+        printf 'FAIL %s\n' "$name"
+        failed=$((failed + 1))
+    fi
+}
+
+# Each legacy tool gets its own status, timeout, and diagnostic log. A later
+# successful graph command must never conceal a failed analysis or comparison.
+legacy_stage() {
+    local log=$1 expected_status=$2
+    shift 2
+    rm -f -- "$log.timeout" || return 1
+    run_solver "$log.timeout" "$@" > "$log.stdout" 2> "$log.stderr"
+    if [[ -f $log.timeout || $solver_status != "$expected_status" ]]; then
+        printf '  Failed %s (status %s); see %s.{stdout,stderr,timeout}\n' \
+            "$log" "$solver_status" "$log" >&2
+        return 1
+    fi
+}
+
+run_legacy_case() {
+    local input=$1 filename=${1##*/} base expected=${1%.*}.tst ok=true
+    # Retain the extension in output names to avoid .scm/.lsp collisions.
+    base=$legacy_results/$filename
+    local expected_status=0
+    # Some historical .lsp baselines abort at search limits, while others now
+    # finish. Follow the saved baseline rather than accepting arbitrary errors.
+    if [[ $input == *.lsp ]] && grep -Eq '^\(comment "(Step limit|Strand bound) exceeded--aborting run"\)' "$expected"; then
+        expected_status=1
+    fi
+    rm -f -- "$base.txt" "$base.xhtml" "$base.shapes.txt" \
+        "$base.shapes.xhtml" "$base.sas.text" "$base.converted.scm" || return 2
+    if [[ $input == *.prot ]]; then
+        if ! legacy_stage "$base.convert" 0 "$prot" -o "$base.converted.scm" "$input"; then
+            ok=false
+        fi
+        if $ok; then
+            legacy_stage "$base.solve" "$expected_status" "$cpsa" +RTS -M512m -N -RTS \
+                -o "$base.txt" < "$base.converted.scm" || ok=false
+        fi
+    else
+        legacy_stage "$base.solve" "$expected_status" "$cpsa" +RTS -M512m -N -RTS \
+            -o "$base.txt" "$input" || ok=false
+    fi
+    if $ok && [[ $expected_status == 1 ]]; then
+        if ! grep -Eq '^\(comment "(Step limit|Strand bound) exceeded--aborting run"\)' "$base.txt"; then
+            printf '  Expected a search-limit abort, not an arbitrary failure\n' >&2
+            ok=false
+        fi
+    fi
+    if $ok; then
+        legacy_stage "$base.compare" 0 "$cmp" "$expected" "$base.txt" || ok=false
+        legacy_stage "$base.graph" 0 "$graph" -o "$base.xhtml" "$base.txt" || ok=false
+        if legacy_stage "$base.shapes" 0 "$shapes" -o "$base.shapes.txt" "$base.txt"; then
+            legacy_stage "$base.shapes-graph" 0 "$graph" -o "$base.shapes.xhtml" \
+                "$base.shapes.txt" || ok=false
+        else
+            ok=false
+        fi
+        legacy_stage "$base.sas" 0 "$sas" -o "$base.sas.text" "$base.txt" || ok=false
+    fi
+    if $ok; then
+        printf 'PASS legacy: %s\n' "$filename"
+        passed=$((passed + 1))
+    else
+        printf 'FAIL legacy: %s\n' "$filename"
+        failed=$((failed + 1))
+    fi
+}
+
+for input in "${legacy_inputs[@]}"; do
+    run_legacy_case "$input" || exit 2
+done
+for input in "${inputs[@]}"; do
+    selected "$input" || continue
+    name=${input##*/}; name=${name%.*}
+    run_case "$input" "$name" || exit 2
+    if [[ $input == "$FIXTURES/priority-fringe.scm" ]]; then
+        run_case "$input" priority-fringe-no-iso --noisochk || exit 2
+    fi
+done
+deferred=("$FIXTURES"/deferred/*.scm)
+printf '%s passed; %s failed. %s deferred inputs excluded.\n' \
+    "$passed" "$failed" "${#deferred[@]}"
+printf 'Actual outputs and logs: %s\n' "$results_dir"
+[[ $failed == 0 ]]

@@ -1,6 +1,8 @@
+
 (herald uniq-at)
 
 (comment "CPSA 4.4.9")
+
 (comment "All input read from tst/uniq-at.scm")
 
 (defprotocol yahalom-plus-uniq-at basic
@@ -18,11 +20,17 @@
     (trace (recv (cat b (enc a n-a n-b (ltk b c))))
       (send (cat (enc a k (ltk b c)) (enc b k n-a n-b (ltk a c)))))
     (uniq-orig k))
-  (defrule uniq-at
-    (forall ((z strd) (i indx) (v mesg))
+  (defrule uniq-at-skey
+    (forall ((z strd) (i indx) (v skey))
       (implies (uniq-at v z i) (fact remember v z))))
-  (defrule ugen-at
-    (forall ((z strd) (i indx) (v mesg))
+  (defrule uniq-at-text
+    (forall ((z strd) (i indx) (v text))
+      (implies (uniq-at v z i) (fact remember v z))))
+  (defrule ugen-at-skey
+    (forall ((z strd) (i indx) (v skey))
+      (implies (ugen-at v z i) (fact remember-gen v z))))
+  (defrule ugen-at-text
+    (forall ((z strd) (i indx) (v text))
       (implies (ugen-at v z i) (fact remember-gen v z))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -57,7 +65,7 @@
   (non-orig (ltk a c) (ltk b c))
   (uniq-orig n-b)
   (facts (remember n-b 0))
-  (rule uniq-at)
+  (rule uniq-at-text)
   (traces
     ((recv (cat a n-a)) (send (cat b (enc a n-a n-b (ltk b c))))
       (recv (cat (enc a k (ltk b c)) rest)) (send rest)
@@ -80,7 +88,7 @@
   (non-orig (ltk a c) (ltk b c))
   (uniq-orig k n-b)
   (facts (remember k 2) (remember n-b 0))
-  (rule uniq-at)
+  (rule uniq-at-skey)
   (operation encryption-test (added-strand serv 2) (enc a k (ltk b c))
     (0 2))
   (strand-map 0 1)
@@ -170,11 +178,17 @@
     (trace (recv (cat b (enc a n-a n-b (ltk b c))))
       (send (cat (enc a k (ltk b c)) (enc b k n-a n-b (ltk a c)))))
     (uniq-orig k))
-  (defrule uniq-at
-    (forall ((z strd) (i indx) (v mesg))
+  (defrule uniq-at-skey
+    (forall ((z strd) (i indx) (v skey))
       (implies (uniq-at v z i) (fact remember v z))))
-  (defrule ugen-at
-    (forall ((z strd) (i indx) (v mesg))
+  (defrule uniq-at-text
+    (forall ((z strd) (i indx) (v text))
+      (implies (uniq-at v z i) (fact remember v z))))
+  (defrule ugen-at-skey
+    (forall ((z strd) (i indx) (v skey))
+      (implies (ugen-at v z i) (fact remember-gen v z))))
+  (defrule ugen-at-text
+    (forall ((z strd) (i indx) (v text))
       (implies (ugen-at v z i) (fact remember-gen v z))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -203,7 +217,7 @@
   (non-orig (ltk a c) (ltk b c))
   (uniq-orig n-a)
   (facts (remember n-a 0))
-  (rule uniq-at)
+  (rule uniq-at-text)
   (traces
     ((send (cat a n-a)) (recv (enc b k n-a n-b (ltk a c)))
       (send (enc n-b k))))
@@ -222,7 +236,7 @@
   (non-orig (ltk a c) (ltk b c))
   (uniq-orig k n-a)
   (facts (remember k 1) (remember n-a 0))
-  (rule uniq-at)
+  (rule uniq-at-skey)
   (operation encryption-test (added-strand serv 2)
     (enc b k n-a n-b (ltk a c)) (0 1))
   (strand-map 0)
