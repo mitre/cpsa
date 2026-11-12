@@ -275,8 +275,8 @@ loadPreskel sig pos prot gen (S _ _ : L _ (S _ "vars" : vars) : xs) =
       genNodes <- loadOrigs sig kvars heights (assoc gensKey xs)
       leadsTos <- loadOrderings heights (assoc leadsToKey xs)
       genSts <- mapM (loadTerm sig kvars False) (assoc genStKey xs)
-      auths <- loadBaseTerms sig kvars (assoc authKey xs)
-      confs <- loadBaseTerms sig kvars (assoc confKey xs)
+      auths <- loadChannelTerms sig kvars (assoc authKey xs)
+      confs <- loadChannelTerms sig kvars (assoc confKey xs)
       (gen, varmap) <- makeVarmap sig pos gen [0..(length insts)-1]
       facts <- mapM (loadFact sig kvars varmap) (assoc factsKey xs)
       let f (n0, n1) = (nlookup n0 varmap, nlookup n1 varmap)
@@ -401,6 +401,24 @@ loadNode heights (L pos [N _ s, N _ p])
           | s == 0 = Just x
           | otherwise = height xs (s - 1)
 loadNode _ x = fail (shows (annotation x) "Malformed node")
+
+loadChannelTerms :: MonadFail m =>
+                    Sig -> [Term] -> [SExpr Pos] -> m [Term]
+loadChannelTerms _ _ [] = return []
+loadChannelTerms sig vars (x : xs) =
+    do
+      t <- loadChannelTerm sig vars x
+      ts <- loadChannelTerms sig vars xs
+      return (adjoin t ts)
+
+loadChannelTerm :: MonadFail m =>
+                   Sig -> [Term] -> SExpr Pos -> m Term
+loadChannelTerm sig vars x =
+    do
+      t <- loadTerm sig vars False x
+      case isChan t of
+        True -> return t
+        False -> fail (shows (annotation x) "Expecting a channel")
 
 loadBaseTerms :: MonadFail m => Sig -> [Term] -> [SExpr Pos] -> m [Term]
 loadBaseTerms _ _ [] = return []
