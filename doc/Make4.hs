@@ -1,6 +1,6 @@
 -- A simple, CPSA specific make system
 
-module Make (cpsa, shapes, sas, cleanse, get, set,
+module Make (cpsa4, shapes, sas, cleanse, get, set,
              build, clean, roots) where
 
 {- Place a copy of this source file in the directory used to store
@@ -12,7 +12,7 @@ build command that you usually modify.
 
 To analyze a problem in prob.scm, type:
 
-*Make> cpsa "prob"
+*Make> cpsa4 "prob"
 
 If successful, the analysis is in the file prob.xhtml, which can be
 viewed with a standards-compliant browser.
@@ -106,8 +106,8 @@ graphRule =
 
 -- CPSA Rule
 
-cpsa :: FilePath -> IO ()
-cpsa root =
+cpsa4 :: FilePath -> IO ()
+cpsa4 root =
     do
       cpsaBasic root
       shapes root
@@ -261,7 +261,7 @@ build :: IO ()
 build =
     do
       probs <- roots [sourceBasicExt]
-      mapM_ cpsa probs
+      mapM_ cpsa4 probs
 
 -- Clean files generated for all the source files in the current directory.
 
