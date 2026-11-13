@@ -137,7 +137,7 @@ module CPSA.Algebra (name, alias,
     substitute,
     unify,
     compose,
-    absentEnv,
+    absenceSubsts,
     substDomainWithin,
     substInvertibleOn,
     substInvertibly, 
@@ -346,20 +346,6 @@ exprVars (G g) =
   where
     f vars id (sort, _) = groupVar sort id : vars
 exprVars t = error ("Algebra.exprVars: Expecting exponent but got " ++ show t)
-
--- For Absence
-
--- Separate a group term based on one variable.
--- When the variable is not in the group, return Nothing
--- Otherwise return a group with just the variable negated,
--- and a group that contains the rest of the group.
-separateVar :: Id -> Group -> Maybe (Group, Group)
-separateVar var t =
-  case M.lookup var t of
-    Nothing -> Nothing
-    Just (basis, coef) ->
-      Just (M.singleton var (basis, negate coef),
-            M.delete var t)
 
 -- Operations other than the tag constant constructor
 data Symbol
@@ -1761,16 +1747,129 @@ destroyer t@(G m) | isVar t =
   Just $ Subst (M.fromList [(head $ M.keys m, G M.empty)])
 destroyer _ = Nothing
 
--- Extend an environment so that it satisfies an absence assertion
-absentEnv :: GenEnv -> (Term, Term) -> [GenEnv]
-absentEnv gs (G v, G t) | isGroupVar v =
-  case separateVar (getGroupVar v) t of
-    Nothing -> [gs]
-    Just (_, t') -> match (G t) (G t') gs
-                    --   (z (show v ++ show t)
-                    --     (zz $ match (G t) (G t') gs))
-absentEnv _ ts =
-  error ("Algebra.absentEnv: Bad absent pair " ++ show ts)
+-- Solve a system of absence assertions.  Subjects must have sort rndx.
+-- The assertions must be retained, with their images under the returned
+-- substitution: absence is not preserved by arbitrary later substitutions.
+--
+-- For a fixed partition of rndxs, let c[e,r] be the coefficient of r in
+-- the image of each expt variable e.  Every assertion (r,t) gives an integer
+-- linear equation in c[e,r].  Different r give independent systems.
+-- One particular solution suffices: map e to e' times the prescribed powers
+-- of the rndxs.  The fresh e' remain unrestricted exponent parameters, with
+-- the transformed original assertions recording their absence restrictions.
+-- This translation is invertible, so every valid specialization factors
+-- through it; no enumeration of integer coefficients or kernel is needed.
+--
+-- If the system for r is inconsistent, any solution must identify r with
+-- another rndx in these assertions.  Explore those identifications and retry.
+-- Each identification reduces the number of rndxs, so the search terminates.
+-- Memoizing partitions avoids revisiting the same identification sequence.
+absenceSubsts :: Gen -> [(Term, Term)] -> [GenSubst]
+absenceSubsts g pairs
+  | not (all valid pairs) =
+      error "Algebra.absenceSubsts: Expecting a rndx and an exponent"
+  | all (\(r,t) -> not $ occursIn r t) pairs = [(g, emptySubst)]
+  | otherwise = snd $ search S.empty initial
+  where
+    valid (G r, G _) = isBasisVar r
+    valid _ = False
+    -- Include subjects as well as rndxs in the constrained expressions.
+    initial = M.fromList
+      [(x, x) | (G r, G t) <- pairs,
+                m <- [r,t], (x, (Rndx, _)) <- M.toList m]
+    search seen partition
+      | S.member key seen = (seen, [])
+      | otherwise =
+          case absenceTranslation g images of
+            Right (g', s)
+              | all (\(r,t) -> not $ occursIn (substitute s r) (substitute s t)) images ->
+                  (seen', [(g', compose s ident)])
+              | otherwise -> assertError "Algebra.absenceSubsts: invalid translation"
+            Left r -> foldl branch (seen', []) others
+              where
+                others = filter (/= r) $ L.nub $ M.elems partition
+                branch (visited, answers) q =
+                  let lo = min r q
+                      hi = max r q
+                      p' = M.map (\x -> if x == hi then lo else x) partition
+                      (visited', answers') = search visited p' in
+                  (visited', answers ++ answers')
+      where
+        key = M.toAscList partition
+        seen' = S.insert key seen
+        ident = Subst $ M.mapWithKey (\_ r -> groupVar Rndx r) $
+                M.filterWithKey (/=) partition
+        images = [(substitute ident r, substitute ident t) | (r,t) <- pairs]
+
+-- Construct an invertible translation for a fixed rndx partition, or
+-- report a subject whose coefficient equations have no integer solution.
+absenceTranslation :: Gen -> [(Term, Term)] -> Either Id GenSubst
+absenceTranslation g pairs = do
+  solutions <- mapM solveSubject subjects
+  let offsets = foldl addSolution M.empty solutions
+      (g', bindings) = M.foldlWithKey bind (g, M.empty) offsets
+  return (g', Subst bindings)
+  where
+    subjects = S.toAscList $ S.fromList [getGroupVar r | (G r, _) <- pairs]
+    expts = S.toAscList $ S.fromList
+      [x | (_, G t) <- pairs, (x, (Expt, _)) <- M.toList t]
+    coefficient x t = maybe 0 (toInteger . snd) $ M.lookup x t
+    solveSubject r =
+      case integerSolution (length expts)
+           [([coefficient e t | e <- expts], negate $ coefficient r t)
+            | (G u, G t) <- pairs, getGroupVar u == r] of
+        Nothing -> Left r
+        Just cs -> Right (r, cs)
+    addSolution offsets (r, cs) =
+      foldl (\m (e,c) -> if c == 0 then m else
+               M.insertWith mul e (M.singleton r (Rndx, checkedCoef c)) m)
+            offsets (zip expts cs)
+    -- Only changed variables need fresh residual parameters.
+    bind (g, bindings) e offset =
+      let (g', e') = cloneId g e in
+      (g', M.insert e (G $ mul (groupVarGroup e') offset) bindings)
+    checkedCoef c
+      | c < toInteger (minBound :: Int) || c > toInteger (maxBound :: Int) =
+          assertError "Algebra.absenceTranslation: coefficient overflow"
+      | otherwise = fromInteger c
+
+-- Solve A*x=b over the integers.  Maintain all solutions as p + K*z,
+-- where the vectors in K are columns and z ranges over integer vectors.
+-- Each row uses Bezout column operations to isolate its gcd in one column;
+-- fix that parameter and retain the other columns for subsequent rows.
+integerSolution :: Int -> [([Integer], Integer)] -> Maybe [Integer]
+integerSolution n rows
+  | all ((== 0) . snd) rows = Just $ replicate n 0
+  | otherwise = loop (replicate n 0) basis rows
+  where
+    basis = [[if i == j then 1 else 0 | i <- [0..n-1]] | j <- [0..n-1]]
+    dot u v = sum $ zipWith (*) u v
+    plus = zipWith (+)
+    scale c = map (c *)
+    loop p _ [] = Just p
+    loop p directions ((row,b):rows) =
+      let rhs = b - dot row p
+          (zero, nonzero) = L.partition ((== 0) . fst)
+            [(dot row v,v) | v <- directions] in
+      case nonzero of
+        [] | rhs == 0 -> loop p directions rows
+           | otherwise -> Nothing
+        (c,v):rest ->
+          let start = (abs c, scale (signum c) v, map snd zero)
+              (d, pivot, kernel) = foldl reduce start rest in
+          if rhs `mod` d /= 0 then Nothing
+          else loop (plus p $ scale (rhs `div` d) pivot) kernel rows
+    reduce (a,u,kernel) (b,v) =
+      let (d,s,t) = bezout a b
+          pivot = plus (scale s u) (scale t v)
+          free = plus (scale (negate b `div` d) u) (scale (a `div` d) v) in
+      (d, pivot, free:kernel)
+    bezout a b =
+      let (d,s,t) = euclid a (abs b) in (d,s,t * signum b)
+    euclid a 0 = (a,1,0)
+    euclid a b =
+      let (q,r) = a `divMod` b
+          (d,s,t) = euclid b r in (d,t,s-q*t)
 
 -- Matching and instantiation
 

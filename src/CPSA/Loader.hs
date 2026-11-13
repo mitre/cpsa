@@ -837,7 +837,7 @@ loadPosBaseTerm sig vars x =
 loadAbsent :: MonadFail m => Sig -> [Term] -> SExpr Pos -> m (Term, Term)
 loadAbsent sig vars (L _ [x, y]) =
     do
-      x <- loadVarExprTerm sig vars x
+      x <- loadRndxVarTerm sig vars x
       y <- loadExprTerm sig vars y
       return (x, y)
 loadAbsent _ _ x =
@@ -851,13 +851,13 @@ loadExprTerm sig vars x =
         True -> return t
         False -> fail (shows (annotation x) "Expecting an exponent")
 
-loadVarExprTerm :: MonadFail m => Sig -> [Term] -> SExpr Pos -> m Term
-loadVarExprTerm sig vars x =
+loadRndxVarTerm :: MonadFail m => Sig -> [Term] -> SExpr Pos -> m Term
+loadRndxVarTerm sig vars x =
     do
-      t <- loadTerm sig vars True x
-      case isVarExpr t of
+      t <- loadTerm sig vars False x
+      case isRndx t of
         True -> return t
-        False -> fail (shows (annotation x) "Expecting an exponent variable")
+        False -> fail (shows (annotation x) "Expecting a rndx variable as absence subject")
 
 -- Find protocol and then load a preskeleton.
 
