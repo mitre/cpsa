@@ -535,9 +535,7 @@ step p h sref ks m oseen n seen todo toobig (Genlz lk size kids dups : reducts)
       step p h sref ks m oseen n seen todo toobig (Reduct lk size kids dups : reducts)
 
 step p h sref ks m oseen n seen todo toobig (Reduct lk size kids dups : reducts)
-    | optGoalsSat p &&
-      goalsPresent lk &&
-      noCounterExamples lk = -- Stop if goals satisfied mode?
+    | stopAtGoals p lk = -- Stop if goals satisfied mode?
         do
           let ns = unrealized (content lk)
           let shape = if null ns then Shape else Fringe
@@ -693,9 +691,17 @@ fast p h ks m n (lk : todo) =
                      Stable -> if null ns then Shape else Fringe
                      Crt _ -> Ordinary
                      Gnl _ -> Ordinary)
-      wrt p h (commentPreskel lk [] ns shape Nada msg)
-      let (n', todo') = foldl (children lk) (n, []) ks'
-      fast p h ks m n' (todo ++ reverse todo')
+      let continue = do
+            wrt p h (commentPreskel lk [] ns shape Nada msg)
+            let (n', todo') = foldl (children lk) (n, []) ks'
+            fast p h ks m n' (todo ++ reverse todo')
+      case red of
+        Stable -> continue
+        _ | stopAtGoals p lk -> do
+              let kind = if null ns then Shape else Fringe
+              wrt p h (commentPreskel lk [] ns kind SatisfiesAll "satisfies all")
+              fast p h ks m n todo
+          | otherwise -> continue
 
 children :: LPreskel -> (Int, [LPreskel]) -> Preskel -> (Int, [LPreskel])
 children p (n, todo) k =        -- Label a preskeleton here
@@ -875,6 +881,10 @@ gens k =
       | (t, ns) <- kugen k, n <- ns ]
     where
       ctx = addToContext emptyContext (kvars k)
+
+stopAtGoals :: Options -> LPreskel -> Bool
+stopAtGoals p lk =
+    optGoalsSat p && goalsPresent lk && noCounterExamples lk
 
 goalsPresent :: LPreskel -> Bool
 goalsPresent lk =
