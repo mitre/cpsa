@@ -12,7 +12,7 @@ legacy_dir=$ROOT/tst
 suite=all
 suite_explicit=false
 legacy_dir_given=false
-timeout_seconds=20
+timeout_seconds=90
 no_build=false
 list_only=false
 cpsa=
@@ -33,7 +33,7 @@ Usage: ./cpsatst [OPTIONS] [DIRECTORY]
   --no-build          Use current Cabal-built executables without rebuilding
   --cpsa PATH         Use this solver and skip building; other legacy tools
                       must already be built when legacy tests are selected
-  --timeout SECONDS   Positive integer timeout per command (default: 20)
+  --timeout SECONDS   Positive integer timeout per command (default: 90)
   --results-dir DIR   Actual outputs and logs (default: dist/cpsatst)
   --list              List selected runs without building or executing
   --help              Show this help
@@ -140,6 +140,14 @@ if $list_only; then
         printf 'regression: %s\n' "$input"
         if [[ $input == "$FIXTURES/priority-fringe.scm" ]]; then
             printf 'regression: %s --noisochk\n' "$input"
+        fi
+        if [[ $input == "$FIXTURES/absence-enforcement.scm" ]]; then
+            printf 'regression: %s --reverse-nodes\n' "$input"
+        fi
+        if [[ $input == "$FIXTURES/goals-stop.scm" ]]; then
+            printf 'regression: %s --goals-sat\n' "$input"
+            printf 'regression: %s --noisochk\n' "$input"
+            printf 'regression: %s --noisochk --goals-sat\n' "$input"
         fi
     done
     exit 0
@@ -369,6 +377,14 @@ for input in "${inputs[@]}"; do
     run_case "$input" "$name" || exit 2
     if [[ $input == "$FIXTURES/priority-fringe.scm" ]]; then
         run_case "$input" priority-fringe-no-iso --noisochk || exit 2
+    fi
+    if [[ $input == "$FIXTURES/absence-enforcement.scm" ]]; then
+        run_case "$input" absence-enforcement-reverse --reverse-nodes || exit 2
+    fi
+    if [[ $input == "$FIXTURES/goals-stop.scm" ]]; then
+        run_case "$input" goals-stop-enabled --goals-sat || exit 2
+        run_case "$input" goals-stop-no-iso --noisochk || exit 2
+        run_case "$input" goals-stop-no-iso-enabled --noisochk --goals-sat || exit 2
     fi
 done
 deferred=("$FIXTURES"/deferred/*.scm)

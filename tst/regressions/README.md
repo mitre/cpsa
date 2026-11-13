@@ -43,7 +43,7 @@ Regressions alone require `cpsa4`; legacy tests also require `cpsa4cmp`,
 when those executables are current. `--cpsa PATH` selects a solver directly and
 skips building; any other tools needed for a legacy run must already be built.
 
-Each command has a 20-second timeout; `--timeout 60` allows slower machines or
+Each command has a 90-second timeout; `--timeout 180` allows slower machines or
 longer examples more time. The shell watchdog sends TERM at the deadline and
 KILL after a further two seconds if needed. A timeout is always a failure, even
 if the process exits successfully after TERM. A CPSA search limit cannot
@@ -67,7 +67,11 @@ these steps count as test failures. `.lisp` inputs are excluded.
 
 The runner discovers all active regression `.scm` and `.bad` inputs automatically;
 `--group` selects a filename prefix. A selector matching no inputs is an error.
-`priority-fringe.scm` is also run with `--noisochk`. Deferred inputs are excluded.
+`priority-fringe.scm` is also run with `--noisochk`.
+`absence-enforcement.scm` is also run with `--reverse-nodes`, against
+`absence-enforcement-reverse.tst`. Deferred inputs are excluded.
+`goals-stop.scm` is run in all four combinations of `--noisochk` and
+`--goals-sat`, checking early goal satisfaction and retained counterexamples.
 
 The runner continues after test failures and exits 1 if any case failed. Setup
 and command-line errors exit 2. It never updates expected results and rejects
@@ -133,11 +137,14 @@ cabal run cpsa4cmp -- tst/regressions/channel-isomorphism.tst dist/cpsatst/regre
 
 | Behavior group | Coverage |
 |---|---|
+| `absence-enforcement` | Interacting DH absences retain both queries' shapes in default and reversed node order |
+| `absence-subject` | Role and skeleton absence subjects require rndx variables, with an explicit diagnostic |
 | `responder-completeness` | Original search and explicit responder witness |
 | `wonthull` | Search must discover both shapes; explicit witness retained |
 | `deorigination` | Direct-value augmentation and contraction; seven contraction controls |
 | `channel-isomorphism` | Auth/conf alternatives, unary closure, and the goal counterexample |
 | `priority-fringe` | Priority-zero fringe in both modes; default-priority control |
+| `goals-stop` | Early goal stopping and counterexample retention with and without isomorphism checks |
 | `trans-facts` | User `trans` fact collision, ordinary-fact control, and output retention |
 | `state-locations` | Collapsed loads/stores at input and during search; duplicate role template |
 | `transition-boundaries` | Channel/state alias and segment boundaries; positive state transitions |

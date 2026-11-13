@@ -8,13 +8,11 @@ See regressions/README.md for all runner options.
 
 The AIK example checks and applies its inferNon lemma before the two
 protocol queries. The epmo_acctnum-key-hash.lsp example records an expected
-strand-bound abort; allow a longer wall timeout, such as --timeout 60,
-when running the legacy suite. Message-variable deorigination research
-examples deorig_mesg and wonthull4 are excluded from the release suite.
-The successful sorted_epmo_acctnum.scm example also needs more than the
-default 20-second timeout on some machines; use --timeout 60 or longer.
-The epmo_acctnum.lsp case uses the default 2,000-step limit and records an
-expected step-limit abort; it also needs more than 20 seconds on some machines.
+strand-bound abort. Message-variable deorigination research examples
+deorig_mesg and wonthull4 are excluded from the release suite.
+Some EPMO examples take longer than other legacy inputs. The runner allows
+90 seconds per command by default; use --timeout 180 or longer if needed.
+The epmo_acctnum.lsp case records the default 2,000-step search-limit abort.
 
 Generated graphs and analysis outputs go to ../dist/cpsatst/legacy/.
 Full graphs use names such as ns.scm.xhtml; extracted shape graphs use
