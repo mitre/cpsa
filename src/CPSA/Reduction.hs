@@ -701,6 +701,9 @@ fast p h ks m n (lk : todo) =
               let kind = if null ns then Shape else Fringe
               wrt p h (commentPreskel lk [] ns kind SatisfiesAll "satisfies all")
               fast p h ks m n todo
+          | len > 0 && optDepth p > 0 && depth lk >= optDepth p -> do
+              wrt p h (commentPreskel lk [] ns Fringe Nada "")
+              fast p h ks m n todo
           | otherwise -> continue
 
 children :: LPreskel -> (Int, [LPreskel]) -> Preskel -> (Int, [LPreskel])
