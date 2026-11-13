@@ -11,6 +11,7 @@ module Main (main) where
 import System.IO
 import System.Environment (getArgs)
 import System.Exit (exitFailure, exitSuccess)
+import CPSA.Lib.Entry (cpsaVersion)
 import CPSA.Lib.SExpr (SExpr (..), Pos, posHandle)
 import CPSA.Lib.Expand (readSExprs)
 import CPSA.Algebra (origin)
@@ -30,6 +31,14 @@ main =
     do
       args <- getArgs
       case args of
+        [flag] | flag `elem` ["--help", "-h"] ->
+            do
+              putStr helpText
+              exitSuccess
+        [flag] | flag `elem` ["--version", "-v"] ->
+            do
+              putStrLn cpsaVersion
+              exitSuccess
         [f1, f2] ->
             do
               ps1 <- loadProblems f1
@@ -38,8 +47,20 @@ main =
               if ok then exitSuccess else exitFailure
         _ ->
             do
-              hPutStrLn stderr "usage: cpsa4cmp FILE1 FILE2"
+              hPutStrLn stderr usageText
               exitFailure
+
+usageText :: String
+usageText = "usage: cpsa4cmp FILE1 FILE2"
+
+helpText :: String
+helpText = unlines
+    [ usageText
+    , "Compare shape sets problem by problem, up to point-of-view-preserving isomorphism."
+    , ""
+    , "  -h  --help     Show help"
+    , "  -v  --version  Show version"
+    ]
 
 -- Load a file's problems. Drop any leading material before the first
 -- defprotocol, then split into per-problem chunks and load each.
