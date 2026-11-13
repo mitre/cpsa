@@ -456,8 +456,8 @@ Executable cpsa4roletran
     CPSA.Roletran.Algebra CPSA.Roletran.Protocol CPSA.Roletran.Loader
     CPSA.Roletran.Displayer CPSA.Roletran.Derivation CPSA.Roletran.Emitter
 
-Executable cpsa4coq
-  Main-Is:              CPSA/Coq/Main.hs
+Executable cpsa4rocq
+  Main-Is:              CPSA/Rocq/Main.hs
   Default-Language:     Haskell2010
   Build-Depends:        base >= 4.13 && < 5, containers >= 0.8 && < 0.9
   GHC-Options:
@@ -467,8 +467,8 @@ Executable cpsa4coq
     Paths_cpsa CPSA.Lib.Pretty CPSA.Lib.SExpr CPSA.Lib.Printer
     CPSA.Lib.Entry CPSA.Lib.Expand CPSA.Proc.Proc
 
-Executable cpsa4rolecoq
-  Main-Is:              CPSA/RoleCoq/Main.hs
+Executable cpsa4rolerocq
+  Main-Is:              CPSA/RoleRocq/Main.hs
   Default-Language:     Haskell2010
   Build-Depends:        base >= 4.13 && < 5, containers >= 0.8 && < 0.9
   GHC-Options:

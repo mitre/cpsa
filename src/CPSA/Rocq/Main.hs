@@ -1,4 +1,4 @@
--- Main routine for cpsa4coq
+-- Main routine for cpsa4rocq
 
 -- Copyright (c) 2020 The MITRE Corporation
 --
