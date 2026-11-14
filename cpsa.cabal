@@ -48,14 +48,19 @@ Data-Files:
   cpsa4roletran.md roletran.pdf cpsa4prolog.pl
   ffgg.scm ns.scm blanchet.scm or.scm woolam.scm yahalom.scm goals.scm
   rules.scm cpsa4manual.pdf
+  examples/README.md examples/PROVENANCE.md examples/Makefile examples/Make4.hs
+  examples/cpsa4.mk examples/cpsa4prolog.pl
+  examples/*.scm examples/*.prot examples/models/*.scm examples/reference/*.scm
 
 Data-Dir:               doc
 Extra-Source-Files:
   Makefile ChangeLog README NEWS mkghci cpsatst fixperms setup.bat
+  doc/examples/*.tst
+  doc/examples/review/README.md doc/examples/review/*.tst
   cinstall dbtst tst/checktst tst/updatetst tst/cpsagraphtst doc/README
   doc/src/cpsa.bib doc/src/cmstrands.mp doc/src/macros.tex
   doc/src/cpsa4manual/ns_skel1.pdf doc/src/cpsa4manual/intro.tex
-  doc/src/cpsa4manual/cmstrands.mp doc/src/cpsa4manual/state-rules.scm
+  doc/src/cpsa4manual/cmstrands.mp
   doc/src/cpsa4manual/ns_skel0.pdf doc/src/cpsa4manual/algebra.tex
   doc/src/cpsa4manual/tools.tex doc/src/cpsa4manual/declarations.tex
   doc/src/cpsa4manual/ns_skel2.pdf
@@ -81,43 +86,6 @@ Extra-Source-Files:
   doc/src/cpsa4manual/blanchet_tree6.eps
   doc/src/cpsa4manual/ns_skel2_cursor.pdf
   doc/src/cpsa4manual/input.tex
-  doc/src/cpsa4manual/examples/plaindh.scm
-  doc/src/cpsa4manual/examples/plaindh.tst
-  doc/src/cpsa4manual/examples/dhcr_um_expt_assume.scm
-  doc/src/cpsa4manual/examples/dhcr_um_expt_assume.tst
-  doc/src/cpsa4manual/examples/commitment.scm
-  doc/src/cpsa4manual/examples/Makefile
-  doc/src/cpsa4manual/examples/minipay-rely-guar.scm
-  doc/src/cpsa4manual/examples/open-closed.tst
-  doc/src/cpsa4manual/examples/ns.tst
-  doc/src/cpsa4manual/examples/kerberos-variant-guar.tst
-  doc/src/cpsa4manual/examples/ns.scm
-  doc/src/cpsa4manual/examples/open-closed.scm
-  doc/src/cpsa4manual/examples/minipay-rely-guar.tst
-  doc/src/cpsa4manual/examples/or.scm
-  doc/src/cpsa4manual/examples/minipay.tst
-  doc/src/cpsa4manual/examples/bltk_test.scm
-  doc/src/cpsa4manual/examples/blanchet.scm
-  doc/src/cpsa4manual/examples/chan-yahalom-role-decl.tst
-  doc/src/cpsa4manual/examples/pkinit.scm
-  doc/src/cpsa4manual/examples/blanchet.tst
-  doc/src/cpsa4manual/examples/pkinit.tst
-  doc/src/cpsa4manual/examples/chan-yahalom-role-decl.scm
-  doc/src/cpsa4manual/examples/or.tst
-  doc/src/cpsa4manual/examples/minipay.scm
-  doc/src/cpsa4manual/examples/bltk_test.tst
-  doc/src/cpsa4manual/examples/cpsa4diff_out.tst
-  doc/src/cpsa4manual/examples/cpsa4.mk
-  doc/src/cpsa4manual/examples/minipay-guar.tst
-  doc/src/cpsa4manual/examples/rules.scm
-  doc/src/cpsa4manual/examples/minipay-guar.scm
-  doc/src/cpsa4manual/examples/kerb.tst
-  doc/src/cpsa4manual/examples/kerb.scm
-  doc/src/cpsa4manual/examples/open-closed-late-destructure.tst
-  doc/src/cpsa4manual/examples/new_dhcr_um_expt_assume.tst
-  doc/src/cpsa4manual/examples/chan-yahalom.scm
-  doc/src/cpsa4manual/examples/open-closed-late-destructure.scm
-  doc/src/cpsa4manual/examples/chan-yahalom.tst
   doc/src/cpsa4manual/cpsaprimer.tex doc/src/cpsa4manual/carriers.mp
   doc/src/cpsa4manual/ns_skel1_cursor.eps
   doc/src/cpsa4manual/CPSA_cribsheet.pdf

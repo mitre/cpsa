@@ -1,5 +1,11 @@
 This directory contains CPSA documentation.
 
+The current CPSA 4 manual's maintained input collection is in examples/.
+See examples/README.md for usage, provenance, and pending output reviews.
+The same collection is installed under examples/ in the documentation data
+directory. Root-level sample inputs remain for compatibility with older
+documentation.
+
 * index.html: Documentation starting point with some useful tips.
 
 * cpsauser.html: CPSA User Guide, an essential reference document

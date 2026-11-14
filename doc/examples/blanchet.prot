@@ -1,0 +1,9 @@
+;; Reconstructed from the defprot example printed in tools.tex.
+;; Convert to a distinct filename to preserve the full blanchet.scm tutorial.
+(defprot blanchet basic
+  (vars (a b akey) (s skey) (d data))
+  (msg init resp (enc (enc s (invk a)) b))
+  (msg resp init (enc d s))
+  (assume init (uniq-orig s))
+  (assume resp (uniq-orig d))
+  (comment "Blanchet's protocol"))

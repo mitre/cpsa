@@ -24,3 +24,11 @@ doc/src/*.ind
 *.DS_Store
 .vscode
 hie.yaml
+
+# Generated manual-example outputs; keep maintained .scm and .tst files.
+doc/examples/**/*.txt
+doc/examples/**/*.xhtml
+doc/examples/**/*.svg
+doc/examples/**/*_sas.text
+doc/examples/**/*_converted.scm
+doc/examples/**/*.db

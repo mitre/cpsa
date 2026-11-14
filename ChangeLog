@@ -1,3 +1,10 @@
+2026-11-14 Paul D. Rowe <prowe@mitre.org>
+	* doc/examples/, doc/src/cpsa4manual/, cpsa.cabal: Consolidate
+	manual inputs and supporting files under doc/examples, install
+	the collection, restore missing example names with provenance,
+	and update active manual paths. Preserve legacy sample variants,
+	ongoing edits, saved expectations, and diagnostic review material.
+
 2026-11-12 Paul D. Rowe <prowe@mitre.org>
 	* tst/dh_mim.lisp, tst/dhke2.lisp,
 	tst/diffie-hellman-examples/dhcr_um_forward.scm,

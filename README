@@ -106,6 +106,10 @@ detail.
 
 DOCUMENTATION
 
+The current CPSA 4 manual's runnable examples and build helpers are in
+doc/examples/ (examples/ under the installed documentation directory).
+See doc/examples/README.md for usage and validation status.
+
 The starting point for CPSA documentation doc/index.html.  Most users
 should read it and skip the rest of this section.  The documentation
 includes a user guide as an XHTML document, and three LaTeX documents.

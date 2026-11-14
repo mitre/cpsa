@@ -401,9 +401,9 @@ impossible, which might then never be displayed.
 The analysis from the initiator's point of view can then follow the
 same pattern.
 
-\paragraph{Message terms as channels.} The test suite has a version of
+\paragraph{Message terms as channels.} The examples include a version of
 the above channel-based description of Yahalom
-(\texttt{tst/chan-mesg.scm}) in which, instead of using arbitrary
+(\texttt{doc/examples/chan-mesg.scm}) in which, instead of using arbitrary
 channel variables to name the channels, they are given names such as
 \verb|(cat a b)| to indicate is a channel intended to go from \verb|a|
 to \verb|b|. The user should be aware that if channel \verb|(cat a b)|
@@ -575,7 +575,7 @@ transition ordered with respect to one end of a leads-to arrow has the
 corresponding weak ordering with respect to the other end.
 
 %   Their concrete form may be found in the output of {\cpsa}
-%   specifications using state, such as~\texttt{examples/open-closed.tst},
+%   specifications using state, such as~\texttt{doc/examples/open-closed.tst},
 %   although {\cpsa} refers to them as the \texttt{shearsRule} and
 %   \texttt{invShearsRule}, resp.
 
@@ -644,8 +644,8 @@ ${m_0=m_1}$ snaps shut.  The cake rule formalizes the fact that you
 can't eat your cake at $n_1$ and have it too at $m$, at least not if
 $m$ follows $n_1$.
 
-Again, their concrete form may be found in the output of {\cpsa}
-specifications using state, such as~\texttt{tst/open-closed.tst}.
+Again, their concrete form may be found in the output produced by
+{\cpsa} for the \texttt{doc/examples/open-closed.scm} example.
 
 \paragraph{Why these rules are consequences.}  Each of these rules is
 easily justified from the discrete-after and discrete-before rules,
@@ -692,7 +692,7 @@ Thus, Fig.~\ref{fig:dev:open}, which uses a number of operators from a
   \texttt{dev-key-state}, \texttt{open-req}, \texttt{door-state}, and
   \texttt{opened} are tuple operators, and \texttt{hash-dk} is a hash
   operator, in essence a key derivation function.  This example is
-  found in~\texttt{examples/open-closed.scm}.}
+  found in~\texttt{doc/examples/open-closed.scm}.}
 %
 shows a role that manipulates two variables \texttt{lk, ls} of sort
 \verb|locn|.  Its intent is to open a door in response to a suitable
