@@ -1,0 +1,2 @@
+;; Retired aliases must not be silently ignored as herald metadata.
+(herald "Retired algebra selection" (algebra diffie-hellman))

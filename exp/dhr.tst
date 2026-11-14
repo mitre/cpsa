@@ -1,9 +1,9 @@
-(herald dhr (algebra diffie-hellman))
+(herald dhr)
 
 (comment "CPSA 2.5.0")
 (comment "All input read from dhr.scm")
 
-(defprotocol dhr diffie-hellman
+(defprotocol dhr basic
   (defrole init (vars (x y expn)) (trace (send (exp (gen) (mul x y)))))
   (comment "Shows a failure with generalization"
     "Run this with a step count of 4"))

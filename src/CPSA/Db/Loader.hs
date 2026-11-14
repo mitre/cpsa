@@ -11,26 +11,26 @@ import CPSA.Protocol (Event (..), Trace, evtMap)
 
 type State = ([Prot], [Skel])
 
-step :: Sig -> String -> Gen -> State ->
+step :: Sig -> Gen -> State ->
         SExpr Pos -> IO State
-step _ _ _  state (L _ (S _ "comment" : _)) =
+step _ _  state (L _ (S _ "comment" : _)) =
      return state
-step sig nom origin (ps, ks) (L pos (S _ "defprotocol" : prot)) =
+step sig origin (ps, ks) (L pos (S _ "defprotocol" : prot)) =
     do
-      prot <- loadProt sig nom origin pos prot
+      prot <- loadProt sig origin pos prot
       return (prot : ps, ks)
-step _ _ _ (ps, ks) (L pos (S _ "defskeleton" : xs)) =
+step _ _ (ps, ks) (L pos (S _ "defskeleton" : xs)) =
     do
       k <- findSkel pos ps xs
       return (ps, k : ks)
-step _ _ _  state _ =
+step _ _  state _ =
      return state
 
-loadProt :: MonadFail m => Sig -> String -> Gen -> Pos ->
+loadProt :: MonadFail m => Sig -> Gen -> Pos ->
             [SExpr Pos] -> m (Prot)
-loadProt sig nom origin pos (S _ name : S _ alg : x : xs)
-    | alg /= nom =
-        fail (shows pos $ "Expecting terms in algebra " ++ nom)
+loadProt sig origin pos (S _ name : S _ alg : x : xs)
+    | alg /= CPSA.Algebra.name =
+        fail (shows pos $ "Expecting terms in algebra " ++ CPSA.Algebra.name)
     | otherwise =
         do
           sig <- loadLang pos sig xs
@@ -40,7 +40,7 @@ loadProt sig nom origin pos (S _ name : S _ alg : x : xs)
                          pgen = gen',
                          roles = r : rs,
                          psig = sig })
-loadProt _ _ _ pos _ =
+loadProt _ _ pos _ =
     fail (shows pos "Malformed protocol")
 
 -- Optionally load a lang field in a protocol.

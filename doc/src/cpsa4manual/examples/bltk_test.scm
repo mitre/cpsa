@@ -1,8 +1,7 @@
 (herald "bltk Test File"
-	(algebra diffie-hellman)
    (bound 12))
 
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace
@@ -31,7 +30,7 @@
    (non-orig (bltk b a)))
 
 ;; This is the same protocol as above with bltk replaced with ltk
-(defprotocol test2 diffie-hellman
+(defprotocol test2 basic
   (defrole r
     (vars (a b name) (n text))
     (trace
@@ -50,7 +49,7 @@
 ;; in (bltk a b) are not enough to determine which principal is
 ;; inhabiting the role. The first send of each role commits to the
 ;; identity of itself and its peer.
-(defprotocol test3 diffie-hellman
+(defprotocol test3 basic
   (defrole recvr
     (vars (a b name) (n text))
     (trace

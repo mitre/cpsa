@@ -1,11 +1,11 @@
 (herald "DHKE using penetrator non-origination assuptions"
-	(algebra diffie-hellman))
+)
 
 ;; The Diffie-Hellman problem is given (exp (gen) x), and (exp (gen)
 ;; y), compute the value of (exp (exp (gen) x) y) which is also (exp
 ;; (exp (gen) y) x).
 
-(defprotocol dhke diffie-hellman
+(defprotocol dhke basic
   (defrole init (vars (a b name) (h base) (x expn))
     (trace
      (send (enc "i" (exp (gen) x) (privk a)))
@@ -29,7 +29,7 @@
   (defstrand init 2 (a a) (b b))
   (non-orig (privk a) (privk b)))
 
-(defprotocol dh-mim diffie-hellman
+(defprotocol dh-mim basic
   (defrole init
     (vars (h base) (x expn) (n text))
     (trace

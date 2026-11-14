@@ -1,11 +1,11 @@
 (herald "Signed group DH exchange (improved version)"
-  (algebra diffie-hellman) (limit 100))
+ (limit 100))
 
 (comment "CPSA 4.4.9")
 (comment "All input read from tst/dh_group_sig.scm")
 (comment "Step count limited to 100")
 
-(defprotocol dh_sig diffie-hellman
+(defprotocol dh_sig basic
   (defrole group-init
     (vars (alpha rndx) (group text) (group-dist chan))
     (trace (send group-dist (cat "Group id" group (exp (gen) alpha))))
@@ -732,7 +732,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dh_sig diffie-hellman
+(defprotocol dh_sig basic
   (defrole group-init
     (vars (alpha rndx) (group text) (group-dist chan))
     (trace (send group-dist (cat "Group id" group (exp (gen) alpha))))

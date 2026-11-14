@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 accepted an index as an algebra component.
 ;; Required behavior: Reject index-valued component formulas and accept message-valued controls.
 
-(herald "Reject a ground index as an algebra component" (algebra basic))
+(herald "Reject a ground index as an algebra component")
 
 (defprotocol index-component-ground basic
   (defrole r

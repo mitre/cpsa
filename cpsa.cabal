@@ -338,7 +338,7 @@ Executable cpsa4sas
   Hs-Source-Dirs:       src
   Other-Modules:
     Paths_cpsa CPSA.Lib.Utilities CPSA.Lib.Pretty CPSA.Lib.SExpr
-    CPSA.Lib.Printer CPSA.Lib.Entry CPSA.Options CPSA.Algebra
+    CPSA.Lib.Printer CPSA.Lib.Entry CPSA.Algebra
     CPSA.Signature CPSA.SAS.SAS
 
 Executable cpsa4prot
@@ -513,7 +513,7 @@ Executable cpsa4db
   Hs-Source-Dirs:       src
   Other-Modules:
     Paths_cpsa CPSA.Lib.Utilities CPSA.Lib.Pretty CPSA.Lib.SExpr
-    CPSA.Lib.Printer CPSA.Lib.Entry CPSA.Options CPSA.Algebra
+    CPSA.Lib.Printer CPSA.Lib.Entry CPSA.Algebra
     CPSA.Signature CPSA.Db.Loader CPSA.Db.Structs CPSA.Channel
     CPSA.Protocol CPSA.Db.Tree CPSA.Db.Displayer
 

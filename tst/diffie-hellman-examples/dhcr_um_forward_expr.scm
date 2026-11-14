@@ -39,7 +39,7 @@
 (herald "DHCR: unified model (UM) original -- forward security test"
 	(bound 32)
 	(limit 4000) 
-	(algebra diffie-hellman))
+)
 
 (defmacro (kcfa l gb x gy)
   (hash (exp gb l) (exp gy x)))
@@ -55,7 +55,7 @@
       (and fact-1 fact-2)
       (= y-var-1 y-var-2)))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta upsilon expt) (a b name) (na nb data) (priv-stor locn))
     (trace

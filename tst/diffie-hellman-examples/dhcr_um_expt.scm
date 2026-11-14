@@ -37,7 +37,7 @@
 (herald "DHCR: unified model (UM) original"
 	(bound 20)
 	(limit 12000)
-	(algebra diffie-hellman))
+)
 
 (defmacro (kcfa l gb x gy)
   (hash (exp gb l) (exp gy x)))
@@ -47,7 +47,7 @@
 
 ;; (hash (exp (gen) (mul l l-0)) (exp (gen) (mul y zeta)
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data) (priv-stor locn))
     (trace

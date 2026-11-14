@@ -1,4 +1,4 @@
-(herald dhencrypt (algebra basic))
+(herald dhencrypt)
 
 (defmacro (CDH gx gy dhkey) (enc "dh" gx gy dhkey))
 

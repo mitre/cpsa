@@ -1,5 +1,5 @@
 (herald "DHCR: unified model (UM) original" (bound 20) (limit 12000)
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.0")
 (comment "Coherent logic")
@@ -12,7 +12,7 @@
 
 (comment "Strand count bounded at 20")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -172,7 +172,7 @@
           (fact neq (exp (gen) y) (gen)) (fact neq (exp (gen) x) (gen))
           (fact undisclosed lb))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -407,7 +407,7 @@
             (leads-to z-0 1 z 0) (leads-to z-0 1 z-2 0)
             (fact neq (exp (gen) y) (gen)) (fact undisclosed l)))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -605,7 +605,7 @@
             (gen-st (pv a la)) (leads-to z-0 1 z-1 0)
             (leads-to z-2 1 z 0) (fact neq (exp (gen) y) (gen))))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -875,7 +875,7 @@
             (leads-to z-0 1 z 0) (leads-to z-0 1 z-2 0)
             (fact neq (exp (gen) y) (gen))))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1209,7 +1209,7 @@
             (leads-to z-6 1 z 0) (fact neq (exp (gen) upsilon) (gen))
             (fact neq (exp (gen) zeta) (gen))))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1348,7 +1348,7 @@
         (fact undisclosed alpha))
       (false))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1502,7 +1502,7 @@
           (leads-to z-0 1 z 0) (leads-to z-0 1 z-2 0)
           (fact neq (exp (gen) zeta) (gen)) (fact undisclosed l))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1656,7 +1656,7 @@
           (gen-st (pv b lb)) (leads-to z-0 1 z-1 0) (leads-to z-2 1 z 0)
           (fact neq (exp (gen) zeta) (gen)))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1847,7 +1847,7 @@
             (leads-to z-0 1 z-2 0)
             (fact neq (exp (gen) zeta) (gen))))))))
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))

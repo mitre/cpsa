@@ -1,9 +1,9 @@
-(herald "Static DH key exchange" (algebra diffie-hellman))
+(herald "Static DH key exchange")
 
 (comment "CPSA 4.3.0")
 (comment "All input read from dhtst/staticdh.scm")
 
-(defprotocol staticdh1 diffie-hellman
+(defprotocol staticdh1 basic
   (defrole init
     (vars (a b ca name) (h base) (x rndx) (n text))
     (trace (recv (enc "cert" (exp (gen) x) a (privk ca)))

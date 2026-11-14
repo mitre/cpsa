@@ -1,9 +1,9 @@
-(herald "Station-to-station protocol" (algebra diffie-hellman))
+(herald "Station-to-station protocol")
 
 (comment "CPSA 4.3.0")
 (comment "All input read from dhtst/station_newhope.scm")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace (send (exp (gen) xi))
@@ -342,7 +342,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace (send (exp (gen) xi))
@@ -713,7 +713,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace (send (exp (gen) xi))
@@ -1079,7 +1079,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-nohint diffie-hellman
+(defprotocol station-nohint basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace (send (exp (gen) xi))
@@ -1344,7 +1344,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-nohint diffie-hellman
+(defprotocol station-nohint basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace (send (exp (gen) xi))

@@ -1,11 +1,11 @@
-(herald "Signed group DH exchange (improved version)" (algebra diffie-hellman)
+(herald "Signed group DH exchange (improved version)"
 	(limit 100)
 	;(limit 20000) (bound 25)
 	)
 
 ;;; This is not a very convincing protocol in my mind.  -- JDG
 
-(defprotocol dh_sig diffie-hellman
+(defprotocol dh_sig basic
   (defrole group-init
     (vars (alpha rndx) (group text) (group-dist chan))
     (trace
@@ -48,7 +48,7 @@
   (non-orig (privk a) (privk b))
 )
 
-(defprotocol dh_sig2 diffie-hellman
+(defprotocol dh_sig2 basic
   (defrole group-init
     (vars (alpha rndx) (group text) (group-dist chan))
     (trace

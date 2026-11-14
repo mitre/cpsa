@@ -1,0 +1,2 @@
+;; Even the canonical algebra name is no longer a herald option.
+(herald "Retired algebra selection" (algebra basic))

@@ -1,7 +1,7 @@
 (comment "CPSA 4.4.4")
 (comment "Extracted shapes")
 
-(herald dhstatic-state (algebra diffie-hellman) (bound 16))
+(herald dhstatic-state (bound 16))
 
 (comment "CPSA 4.4.4")
 
@@ -9,7 +9,7 @@
 
 (comment "Strand count bounded at 16")
 
-(defprotocol dhstatic-state diffie-hellman
+(defprotocol dhstatic-state basic
   (defrole cert
     (vars (subj ca name) (serial data) (galpha mesg))
     (trace (recv (sig (cert-req subj galpha ca) (privk "sig" subj)))
@@ -204,7 +204,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhstatic-state diffie-hellman
+(defprotocol dhstatic-state basic
   (defrole cert
     (vars (subj ca name) (serial data) (galpha mesg))
     (trace (recv (sig (cert-req subj galpha ca) (privk "sig" subj)))

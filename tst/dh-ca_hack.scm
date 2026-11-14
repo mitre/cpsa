@@ -1,4 +1,4 @@
-(herald dhca (algebra basic) (bound 12))
+(herald dhca (bound 12))
 
 (defmacro (CDH gx gy dhkey) (enc "dh" gx gy dhkey))
 

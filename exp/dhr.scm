@@ -1,6 +1,6 @@
-(herald dhr (algebra diffie-hellman))
+(herald dhr)
 
-(defprotocol dhr diffie-hellman
+(defprotocol dhr basic
   (defrole init (vars (x y expn))
     (trace (send (exp (gen) (mul x y)))))
   (comment "Shows a failure with generalization"

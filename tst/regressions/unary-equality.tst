@@ -1,5 +1,5 @@
 
-(herald "Unary equality regressions" (algebra basic) (limit 20))
+(herald "Unary equality regressions" (limit 20))
 
 (comment "CPSA 4.4.9")
 

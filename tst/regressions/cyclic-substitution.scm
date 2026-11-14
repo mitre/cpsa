@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 could hang while chasing transitive cyclic substitutions.
 ;; Required behavior: Reject both cyclic unifications and preserve the acyclic control shape.
 
-(herald "Cyclic substitution regressions" (algebra basic) (limit 50))
+(herald "Cyclic substitution regressions" (limit 50))
 
 ;; channel-cycle
 

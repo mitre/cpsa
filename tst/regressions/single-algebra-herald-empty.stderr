@@ -1,0 +1,1 @@
+tst/regressions/single-algebra-herald-empty.bad:2:37: The algebra herald field has been removed; remove it and use basic in defprotocol

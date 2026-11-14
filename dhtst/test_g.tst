@@ -1,9 +1,9 @@
-(herald "small test" (algebra diffie-hellman))
+(herald "small test")
 
 (comment "CPSA 4.3.0")
 (comment "All input read from dhtst/test_g.lsp")
 
-(defprotocol test1 diffie-hellman
+(defprotocol test1 basic
   (defrole init
     (vars (x rndx) (w expt) (k skey))
     (trace (send (enc (exp (gen) x) k)) (recv (exp (gen) (mul x w))))

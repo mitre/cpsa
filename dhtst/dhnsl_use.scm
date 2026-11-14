@@ -1,8 +1,8 @@
 (herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol"
   ;(limit 4)
-  (algebra diffie-hellman))
+)
 
-(defprotocol dhnsl diffie-hellman
+(defprotocol dhnsl basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace
@@ -45,7 +45,7 @@
   (non-orig (privk a) (privk b))
   (comment "Responder point-of-view"))
 
-(defprotocol dhns diffie-hellman
+(defprotocol dhns basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace

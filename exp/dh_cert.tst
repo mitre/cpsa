@@ -1,9 +1,9 @@
-(herald "Diffie-Hellman with Certificate" (algebra diffie-hellman))
+(herald "Diffie-Hellman with Certificate")
 
 (comment "CPSA 2.3.0")
 (comment "All input read from dh_cert.scm")
 
-(defprotocol dh-cert diffie-hellman
+(defprotocol dh-cert basic
   (defrole ca
     (vars (p ca name) (ps-ltv expn))
     (trace
@@ -1330,7 +1330,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dh-cert diffie-hellman
+(defprotocol dh-cert basic
   (defrole ca
     (vars (p ca name) (ps-ltv expn))
     (trace

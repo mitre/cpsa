@@ -1,12 +1,12 @@
 (herald "DHCR: unified model (UM) with criss-cross key derivation"
-  (bound 30) (limit 8000) (algebra diffie-hellman))
+  (bound 30) (limit 8000))
 
 (comment "CPSA 4.4.5")
 (comment "All input read from tst/dhcr_umx.scm")
 (comment "Step count limited to 8000")
 (comment "Strand count bounded at 30")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -6214,7 +6214,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -12951,7 +12951,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -18222,7 +18222,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -217831,7 +217831,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -219977,7 +219977,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -222694,7 +222694,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -223882,7 +223882,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))

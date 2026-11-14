@@ -86,7 +86,7 @@ patchProblem chunk =
       shapeSExprs ->
           do
             let dp = head chunk        -- the defprotocol
-            preskels <- loadSExprs defaultSig (algOf dp) origin (dp : shapeSExprs)
+            preskels <- loadSExprs defaultSig origin (dp : shapeSExprs)
             -- Per-shape record: (label, preskel, prob). prob comes from
             -- the (maps) field; an empty/absent maps means the shape is
             -- the pov itself, whose prob is the identity.
@@ -161,11 +161,6 @@ isShapeDefskel _ = False
 isShapeForm :: SExpr a -> Bool
 isShapeForm (L _ (S _ "shape" : _)) = True
 isShapeForm _ = False
-
--- The algebra name a defprotocol declares (default "basic").
-algOf :: SExpr a -> String
-algOf (L _ (S _ "defprotocol" : _ : S _ alg : _)) = alg
-algOf _ = "basic"
 
 -- The (label N) of a defskeleton.
 labelOf :: SExpr a -> Maybe Int

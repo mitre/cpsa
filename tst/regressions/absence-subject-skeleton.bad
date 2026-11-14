@@ -1,0 +1,12 @@
+;; Enforce the same absence-subject sort in skeleton declarations.
+(herald "Reject expt absence subject in a skeleton")
+
+(defprotocol absence-subject-skeleton basic
+  (defrole r
+    (vars (alpha expt) (x rndx))
+    (trace (recv (exp (gen) alpha)) (send (exp (gen) x)))))
+
+(defskeleton absence-subject-skeleton
+  (vars (alpha expt) (x rndx))
+  (defstrand r 2 (alpha alpha) (x x))
+  (absent (alpha x)))

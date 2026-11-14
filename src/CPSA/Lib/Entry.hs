@@ -10,7 +10,7 @@ module CPSA.Lib.Entry (start, usage, abort, success, defaultMargin,
                        defaultIndent, filterOptions, filterInterp,
                        readSExpr, gentlyReadSExpr, outputHandle,
                        writeSExpr, writeLnSExpr, cpsaVersion, comment,
-                       writeComment, tryIO) where
+                       writeComment, tryIO, rejectAlgebraHerald) where
 
 import Numeric
 import Control.Exception (try)
@@ -191,3 +191,13 @@ tryIO x =
             return (Right x)
         Left err ->
             return (Left (ioeGetErrorString err))
+
+-- Retired selection fields must not be silently treated as herald metadata.
+rejectAlgebraHerald :: [SExpr Pos] -> IO ()
+rejectAlgebraHerald = mapM_ check
+    where
+      check (L pos (S _ key : _))
+          | key == "algebra" || key == "show-algebras" =
+              abort (shows pos ("The " ++ key ++
+                     " herald field has been removed; remove it and use basic in defprotocol"))
+      check _ = return ()

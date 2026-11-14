@@ -1,7 +1,7 @@
 (herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol"
-  (algebra diffie-hellman))
+)
 
-(defprotocol dhnsl diffie-hellman
+(defprotocol dhnsl basic
   (defrole init
     (vars (a b name) (h2 h3 base) (x expn))
     (trace

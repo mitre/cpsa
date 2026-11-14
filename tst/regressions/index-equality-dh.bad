@@ -2,9 +2,9 @@
 ;; Required behavior: Reject mixed-sort equality and accept the well-sorted controls.
 
 (herald "Cross-sort index/DH-exponent equality goal"
-  (algebra diffie-hellman))
+)
 
-(defprotocol dh-index-exponent-equality-goal diffie-hellman
+(defprotocol dh-index-exponent-equality-goal basic
   (defrole r
     (vars (x rndx))
     (trace

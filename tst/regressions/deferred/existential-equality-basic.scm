@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 crashed on equality with two unbound existential operands.
 ;; Required behavior: Satisfy the existential equality by assigning equal values.
 
-(herald "Both sides of existential equality" (algebra basic))
+(herald "Both sides of existential equality")
 
 (defprotocol both-existential-equality basic
   (defrole r

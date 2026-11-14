@@ -1,9 +1,9 @@
-(herald unauth-dh (algebra diffie-hellman))
+(herald unauth-dh)
 
 (comment "CPSA 4.3.1")
 (comment "All input read from unauth_dh.scm")
 
-(defprotocol unauth-dh diffie-hellman
+(defprotocol unauth-dh basic
   (defrole init
     (vars (a rndx) (b base) (n text))
     (trace (send (exp (gen) a)) (recv b) (send (enc n (exp b a)))
@@ -2987,7 +2987,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol unauth-dh diffie-hellman
+(defprotocol unauth-dh basic
   (defrole init
     (vars (a rndx) (b base) (n text))
     (trace (send (exp (gen) a)) (recv b) (send (enc n (exp b a)))

@@ -1,0 +1,5 @@
+;; Removing selection must not remove protocol-algebra validation.
+(defprotocol unknown unsupported
+  (defrole sender
+    (vars (x text))
+    (trace (send x))))

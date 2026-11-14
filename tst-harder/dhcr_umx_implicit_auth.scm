@@ -30,7 +30,7 @@
 (herald "DHCR: unified model (UM) with criss-cross key derivation"
 	(bound 30)
 	(limit 4000)
-	(algebra diffie-hellman))
+)
 
 (defmacro (kcfa ltxa gbeta x hy)
   (hash (exp hy ltxa) (exp gbeta x)))
@@ -38,7 +38,7 @@
 (defmacro (kcfb ltxb galpha y hx)
   (hash (exp galpha y) (exp hx ltxb)))
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data) (priv-stor locn))
     (trace

@@ -1,4 +1,4 @@
-(herald "bltk Test File" (algebra diffie-hellman) (bound 12))
+(herald "bltk Test File" (bound 12))
 
 (comment "CPSA 4.4.0")
 (comment "Coherent logic")
@@ -9,7 +9,7 @@
 
 (comment "Strand count bounded at 12")
 
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
@@ -21,27 +21,7 @@
   (defgenrule neqRl_mesg
     (forall ((x mesg)) (implies (fact neq x x) (false)))))
 
-(defprotocol test diffie-hellman
-  (defrole r
-    (vars (a b name) (n text))
-    (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
-    (uniq-orig n))
-  (defgenrule neqRl_indx
-    (forall ((x indx)) (implies (fact neq x x) (false))))
-  (defgenrule neqRl_strd
-    (forall ((x strd)) (implies (fact neq x x) (false))))
-  (defgenrule neqRl_mesg
-    (forall ((x mesg)) (implies (fact neq x x) (false)))))
-
-(defgoal test
-  (forall ((n text) (a b name) (z z-0 strd))
-    (implies
-      (and (p "r" z 2) (p "" z-0 2) (p "r" "n" z n) (p "r" "a" z a)
-        (p "r" "b" z b) (p "" "x" z-0 n) (non (bltk a b))
-        (uniq-at n z 0))
-      (false))))
-
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
@@ -61,7 +41,27 @@
         (uniq-at n z 0))
       (false))))
 
-(defprotocol test2 diffie-hellman
+(defprotocol test basic
+  (defrole r
+    (vars (a b name) (n text))
+    (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
+    (uniq-orig n))
+  (defgenrule neqRl_indx
+    (forall ((x indx)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_strd
+    (forall ((x strd)) (implies (fact neq x x) (false))))
+  (defgenrule neqRl_mesg
+    (forall ((x mesg)) (implies (fact neq x x) (false)))))
+
+(defgoal test
+  (forall ((n text) (a b name) (z z-0 strd))
+    (implies
+      (and (p "r" z 2) (p "" z-0 2) (p "r" "n" z n) (p "r" "a" z a)
+        (p "r" "b" z b) (p "" "x" z-0 n) (non (bltk a b))
+        (uniq-at n z 0))
+      (false))))
+
+(defprotocol test2 basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (ltk a b))) (recv (enc n (ltk b a))))
@@ -80,7 +80,7 @@
         (non (ltk a b)) (uniq-at n z 0))
       (and (= b a) (p "r" "b" z a) (non (ltk a a))))))
 
-(defprotocol test3 diffie-hellman
+(defprotocol test3 basic
   (defrole recvr
     (vars (a b name) (n text))
     (trace (send (cat "i am" a "you are" b)) (recv (enc n (bltk a b)))))

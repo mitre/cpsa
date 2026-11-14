@@ -2,7 +2,7 @@
 (comment "Extracted shapes")
 
 (herald "DHCR: unified model (UM) with criss-cross key derivation"
-  (bound 30) (limit 16000) (goals-sat) (algebra diffie-hellman))
+  (bound 30) (limit 16000) (goals-sat))
 
 (comment "CPSA 4.4.4")
 
@@ -12,7 +12,7 @@
 
 (comment "Strand count bounded at 30")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -189,7 +189,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))

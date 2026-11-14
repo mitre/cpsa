@@ -1,0 +1,9 @@
+;; Absence subjects must be random-exponent variables, as documented.
+;; Reject an expt subject with a specific loader diagnostic.
+(herald "Reject expt absence subject in a role")
+
+(defprotocol absence-subject-role basic
+  (defrole r
+    (vars (alpha expt) (x rndx))
+    (trace (recv (exp (gen) alpha)) (send (exp (gen) x)))
+    (absent (alpha x))))

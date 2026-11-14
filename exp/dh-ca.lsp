@@ -1,6 +1,6 @@
-(herald dhca (algebra diffie-hellman))
+(herald dhca)
 
-(defprotocol dhca diffie-hellman
+(defprotocol dhca basic
   (defrole init (vars (x expn) (a b ca name) (h base) (n text))
     (trace
      (recv (enc (exp (gen) x) a (privk ca)))

@@ -64,7 +64,7 @@
 
 #define CHECK_CANONICAL
 
-module CPSA.Algebra (name, alias,
+module CPSA.Algebra (name,
 
     Gen,
     origin,
@@ -214,10 +214,6 @@ variablesOfSortBase = False -- True
 -- One gets Diffie Hellman features too.
 name :: String
 name = "basic"
-
--- The name used when Diffie Hellman features are explictly requested
-alias :: String
-alias = "diffie-hellman"
 
 -- An identifier is a variable without any information about its sort
 

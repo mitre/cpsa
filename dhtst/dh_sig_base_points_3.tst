@@ -1,4 +1,4 @@
-(herald "Signed group DH exchange 3" (algebra diffie-hellman)
+(herald "Signed group DH exchange 3"
   (limit 200) (bound 25))
 
 (comment "CPSA 4.3.0")
@@ -6,7 +6,7 @@
 (comment "Step count limited to 200")
 (comment "Strand count bounded at 25")
 
-(defprotocol dh_sig2 diffie-hellman
+(defprotocol dh_sig2 basic
   (defrole group-init
     (vars (alpha rndx) (k-magic skey) (group text))
     (trace (send (enc "Group id" group (exp (gen) alpha) k-magic)))
@@ -895,7 +895,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dh_sig2 diffie-hellman
+(defprotocol dh_sig2 basic
   (defrole group-init
     (vars (alpha rndx) (k-magic skey) (group text))
     (trace (send (enc "Group id" group (exp (gen) alpha) k-magic)))

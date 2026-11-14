@@ -1,8 +1,8 @@
-(herald "Plain diffie-hellman protocol with challenge-response" (algebra diffie-hellman)
+(herald "Plain diffie-hellman protocol with challenge-response"
 ; (limit 1)
 )
 
-(defprotocol plaindh diffie-hellman
+(defprotocol plaindh basic
   (defrole init
     (vars (x rndx) (h base) (n text))
     (trace (send (exp (gen) x))

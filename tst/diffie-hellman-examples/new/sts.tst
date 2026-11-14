@@ -1,11 +1,11 @@
 (herald "Station-to-station protocol" (bound 20)
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.4")
 (comment "All input read from sts.scm")
 (comment "Strand count bounded at 20")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -234,7 +234,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -472,7 +472,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -806,7 +806,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -1158,7 +1158,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -1373,7 +1373,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))

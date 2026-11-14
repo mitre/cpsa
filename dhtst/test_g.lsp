@@ -1,8 +1,8 @@
-(herald "small test" (algebra diffie-hellman)
+(herald "small test"
  ;(limit 1)
 )
 
-(defprotocol test1 diffie-hellman
+(defprotocol test1 basic
   (defrole init
     (vars (x rndx) (w expt) (k skey))
     (trace

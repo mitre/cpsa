@@ -1,9 +1,9 @@
-(herald dhca (algebra diffie-hellman))
+(herald dhca)
 
 (comment "CPSA 2.5.0")
 (comment "All input read from dh-ca.lsp")
 
-(defprotocol dhca diffie-hellman
+(defprotocol dhca basic
   (defrole init
     (vars (x expn) (a b ca name) (h base) (n text))
     (trace (recv (enc (exp (gen) x) a (privk ca)))
@@ -2191,7 +2191,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhca diffie-hellman
+(defprotocol dhca basic
   (defrole init
     (vars (x expn) (a b ca name) (h base) (n text))
     (trace (recv (enc (exp (gen) x) a (privk ca)))
@@ -3316,7 +3316,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhca diffie-hellman
+(defprotocol dhca basic
   (defrole init
     (vars (x expn) (a b ca name) (h base) (n text))
     (trace (recv (enc (exp (gen) x) a (privk ca)))

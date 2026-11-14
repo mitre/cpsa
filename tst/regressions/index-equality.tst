@@ -1,5 +1,5 @@
 
-(herald "Sorted equality controls" (algebra basic))
+(herald "Sorted equality controls")
 
 (comment "CPSA 4.4.9")
 

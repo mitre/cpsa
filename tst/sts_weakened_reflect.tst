@@ -1,11 +1,11 @@
 (herald "station-to-station-reflect protocol" (bound 20)
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.9")
 (comment "All input read from tst/sts_weakened_reflect.scm")
 (comment "Strand count bounded at 20")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -92,7 +92,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -361,7 +361,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -548,7 +548,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -938,7 +938,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -1194,7 +1194,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))

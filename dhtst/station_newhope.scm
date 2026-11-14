@@ -10,7 +10,7 @@
 ; In the second, we do not include this assumption, and as a result,
 ; less can be guaranteed.
 
-(herald "Station-to-station protocol" (algebra diffie-hellman))
+(herald "Station-to-station protocol")
 
 (defmacro (nh_public x1)
   (exp (gen) x1))
@@ -23,7 +23,7 @@
 (defmacro (nh_key x1 x2)
   (nh_key_hint x1 x2 (nh_hint x1 x2)))
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace
@@ -67,7 +67,7 @@
   (uniq-gen xr)
 )
 
-(defprotocol station-nohint diffie-hellman
+(defprotocol station-nohint basic
   (defrole init
     (vars (xi rndx) (xr expt) (i r name) (hint mesg))
     (trace

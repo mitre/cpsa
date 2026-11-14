@@ -31,37 +31,37 @@ root = "z"
 
 type State = (Sig, [Prot], [Preskel])
 
-sas :: MonadFail m => String -> Gen -> State -> Maybe (SExpr Pos) ->
+sas :: MonadFail m => Gen -> State -> Maybe (SExpr Pos) ->
        m (State, Maybe (SExpr ()))
-sas _ _ (sig, ps, ks) Nothing =    -- Nothing signifies end-of-file
+sas _ (sig, ps, ks) Nothing =    -- Nothing signifies end-of-file
     displayFormula sig ps (reverse ks)
-sas name gen (sig, ps, []) (Just sexpr) = -- Looking for POV skeleton
-    loadPOV sig name gen ps sexpr
-sas name gen (sig, ps, ks) (Just sexpr) = -- Looking for shapes
-    loadOtherPreskel sig name gen ps ks sexpr
+sas gen (sig, ps, []) (Just sexpr) = -- Looking for POV skeleton
+    loadPOV sig gen ps sexpr
+sas gen (sig, ps, ks) (Just sexpr) = -- Looking for shapes
+    loadOtherPreskel sig gen ps ks sexpr
 
-loadPOV :: MonadFail m => Sig -> String -> Gen -> [Prot] -> SExpr Pos ->
+loadPOV :: MonadFail m => Sig -> Gen -> [Prot] -> SExpr Pos ->
            m (State, Maybe (SExpr ()))
-loadPOV sig name origin ps (L pos (S _ "defprotocol" : xs)) =
+loadPOV sig origin ps (L pos (S _ "defprotocol" : xs)) =
     do
-      p <- loadProt sig name origin pos xs
+      p <- loadProt sig origin pos xs
       return ((sig, p : ps, []), Nothing)
-loadPOV _ _ _ ps (L pos (S _ "defskeleton" : xs)) =
+loadPOV _ _ ps (L pos (S _ "defskeleton" : xs)) =
     do
       p <- findProt pos ps xs
       k <- loadPreskel (psig p) pos p (pgen p) xs
       case isFringe k of
         False -> return ((psig p, ps, [k]), Nothing) -- Found POV
         _ -> return ((psig p, ps, []), Nothing) -- Not POV
-loadPOV sig _ _ ps _ = return ((sig, ps, []), Nothing)
+loadPOV sig _ ps _ = return ((sig, ps, []), Nothing)
 
-loadOtherPreskel :: MonadFail m => Sig -> String -> Gen -> [Prot] ->
+loadOtherPreskel :: MonadFail m => Sig -> Gen -> [Prot] ->
                     [Preskel] -> SExpr Pos -> m (State, Maybe (SExpr ()))
-loadOtherPreskel sig name origin ps ks (L pos (S _ "defprotocol" : xs)) =
+loadOtherPreskel sig origin ps ks (L pos (S _ "defprotocol" : xs)) =
     do                     -- Found next protocol.  Print this formula
-      p <- loadProt sig name origin pos xs
+      p <- loadProt sig origin pos xs
       displayFormula (psig p) (p : ps) (reverse ks)
-loadOtherPreskel _ _ _ ps ks (L pos (S _ "defskeleton" : xs)) =
+loadOtherPreskel _ _ ps ks (L pos (S _ "defskeleton" : xs)) =
     do
       p <- findProt pos ps xs
       let g = kgen (last ks)      -- Make sure vars in skeleton are
@@ -69,7 +69,7 @@ loadOtherPreskel _ _ _ ps ks (L pos (S _ "defskeleton" : xs)) =
       case isFringe k of
         True -> return ((psig p, ps, k : ks), Nothing) -- Found shape
         False -> return ((psig p, ps, ks), Nothing) -- Found intermediate skeleton
-loadOtherPreskel sig _ _ ps ks _ = return ((sig, ps, ks), Nothing)
+loadOtherPreskel sig _ ps ks _ = return ((sig, ps, ks), Nothing)
 
 -- Load a protocol
 
@@ -93,18 +93,18 @@ data Role = Role
 
 -- Load a protocol.  On success, returns a Prot record.
 
-loadProt :: MonadFail m => Sig -> String -> Gen -> Pos ->
+loadProt :: MonadFail m => Sig -> Gen -> Pos ->
             [SExpr Pos] -> m (Prot)
-loadProt sig nom origin pos (S _ name : S _ alg : x : xs)
-    | alg /= nom =
-        fail (shows pos $ "Expecting terms in algebra " ++ nom)
+loadProt sig origin pos (S _ name : S _ alg : x : xs)
+    | alg /= CPSA.Algebra.name =
+        fail (shows pos $ "Expecting terms in algebra " ++ CPSA.Algebra.name)
     | otherwise =
         do
           sig <- loadLang pos sig xs
           (gen, rs) <- loadRoles sig origin (x : xs)
           (gen', r) <- makeListenerRole sig pos gen
           return (Prot { pname = name, pgen = gen', roles = r : rs, psig = sig })
-loadProt _ _ _ pos _ =
+loadProt _ _ pos _ =
     fail (shows pos "Malformed protocol")
 
 -- Optionally load a lang field in a protocol.

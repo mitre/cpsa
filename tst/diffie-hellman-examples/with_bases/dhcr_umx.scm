@@ -25,7 +25,7 @@
 ; is generated honestly.  In this version, we do NOT assume that the
 ; long-term keys of the participants do not leak.
 
-(herald "DHCR: unified model (UM) criss-cross" (bound 20) (limit 8000) (algebra diffie-hellman))
+(herald "DHCR: unified model (UM) criss-cross" (bound 20) (limit 8000))
 
 (defmacro (kcfa ltxa ltxb x hy)
   (hash (exp hy ltxa) (exp (gen) (mul ltxb x))))
@@ -33,7 +33,7 @@
 (defmacro (kcfb ltxa ltxb y hx)
   (hash (exp (gen) (mul ltxa y)) (exp hx ltxb)))
 
-(defprotocol dhcr-umx diffie-hellman
+(defprotocol dhcr-umx basic
   (defrole init
     (vars (ltxa ltxb x rndx) (y expt) (a b name) (na nb data))
     (trace

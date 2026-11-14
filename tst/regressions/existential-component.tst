@@ -1,5 +1,5 @@
 
-(herald "Existential message component goal" (algebra basic))
+(herald "Existential message component goal")
 
 (comment "CPSA 4.4.9")
 

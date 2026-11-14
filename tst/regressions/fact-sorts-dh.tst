@@ -1,12 +1,11 @@
 
-(herald "DH exponent fact cannot witness a strand fact"
-  (algebra diffie-hellman))
+(herald "DH exponent fact cannot witness a strand fact")
 
 (comment "CPSA 4.4.9")
 
 (comment "All input read from tst/regressions/fact-sorts-dh.scm")
 
-(defprotocol fact-dh-exponent-to-strand diffie-hellman
+(defprotocol fact-dh-exponent-to-strand basic
   (defrole r (vars (x rndx)) (trace (send (exp (gen) x))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))

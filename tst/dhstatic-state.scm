@@ -1,8 +1,7 @@
 (herald dhstatic-state
-	(algebra diffie-hellman)
 	(bound 16))
 
-(defprotocol dhstatic-state diffie-hellman
+(defprotocol dhstatic-state basic
   (defrole cert
     (vars (subj ca name) (serial data) (galpha mesg))
     (trace

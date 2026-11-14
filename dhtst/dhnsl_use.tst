@@ -1,10 +1,10 @@
 (herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol"
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.3.0")
 (comment "All input read from dhtst/dhnsl_use.scm")
 
-(defprotocol dhnsl diffie-hellman
+(defprotocol dhnsl basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace (recv (enc (exp (gen) x) a (pubk b)))
@@ -838,7 +838,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhnsl diffie-hellman
+(defprotocol dhnsl basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace (recv (enc (exp (gen) x) a (pubk b)))
@@ -1352,7 +1352,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhns diffie-hellman
+(defprotocol dhns basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace (recv (enc (exp (gen) x) a (pubk b)))
@@ -2186,7 +2186,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhns diffie-hellman
+(defprotocol dhns basic
   (defrole resp
     (vars (b a name) (x expt) (y rndx) (n text))
     (trace (recv (enc (exp (gen) x) a (pubk b)))

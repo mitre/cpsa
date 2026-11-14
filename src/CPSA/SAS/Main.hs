@@ -13,59 +13,48 @@ import CPSA.Lib.SExpr
 import CPSA.Signature (Sig, defaultSig, loadSig)
 import CPSA.Algebra
 import CPSA.Lib.Entry
-import CPSA.Options
 import CPSA.SAS.SAS
-
--- Algebra names
-algs :: [String]
-algs = [name, alias]
 
 main :: IO ()
 main =
     do
-      let options = algOptions name
-      let interp = algInterp name algs
-      (p, (output, alg, margin)) <- start options interp
+      (p, (output, margin)) <- start filterOptions filterInterp
       h <- outputHandle output
-      herald p margin h alg
+      herald p margin h
 
 -- Handle the herald
-herald :: PosHandle -> Int -> Handle -> String -> IO ()
-herald p margin h alg =
+herald :: PosHandle -> Int -> Handle -> IO ()
+herald p margin h =
     do
       x <- readSExpr p
       case x of
         Nothing -> abort "Empty input"
         Just x@(L pos (S _ "herald" : _ : xs)) ->
           do
+            rejectAlgebraHerald xs
             writeSExpr h margin x
             hPutStrLn h ""
             sig <- loadSig pos (assoc "lang" xs)
-            let nom = getAlgName xs alg
-            select p margin h sig nom Nothing
+            select p margin h sig Nothing
         Just (L _ (S _ "comment" : _)) ->
-          herald p margin h alg
+          herald p margin h
         x ->
-          select p margin h defaultSig alg x
+          select p margin h defaultSig x
 
 select :: PosHandle -> Int -> Handle -> Sig ->
-          String -> Maybe (SExpr Pos) -> IO ()
-select p margin h sig alg x =
+          Maybe (SExpr Pos) -> IO ()
+select p margin h sig x =
     do
       writeComment h margin cpsaVersion
       writeComment h margin "Coherent logic"
-      let stepper = step h alg origin margin
+      let stepper = step h origin margin
       let state = (sig, [], [])
-      case () of
-        _ | alg == name || alg == alias ->
-            case x of
-              Nothing -> go stepper p state
-              _ ->
-                do
-                  next <- stepper state x
-                  go stepper p next
-          | otherwise ->
-               abort ("Bad algebra: " ++ alg)
+      case x of
+        Nothing -> go stepper p state
+        _ ->
+            do
+              next <- stepper state x
+              go stepper p next
       hClose h
 
 go :: (a -> Maybe (SExpr Pos) -> IO a) -> PosHandle -> a -> IO ()
@@ -85,16 +74,16 @@ go f p a =
                     a <- f a x
                     loop a
 
-step :: Handle -> String -> Gen -> Int -> State ->
+step :: Handle -> Gen -> Int -> State ->
         Maybe (SExpr Pos) -> IO State
-step output _ _ margin state@(_, [], [])
+step output _ margin state@(_, [], [])
      (Just sexpr@(L _ (S _ "comment" : _))) =
     do
       writeLnSExpr output margin sexpr
       return state
-step output name origin margin state sexpr =
+step output origin margin state sexpr =
     do
-      x <- tryIO (sas name origin state sexpr)
+      x <- tryIO (sas origin state sexpr)
       case x of
         Left err ->
             abort err
@@ -112,13 +101,6 @@ after output margin state (Just sexpr@(L _ (S _ "defprotocol" : _))) =
       return state
 after _ _ state _ =
     return state
-
-getAlgName :: [SExpr a] -> String -> String
-getAlgName xs name =
-    case assoc "algebra" xs of
-      [] -> name
-      [S _ nom] -> nom
-      _ -> error "Bad algbra field an herald"
 
 -- Lookup value in alist, appending values with the same key
 assoc :: String -> [SExpr a] -> [SExpr a]

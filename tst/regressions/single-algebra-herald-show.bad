@@ -1,0 +1,2 @@
+;; The retired display option is also rejected in heralds.
+(herald "Retired algebra selection" (show-algebras))

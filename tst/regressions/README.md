@@ -116,10 +116,13 @@ Exit status must be 1, stdout must be empty, and the solver must not produce
 normal output in its `.txt` file. After editing a `.bad` file, review and update
 its diagnostic if line numbers move.
 
-Multiple protocols can share one `.scm` input, but an invocation selects just one
-algebra. The fact-sort and existential-component checks therefore retain separate
-`-dh.scm` and `-dh.tst` files. The protocol names within a combined file are unique;
-for example, the two cyclic channel cases use distinct names.
+Multiple protocols can share one `.scm` input. Every protocol declares the
+single algebra name `basic`, including protocols using Diffie-Hellman operators.
+The fact-sort and existential-component checks retain their separate `-dh.scm`
+and `-dh.tst` files to identify the DH cases. The protocol names within a combined
+file are unique; for example, the two cyclic channel cases use distinct names.
+The `single-algebra` cases cover mixed ordinary/DH inputs and rejection of
+retired herald selection and unsupported protocol algebra names.
 
 Full-output comparison retains coverage of shape counts, goal verdicts, completion
 markers, fringe annotations, channel assumptions, and displayed facts. It reports

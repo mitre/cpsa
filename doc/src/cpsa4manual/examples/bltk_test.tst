@@ -1,10 +1,10 @@
-(herald "bltk Test File" (algebra diffie-hellman) (bound 12))
+(herald "bltk Test File" (bound 12))
 
 (comment "CPSA 4.4.0")
 (comment "All input read from bltk_test.scm")
 (comment "Strand count bounded at 12")
 
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
@@ -30,7 +30,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
@@ -74,7 +74,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol test diffie-hellman
+(defprotocol test basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (bltk a b))) (recv (enc n (bltk a b))))
@@ -118,7 +118,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol test2 diffie-hellman
+(defprotocol test2 basic
   (defrole r
     (vars (a b name) (n text))
     (trace (send (enc n (ltk a b))) (recv (enc n (ltk b a))))
@@ -157,7 +157,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol test3 diffie-hellman
+(defprotocol test3 basic
   (defrole recvr
     (vars (a b name) (n text))
     (trace (send (cat "i am" a "you are" b)) (recv (enc n (bltk a b)))))

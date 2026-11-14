@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 crashed on equality with two unbound existential operands.
 ;; Required behavior: Satisfy the existential equality by assigning equal values.
 
-(herald "One unbound side equality control" (algebra basic))
+(herald "One unbound side equality control")
 
 (defprotocol one-side-equality-control basic
   (defrole r

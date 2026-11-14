@@ -36,30 +36,29 @@ zz x = z x x
 --}
 
 -- Load protocols and preskeletons from a list of S-expressions, and
--- then return a list of preskeletons.  The name of the algebra is
--- nom, and its variable generator is provided.
+-- then return a list of preskeletons. Its variable generator is provided.
 
-loadSExprs :: MonadFail m => Sig -> String -> Gen -> [SExpr Pos] -> m [Preskel]
-loadSExprs sig nom origin xs =
+loadSExprs :: MonadFail m => Sig -> Gen -> [SExpr Pos] -> m [Preskel]
+loadSExprs sig origin xs =
     do
-      (_, ks) <- foldM (loadSExpr sig nom origin) ([], []) xs
+      (_, ks) <- foldM (loadSExpr sig origin) ([], []) xs
       return (reverse ks)
 
-loadSExpr :: MonadFail m => Sig -> String -> Gen -> ([Prot], [Preskel]) ->
+loadSExpr :: MonadFail m => Sig -> Gen -> ([Prot], [Preskel]) ->
              SExpr Pos -> m ([Prot], [Preskel])
-loadSExpr sig nom origin (ps, ks) (L pos (S _ "defprotocol" : xs)) =
+loadSExpr sig origin (ps, ks) (L pos (S _ "defprotocol" : xs)) =
     do
-      p <- loadProt sig nom origin pos xs
+      p <- loadProt sig origin pos xs
       return (p : ps, ks)
-loadSExpr _ _ _ (ps, ks) (L pos (S _ "defskeleton" : xs)) =
+loadSExpr _ _ (ps, ks) (L pos (S _ "defskeleton" : xs)) =
     do
       k <- findPreskel pos ps xs
       return (ps, k : ks)
-loadSExpr _ _ _ (ps, ks) (L pos (S _ "defgoal" : xs)) =
+loadSExpr _ _ (ps, ks) (L pos (S _ "defgoal" : xs)) =
     do
       k <- findGoal pos ps xs
       return (ps, k : ks)
-loadSExpr sig _ g (ps, ks) (L pos (S _ "deflemma" : S _ flag : lname : name : xs)) =
+loadSExpr sig g (ps, ks) (L pos (S _ "deflemma" : S _ flag : lname : name : xs)) =
     case (lemmaCheck flag, lemmaUse flag) of
         (True, True) -> do
           k <- findGoal pos ps (name : (xs ++ [(L pos [S pos "comment", S pos "Lemma:", lname])]))
@@ -74,17 +73,17 @@ loadSExpr sig _ g (ps, ks) (L pos (S _ "deflemma" : S _ flag : lname : name : xs
         (False, False) ->
           fail (shows pos $ "lemma flag \"" ++ flag ++ "\" unknown. Must be " ++ 
                 "\"goal\", \"rule\", or \"both\"")  
-loadSExpr _ _ _ (ps, ks) (L _ (S _ "comment" : _)) = return (ps, ks)
-loadSExpr _ _ _ (ps, ks) (L _ (S _ "herald" : _)) = return (ps, ks)
-loadSExpr _ _ _ _ x = fail (shows (annotation x) "Malformed input")
+loadSExpr _ _ (ps, ks) (L _ (S _ "comment" : _)) = return (ps, ks)
+loadSExpr _ _ (ps, ks) (L _ (S _ "herald" : _)) = return (ps, ks)
+loadSExpr _ _ _ x = fail (shows (annotation x) "Malformed input")
 
 -- load a protocol
 
-loadProt :: MonadFail m => Sig -> String -> Gen -> Pos ->
+loadProt :: MonadFail m => Sig -> Gen -> Pos ->
             [SExpr Pos] -> m Prot
-loadProt sig nom origin pos (S _ name : S _ alg : x : xs)
-    | alg /= nom =
-        fail (shows pos $ "Expecting terms in algebra " ++ nom)
+loadProt sig origin pos (S _ name : S _ alg : x : xs)
+    | alg /= CPSA.Algebra.name =
+        fail (shows pos $ "Expecting terms in algebra " ++ CPSA.Algebra.name)
     | otherwise =
         do
           sig <- loadLang pos sig xs
@@ -131,7 +130,7 @@ loadProt sig nom origin pos (S _ name : S _ alg : x : xs)
                 let msg = "Duplicate role " ++ rname r ++
                           " in protocol " ++ name in
                 fail (shows pos msg)
-loadProt _ _ _ pos _ = fail (shows pos "Malformed protocol")
+loadProt _ _ pos _ = fail (shows pos "Malformed protocol")
 
 -- Optionally load a lang field in a protocol.
 loadLang :: MonadFail m => Pos -> Sig -> [SExpr Pos] -> m Sig

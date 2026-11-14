@@ -1,5 +1,5 @@
 (herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol"
-  (algebra basic))
+)
 
 (defmacro (CDH gx gy dhkey) (enc "dh" gx gy dhkey))
 

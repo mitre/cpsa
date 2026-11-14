@@ -1,0 +1,2 @@
+;; Detect the retired key even when its value is missing.
+(herald "Retired algebra selection" (algebra))

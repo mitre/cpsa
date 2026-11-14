@@ -1,12 +1,12 @@
 (herald "DHCR: unified model (UM) original" (bound 20) (limit 12000)
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.0")
 (comment "All input read from dhcr_um_expt_assume.scm")
 (comment "Step count limited to 12000")
 (comment "Strand count bounded at 20")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -2407,7 +2407,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -13237,7 +13237,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -23666,7 +23666,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -53899,7 +53899,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -81024,7 +81024,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -81491,7 +81491,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -83305,7 +83305,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -85131,7 +85131,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -88905,7 +88905,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (la x rndx) (beta upsilon expt) (a b name) (na nb data)
       (priv-stor locn))

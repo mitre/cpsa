@@ -1,5 +1,5 @@
 
-(herald "Rule component regressions" (algebra basic))
+(herald "Rule component regressions")
 
 (comment "CPSA 4.4.9")
 

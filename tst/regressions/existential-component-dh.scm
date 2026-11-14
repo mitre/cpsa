@@ -2,9 +2,9 @@
 ;; Required behavior: Satisfy the existential message and DH exponent component goals.
 
 (herald "Existential DH exponent component goal"
-  (algebra diffie-hellman))
+)
 
-(defprotocol component-existential-dh diffie-hellman
+(defprotocol component-existential-dh basic
   (defrole r
     (vars)
     (trace (send "hello"))))

@@ -43,7 +43,7 @@
 (herald "DHCR: unified model (UM) three-component version"
 	(bound 30)
 	(limit 8000)
-	(algebra diffie-hellman))
+)
 
 
 
@@ -54,7 +54,7 @@
   (hash (exp galpha y) (exp hx ltxb) (exp hx y)))
 
 
-(defprotocol dhcr-um3 diffie-hellman
+(defprotocol dhcr-um3 basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data) (priv-stor locn))
     (trace

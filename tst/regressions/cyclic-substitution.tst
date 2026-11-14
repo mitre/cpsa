@@ -1,5 +1,5 @@
 
-(herald "Cyclic substitution regressions" (algebra basic) (limit 50))
+(herald "Cyclic substitution regressions" (limit 50))
 
 (comment "CPSA 4.4.9")
 

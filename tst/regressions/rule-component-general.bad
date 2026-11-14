@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 accepted unsupported component conclusions and then crashed.
 ;; Required behavior: Reject component rule conclusions; keep antecedent and equality controls valid.
 
-(herald "Component predicate in a general rule conclusion" (algebra basic))
+(herald "Component predicate in a general rule conclusion")
 
 (defprotocol general-rule-component basic
   (defrole r

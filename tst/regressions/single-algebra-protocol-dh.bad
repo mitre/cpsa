@@ -1,0 +1,5 @@
+;; DH operators are supported, but the old algebra name is not.
+(defprotocol retired diffie-hellman
+  (defrole sender
+    (vars (x rndx))
+    (trace (send (exp (gen) x)))))

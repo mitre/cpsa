@@ -6,9 +6,9 @@
 ;;; We weaken it here by omitting the flip in the order of components
 ;;; in the second and third msgs.
 
-(herald "station-to-station-reflect protocol" (bound 20) (algebra diffie-hellman))
+(herald "station-to-station-reflect protocol" (bound 20))
 
-(defprotocol station-to-station-reflect diffie-hellman
+(defprotocol station-to-station-reflect basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace

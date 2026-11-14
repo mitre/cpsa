@@ -1,9 +1,9 @@
 ;; Regression context: CPSA 4.4.9 crashed on equality with two unbound existential operands.
 ;; Required behavior: Satisfy the existential equality by assigning equal values.
 
-(herald "Both sides of existential DH equality" (algebra diffie-hellman))
+(herald "Both sides of existential DH equality")
 
-(defprotocol both-existential-dh diffie-hellman
+(defprotocol both-existential-dh basic
   (defrole r
     (vars)
     (trace

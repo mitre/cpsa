@@ -1,9 +1,8 @@
 (herald "Signed group DH exchange 3"
-	(algebra diffie-hellman)
 	(limit 200)
 	(bound 25))
 
-(defprotocol dh_sig2 diffie-hellman
+(defprotocol dh_sig2 basic
   (defrole group-init
     (vars (alpha rndx) (k-magic skey) (group text))
     (trace

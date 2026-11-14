@@ -1,13 +1,12 @@
 
-(herald "Existential DH exponent component goal"
-  (algebra diffie-hellman))
+(herald "Existential DH exponent component goal")
 
 (comment "CPSA 4.4.9")
 
 (comment
   "All input read from tst/regressions/existential-component-dh.scm")
 
-(defprotocol component-existential-dh diffie-hellman
+(defprotocol component-existential-dh basic
   (defrole r (vars) (trace (send "hello")))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))

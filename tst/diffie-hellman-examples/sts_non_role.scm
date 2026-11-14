@@ -9,9 +9,9 @@
 
 (herald "Station-to-station protocol:  Weakened version"
 	(bound 20)
-	(algebra diffie-hellman))
+)
 
-(defprotocol station-weak diffie-hellman
+(defprotocol station-weak basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace

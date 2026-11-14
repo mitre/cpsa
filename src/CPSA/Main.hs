@@ -38,10 +38,6 @@ defaultStrandBound = optBound defaultOptions
 defaultDepthBound :: Int
 defaultDepthBound = optDepth defaultOptions
 
--- Default algebra
-defaultAlgebra :: String
-defaultAlgebra = optAlg defaultOptions
-
 -- Entry point
 main :: IO ()
 main =
@@ -49,23 +45,24 @@ main =
       argv <- getArgs
       (flags, files) <- opts options argv
       -- Handle help and version options before input is read
-      _ <- interp algs defaultOptions flags
+      _ <- interp defaultOptions flags
       p <- openInput files
       sexprs <- readSExprs p
       let herald = getHerald sexprs
       alist <- case herald of
                  Nothing -> return []
                  Just sexpr -> getAlist sexpr
+      rejectAlgebraHerald alist
       heraldFlags <- getAlistOpts alist
       forM_ heraldFlags checkHeraldFlag
-      opts <- interp algs defaultOptions heraldFlags
-      opts <- interp algs opts flags
+      opts <- interp defaultOptions heraldFlags
+      opts <- interp opts flags
       sexprs <- tryIO (expand sexprs) -- Expand macros
       case sexprs of
         Left err -> abort err
         Right sexprs ->
             if optAnalyze opts then
-                select files herald opts sexprs
+                go origin files herald opts sexprs
             else
                 prettyPrint opts sexprs
 
@@ -90,29 +87,14 @@ openInput _ =
       msg <- usage options ["too many input files\n"]
       abort msg
 
--- Algebra specific section
-
--- Algebra names -- omit Diffie-Hellman for releases until it works
-algs :: [String]
-algs = [name, alias]
-
--- Select the algebra and go.
-select :: [String] -> Maybe (SExpr Pos) -> Options -> [SExpr Pos] -> IO ()
-select files herald opts sexprs =
-    case optAlg opts of
-      nom | nom == name || nom == alias ->
-              go nom origin files herald opts sexprs
-          | otherwise ->
-              abort ("Bad algebra: " ++ nom)
-
 -- Load protocols and preskeletons and print run time information
-go :: String -> Gen -> [String] -> Maybe (SExpr Pos) ->
+go :: Gen -> [String] -> Maybe (SExpr Pos) ->
       Options -> [SExpr Pos] -> IO ()
-go name origin files herald opts sexprs =
+go origin files herald opts sexprs =
     do
       sig <- getSig herald
       -- print sig
-      preskels <- tryIO (loadSExprs sig name origin sexprs)
+      preskels <- tryIO (loadSExprs sig origin sexprs)
       case preskels of          -- Load protocols and preskeletons
         Left err -> abort err
         Right preskels ->
@@ -189,8 +171,6 @@ data Flag
     | Generalize                -- use generalization instead of global shapes
     | NoDeorig                  -- disable deorigination
     | SmallEscapeSets           -- use the original, narrower escape-set check
-    | Algebra String            -- Algebra
-    | Algebras                  -- Show algebras
     | Help                      -- Help
     | Info                      -- Version information
       deriving Show
@@ -224,15 +204,12 @@ options =
       "disable deorigination alternatives (known to introduce incompleteness)",
       Option [] ["small-escape-sets"] (NoArg SmallEscapeSets)
       "use the original, narrower escape-set check instead of treating every variable outside the pov as free (also re-enables end-of-step thinning)",
-      Option ['a'] ["algebra"]  (ReqArg Algebra "STRING")
-      ("algebra (default " ++ defaultAlgebra ++ ")"),
-      Option ['s'] ["show-algebras"] (NoArg Algebras)  "show algebras",
       Option ['h'] ["help"]     (NoArg Help)      "show help message",
       Option ['v'] ["version"]  (NoArg Info)      "show version number" ]
 
 -- Interpret option flags
-interp :: [String] -> Options -> [Flag] -> IO Options
-interp algs opts flags =
+interp :: Options -> [Flag] -> IO Options
+interp opts flags =
     loop flags opts
     where
       loop [] opts = return opts
@@ -289,12 +266,6 @@ interp algs opts flags =
           loop flags $ opts { optDeorig = False }
       loop (SmallEscapeSets : flags) opts =
           loop flags $ opts { optSmallEscapeSets = True }
-      loop (Algebra name : flags) opts
-          | elem name algs = loop flags $ opts { optAlg = name }
-          | otherwise =
-              abort ("Algebra " ++ name ++ " not one of\n" ++ unlines algs)
-      loop (Algebras : _) _ =
-          success $ unlines algs
       loop (Help : _) _ =
           do                    -- Show help then exit with success
             msg <- usage options []
@@ -389,8 +360,6 @@ checkHeraldFlag Help =
     abort "help option not allowed in herald"
 checkHeraldFlag Info =
     abort "version option not allowed in herald"
-checkHeraldFlag Algebras =
-    abort "show algebras help option not allowed in herald"
 checkHeraldFlag _ =
     return ()
 

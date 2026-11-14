@@ -2,13 +2,13 @@
 (comment "Extracted shapes")
 
 (herald "Station-to-station protocol:  Weakened version"
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.4")
 
 (comment "All input read from sts_weak.scm")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -125,7 +125,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -242,7 +242,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -324,7 +324,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -410,7 +410,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -534,7 +534,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -658,7 +658,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))
@@ -754,7 +754,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace (send (exp (gen) x))

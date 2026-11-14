@@ -1,5 +1,5 @@
 (herald "Plain diffie-hellman protocol with challenge-response"
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.0")
 (comment "Coherent logic")
@@ -8,7 +8,7 @@
 
 (comment "All input read from plaindh.scm")
 
-(defprotocol plaindh diffie-hellman
+(defprotocol plaindh basic
   (defrole init
     (vars (x rndx) (h base) (n text))
     (trace (send (exp (gen) x)) (recv h) (send (enc n (exp h x)))

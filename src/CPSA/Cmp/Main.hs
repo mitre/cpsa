@@ -80,7 +80,7 @@ loadProblem chunk =
     do
       let dp = head chunk                    -- the defprotocol
           shapeSExprs = filter isShapeDefskel chunk
-      ks <- loadSExprs defaultSig (algOf dp) origin (dp : shapeSExprs)
+      ks <- loadSExprs defaultSig origin (dp : shapeSExprs)
       let shapes = [ Shape (labelOf s) k (probOf s k)
                    | (s, k) <- zip shapeSExprs ks ]
       return (Problem (nameOf dp) shapes)
@@ -175,11 +175,6 @@ isShapeDefskel _ = False
 isShapeForm :: SExpr a -> Bool
 isShapeForm (L _ (S _ "shape" : _)) = True
 isShapeForm _ = False
-
--- The algebra name a defprotocol declares (default "basic").
-algOf :: SExpr a -> String
-algOf (L _ (S _ "defprotocol" : _ : S _ alg : _)) = alg
-algOf _ = "basic"
 
 -- The protocol name a defprotocol declares.
 nameOf :: SExpr a -> String

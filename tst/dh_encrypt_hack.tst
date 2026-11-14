@@ -1,4 +1,4 @@
-(herald dhencrypt (algebra basic))
+(herald dhencrypt)
 
 (comment "CPSA 4.4.9")
 (comment "All input read from tst/dh_encrypt_hack.scm")

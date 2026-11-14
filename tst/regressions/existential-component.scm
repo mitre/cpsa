@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 crashed on legal existential component goals.
 ;; Required behavior: Satisfy the existential message and DH exponent component goals.
 
-(herald "Existential message component goal" (algebra basic))
+(herald "Existential message component goal")
 
 (defprotocol component-existential basic
   (defrole r

@@ -2,7 +2,7 @@
 (comment "Extracted shapes")
 
 (herald "DHCR: unified model (UM) original" (bound 30) (limit 4000)
-  (algebra diffie-hellman))
+)
 
 (comment "CPSA 4.4.4")
 
@@ -12,7 +12,7 @@
 
 (comment "Strand count bounded at 30")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -299,7 +299,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -792,7 +792,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1285,7 +1285,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -1682,7 +1682,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -2285,7 +2285,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -2577,7 +2577,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -3081,7 +3081,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -3486,7 +3486,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -4102,7 +4102,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))
@@ -4279,7 +4279,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhcr-um diffie-hellman
+(defprotocol dhcr-um basic
   (defrole init
     (vars (l x rndx) (beta eta expt) (a b name) (na nb data)
       (priv-stor locn))

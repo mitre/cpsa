@@ -1,11 +1,11 @@
-(herald "Diffie-Hellman with Certificate" (algebra diffie-hellman))
+(herald "Diffie-Hellman with Certificate")
 
 (defmacro (cert p ps-ltv)
   (enc "cert" p (exp (gen) ps-ltv) (privk "certify" ca)))
 
 (defmacro (hash x) (enc "hash" x))
 
-(defprotocol dh-cert diffie-hellman
+(defprotocol dh-cert basic
   (defrole ca
     (vars (p ca name) (ps-ltv expn))
     (trace (send (cert p ps-ltv)))

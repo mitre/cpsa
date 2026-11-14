@@ -1,5 +1,5 @@
 
-(herald "Ground component goal control" (algebra basic))
+(herald "Ground component goal control")
 
 (comment "CPSA 4.4.9")
 

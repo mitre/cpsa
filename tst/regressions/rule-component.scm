@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 accepted unsupported component conclusions and then crashed.
 ;; Required behavior: Reject component rule conclusions; keep antecedent and equality controls valid.
 
-(herald "Rule component regressions" (algebra basic))
+(herald "Rule component regressions")
 
 ;; antecedent-control
 

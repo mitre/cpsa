@@ -1,9 +1,9 @@
-(herald "Diffie-Hellman Key Exchange" (algebra diffie-hellman))
+(herald "Diffie-Hellman Key Exchange")
 
 (comment "CPSA 2.5.0")
 (comment "All input read from dhke.scm")
 
-(defprotocol dhke diffie-hellman
+(defprotocol dhke basic
   (defrole init
     (vars (a b name) (h base) (x expn))
     (trace (send (enc "i" (exp (gen) x) (privk a)))
@@ -134,7 +134,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dhke diffie-hellman
+(defprotocol dhke basic
   (defrole init
     (vars (a b name) (h base) (x expn))
     (trace (send (enc "i" (exp (gen) x) (privk a)))
@@ -261,7 +261,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol dh-mim diffie-hellman
+(defprotocol dh-mim basic
   (defrole init
     (vars (h base) (x expn) (n text))
     (trace (send (exp (gen) x)) (recv h) (send (enc n (exp h x))))

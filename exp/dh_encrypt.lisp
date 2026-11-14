@@ -1,6 +1,6 @@
-(herald dhencrypt (algebra diffie-hellman))
+(herald dhencrypt)
 
-(defprotocol dhencrypt diffie-hellman
+(defprotocol dhencrypt basic
   (defrole init (vars (x exp) (h base) (n text))
     (trace
      (send (expn (gen) x))

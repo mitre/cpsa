@@ -1,7 +1,7 @@
 (herald "Static DH key exchange"
-  (algebra diffie-hellman))
+)
 
-(defprotocol staticdh diffie-hellman
+(defprotocol staticdh basic
   (defrole init
     (vars (b ca name) (h base) (x rndx) (n text))
     (trace
@@ -29,7 +29,7 @@
   (vars)
   (defstrand init 3)))
 
-(defprotocol staticdh1 diffie-hellman
+(defprotocol staticdh1 basic
   (defrole init
     (vars (a b ca name) (h base) (x rndx) (n text))
     (trace

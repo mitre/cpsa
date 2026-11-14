@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 accepted equality across index and message sorts.
 ;; Required behavior: Reject mixed-sort equality and accept the well-sorted controls.
 
-(herald "Sorted equality controls" (algebra basic))
+(herald "Sorted equality controls")
 
 (defprotocol index-equality-controls basic
   (defrole r

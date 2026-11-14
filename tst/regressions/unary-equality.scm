@@ -1,7 +1,7 @@
 ;; Regression context: CPSA 4.4.9 could crash when only the right equality operand was bound.
 ;; Required behavior: Reject impossible equalities and retain the satisfiable control shape.
 
-(herald "Unary equality regressions" (algebra basic) (limit 20))
+(herald "Unary equality regressions" (limit 20))
 
 ;; impossible
 

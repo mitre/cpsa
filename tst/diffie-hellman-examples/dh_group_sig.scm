@@ -1,10 +1,9 @@
 (herald "Signed group DH exchange (improved version)"
-	(algebra diffie-hellman)
 	(limit 100))
 
 
 
-(defprotocol dh_sig diffie-hellman
+(defprotocol dh_sig basic
   (defrole group-init
     (vars (alpha rndx) (group text) (group-dist chan))
     (trace

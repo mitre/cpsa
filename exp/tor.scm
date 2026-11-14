@@ -1,4 +1,4 @@
-(herald "Tor Circuit-Level Handshake Protocol" (algebra diffie-hellman)
+(herald "Tor Circuit-Level Handshake Protocol"
   (comment "Achieves unilateral authentication"))
 
 ;; Hashing--no one can extract a key from an encryption
@@ -6,7 +6,7 @@
 (defmacro (hash x)
   (enc "hash" x))
 
-(defprotocol tor diffie-hellman
+(defprotocol tor basic
   (defrole init
     (vars (x y expn) (b name) (n text) (kh akey))
     (trace

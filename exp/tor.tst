@@ -1,10 +1,10 @@
-(herald "Tor Circuit-Level Handshake Protocol" (algebra diffie-hellman)
+(herald "Tor Circuit-Level Handshake Protocol"
   (comment "Achieves unilateral authentication"))
 
 (comment "CPSA 2.5.0")
 (comment "All input read from tor.scm")
 
-(defprotocol tor diffie-hellman
+(defprotocol tor basic
   (defrole init
     (vars (x y expn) (b name) (n text))
     (trace (send (enc (exp (gen) x) (pubk b)))
@@ -76,7 +76,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol tor diffie-hellman
+(defprotocol tor basic
   (defrole init
     (vars (x y expn) (b name) (n text))
     (trace (send (enc (exp (gen) x) (pubk b)))
@@ -830,7 +830,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol tor diffie-hellman
+(defprotocol tor basic
   (defrole init
     (vars (x y expn) (b name) (n text))
     (trace (send (enc (exp (gen) x) (pubk b)))

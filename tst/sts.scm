@@ -7,9 +7,9 @@
 ;;; picks a fresh random exponent and does not allow it to be obtained
 ;;; by the adversary.
 
-(herald "Station-to-station protocol" (bound 20) (algebra diffie-hellman))
+(herald "Station-to-station protocol" (bound 20))
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x rndx) (eta expt) (a b name))
     (trace

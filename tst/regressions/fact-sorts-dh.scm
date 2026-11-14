@@ -1,9 +1,9 @@
 ;; Regression context: CPSA 4.4.9 allowed cross-sort witnesses in fact matching.
 ;; Required behavior: Respect strand, index, and algebra sorts when matching facts.
 
-(herald "DH exponent fact cannot witness a strand fact" (algebra diffie-hellman))
+(herald "DH exponent fact cannot witness a strand fact")
 
-(defprotocol fact-dh-exponent-to-strand diffie-hellman
+(defprotocol fact-dh-exponent-to-strand basic
   (defrole r
     (vars (x rndx))
     (trace

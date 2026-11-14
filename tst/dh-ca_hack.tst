@@ -1,5 +1,5 @@
 
-(herald dhca (algebra basic) (bound 12))
+(herald dhca (bound 12))
 
 (comment "CPSA 4.4.9")
 

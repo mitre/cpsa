@@ -1,8 +1,8 @@
 ;; Unauthenticated Diffie-Hellman
 
-(herald unauth-dh (algebra diffie-hellman))
+(herald unauth-dh)
 
-(defprotocol unauth-dh diffie-hellman
+(defprotocol unauth-dh basic
   (defrole init
     (vars (a rndx) (b base) (n text))
     (trace

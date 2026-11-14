@@ -1,6 +1,6 @@
-(herald "Station-to-station protocol" (algebra diffie-hellman))
+(herald "Station-to-station protocol")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x expn) (h base) (a b name))
     (trace

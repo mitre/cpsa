@@ -1,9 +1,9 @@
-(herald "Station-to-station protocol" (algebra diffie-hellman))
+(herald "Station-to-station protocol")
 
 (comment "CPSA 2.5.0")
 (comment "All input read from station_to_station.scm")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x expn) (h base) (a b name))
     (trace (send (exp (gen) x))
@@ -228,7 +228,7 @@
 
 (comment "Nothing left to do")
 
-(defprotocol station-to-station diffie-hellman
+(defprotocol station-to-station basic
   (defrole init
     (vars (x expn) (h base) (a b name))
     (trace (send (exp (gen) x))
