@@ -697,7 +697,7 @@ loadTrace sig name gen vars xs =
                                       ", then sent carried:  " ++
                                       (show v) ++ " at event " ++ (show p))
             Just (bad,i) ->
-                fail (shows bad $ " Expts must first be received, rndxs first sent:  " ++
+                fail (shows bad $ " Exponent variables first occurring in an outbound event must have sort rndx: " ++
                                 " at event " ++ (show i) ++ " in role " ++ name)
       loadTraceLoop gen newVars uniqs pr events ((L _ [S _ "recv", t]) : rest) =
           do
