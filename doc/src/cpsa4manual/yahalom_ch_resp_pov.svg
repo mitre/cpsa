@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="303.84pt" height="552.9200000000001pt" viewBox="0 0 303.84 552.9200000000001" font-family="serif" font-size="12"><rect width="303.84" height="552.9200000000001" fill="white" /><text x="12" y="22" font-size="18" xml:space="preserve">Item <tspan fill="blue" text-decoration="underline">4</tspan><tspan fill="black" text-decoration="none">, Parent: </tspan><tspan fill="blue" text-decoration="underline">2</tspan><tspan fill="black" text-decoration="none">.</tspan></text><svg class="diagram" width="279.840" height="454.920" version="1.1" viewBox="0 0 279.840 454.920" font-size="18" x="12" y="38">
+  <defs>
+   <marker id="arrow" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="239.880" y1="189.960" x2="239.880" y2="339.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="139.920" y1="189.960" x2="139.920" y2="339.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="114.960" x2="39.960" y2="414.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 239.880 339.960 Q 142.729 338.906 45.578 412.852" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(enc n-b k)</title>
+   <circle cx="239.880" cy="339.960" r="6.000" /></g>
+  <g><title>(ch-msg ch3 (cat a b k n-a-0 n-b))</title>
+   <circle style="fill: blue;" cx="239.880" cy="264.960" r="6.000" /></g>
+  <g><title>(cat a n-a-0)</title>
+   <circle cx="239.880" cy="189.960" r="6.000" /></g>
+  <path d="M 139.920 339.960 Q 92.940 339.960 45.960 339.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg ch2 (cat a b k))</title>
+   <circle cx="139.920" cy="339.960" r="6.000" /></g>
+  <path d="M 139.920 264.960 Q 186.900 264.960 233.880 264.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg ch3 (cat a b k n-a-0 n-b))</title>
+   <circle cx="139.920" cy="264.960" r="6.000" /></g>
+  <g><title>(ch-msg ch1-0 (cat a b n-a-0 n-b))</title>
+   <circle style="fill: blue;" cx="139.920" cy="189.960" r="6.000" /></g>
+  <g><title>(enc n-b k)</title>
+   <circle style="fill: blue;" cx="39.960" cy="414.960" r="6.000" /></g>
+  <g><title>(ch-msg ch2 (cat a b k))</title>
+   <circle style="fill: blue;" cx="39.960" cy="339.960" r="6.000" /></g>
+  <path d="M 39.960 189.960 Q 86.940 189.960 133.920 189.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg ch1 (cat a b n-a n-b))</title>
+   <circle cx="39.960" cy="189.960" r="6.000" /></g>
+  <g><title>(cat a n-a)</title>
+   <circle style="fill: blue;" cx="39.960" cy="114.960" r="6.000" /></g>
+  <g><title>((k k) (n-a n-a-0) (n-b n-b) (a a) (b b) (ch3 ch3))</title>
+   <text x="239.880" y="77.460" style="text-anchor: middle;">init</text>
+   </g>
+  <g>
+   <title>((k k) (n-a n-a-0) (n-b n-b) (a a) (b b) (ch1 ch1-0) (ch2 ch2) (ch3 ch3))</title>
+   <text x="139.920" y="77.460" style="text-anchor: middle;">serv</text>
+   </g>
+  <g>
+   <title>((k k) (n-a n-a) (n-b n-b) (b b) (a a) (ch1 ch1) (ch2 ch2))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">resp</text>
+   </g>
+  <text x="139.920" y="39.960" style="text-anchor: middle;">yahalom 4</text>
+  </svg><rect x="12" y="38" width="279.840" height="454.920" fill="none" stroke="black" stroke-width="0.6" /><text x="12" y="516.9200000000001" font-size="18" font-family="monospace">(auth ch2 ch3)</text><text x="12" y="540.9200000000001" font-size="18" font-family="monospace">(conf ch2 ch3)</text></svg>

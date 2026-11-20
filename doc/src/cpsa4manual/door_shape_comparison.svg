@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="405pt" viewBox="0 0 480 405" font-family="serif" font-size="11"><rect width="480" height="405" fill="white" /><text x="118" y="18" font-size="11" font-weight="bold" text-anchor="middle">Item 4</text><text x="118" y="35" font-size="10" text-anchor="middle">Realized; not a shape</text><g transform="translate(6,40) scale(0.8)"><svg class="diagram" width="279.840" height="379.920" version="1.1" viewBox="0 0 279.840 379.920" font-size="12.000" x="0" y="0">
+  <defs>
+   <marker id="arrow-4" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="239.880" y1="114.960" x2="239.880" y2="189.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="139.920" y1="189.960" x2="139.920" y2="264.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="114.960" x2="39.960" y2="339.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 239.880 189.960 Q 192.900 189.960 145.920 189.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow-4); fill: none;" />
+  <g><title>k</title><circle cx="239.880" cy="189.960" r="6.000" /></g>
+  <g><title>(enc (enc k (invk p)) d)</title>
+   <circle style="fill: blue;" cx="239.880" cy="114.960" r="6.000" /></g>
+  <path d="M 139.920 264.960 Q 92.940 264.960 45.960 264.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow-4); fill: none;" />
+  <g><title>(enc t k)</title>
+   <circle cx="139.920" cy="264.960" r="6.000" /></g>
+  <g><title>(enc (enc k (invk p-0)) d-0)</title>
+   <circle style="fill: blue;" cx="139.920" cy="189.960" r="6.000" /></g>
+  <g><title>t</title><circle cx="39.960" cy="339.960" r="6.000" /></g>
+  <g><title>(enc t k)</title>
+   <circle style="fill: blue;" cx="39.960" cy="264.960" r="6.000" /></g>
+  <path d="M 39.960 114.960 Q 136.920 77.460 233.880 114.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow-4); fill: none;" />
+  <g><title>(enc (enc k (invk p)) d)</title>
+   <circle cx="39.960" cy="114.960" r="6.000" /></g>
+  <g><title>((k k) (d d) (p p))</title>
+   <text x="239.880" y="77.460" style="text-anchor: middle;">2: squealer</text>
+   </g>
+  <g><title>((k k) (t t) (d d-0) (p p-0))</title>
+   <text x="139.920" y="77.460" style="text-anchor: middle;">1: door</text>
+   </g>
+  <g><title>((k k) (t t) (d d) (p p))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">0: person</text></g>
+  </svg></g><text x="432" y="18" font-size="11" font-weight="bold" text-anchor="middle">Item 6</text><text x="432" y="35" font-size="10" text-anchor="middle">Realized; shape</text><g transform="translate(320,40) scale(0.8)"><svg class="diagram" width="179.880" height="304.920" version="1.1" viewBox="0 0 179.880 304.920" font-size="12.000" x="0" y="0">
+  <defs>
+   <marker id="arrow-6" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="139.920" y1="114.960" x2="139.920" y2="189.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="114.960" x2="39.960" y2="264.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 139.920 189.960 Q 92.940 189.960 45.960 189.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow-6); fill: none;" />
+  <g><title>k</title><circle cx="139.920" cy="189.960" r="6.000" /></g>
+  <g><title>(enc (enc k (invk p)) d)</title>
+   <circle style="fill: blue;" cx="139.920" cy="114.960" r="6.000" /></g>
+  <g><title>t</title><circle cx="39.960" cy="264.960" r="6.000" /></g>
+  <g><title>(enc t k)</title>
+   <circle style="fill: blue;" cx="39.960" cy="189.960" r="6.000" /></g>
+  <path d="M 39.960 114.960 Q 86.940 114.960 133.920 114.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow-6); fill: none;" />
+  <g><title>(enc (enc k (invk p)) d)</title>
+   <circle cx="39.960" cy="114.960" r="6.000" /></g>
+  <g><title>((k k) (d d) (p p))</title>
+   <text x="139.920" y="77.460" style="text-anchor: middle;">1: squealer</text>
+   </g>
+  <g><title>((k k) (t t) (d d) (p p))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">0: person</text></g>
+  </svg></g><text x="267" y="160" font-size="10" text-anchor="middle">seen child</text><path d="M 244 174 L 296 174 M 289 170 L 296 174 L 289 178" stroke="black" fill="none" stroke-width="1" /><text x="12" y="365" font-size="10" font-family="monospace">Item 4: (seen 6)</text><text x="12" y="381" font-size="10" font-family="monospace">        (seen-ops (6 (homomorphism-check 0 2)))</text></svg>

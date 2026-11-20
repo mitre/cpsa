@@ -286,10 +286,10 @@ beginfig(10);
   % Messages and arrows
   label.top(btex $\enc{N_1, A}{K_B}$ etex,
       alpha[a1.c, (xpart o2.c, ypart a1.c)]);
-  drawmsg(a1.e -- (beta * xpart o2.w, ypart a1.c));
+  drawmsg((beta * xpart o2.w, ypart a1.c) -- a1.e);
   label.top(btex $\enc{N_1, A}{K_{B'}}$ etex,
       alpha[b1.c, (xpart o2.c, ypart b1.c)]);
-  drawmsg((1-beta)[(xpart o2.e, ypart b1.c), b1.w] -- b1.w);
+  drawmsg(b1.w -- (1-beta)[(xpart o2.e, ypart b1.c), b1.w]);
   label.top(btex $\enc{N_1, N_2}{K_A}$ etex, alpha[a2.c, o2.c]);
   drawmsg(a2.e -- o2.w);
   label.top(btex $\enc{N_1, N_2}{K_A}$ etex, alpha[b2.c, o2.c]);

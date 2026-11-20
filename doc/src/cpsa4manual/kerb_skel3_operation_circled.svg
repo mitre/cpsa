@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="464.2pt" height="622.94pt" viewBox="0 0 464.2 622.94" font-family="serif" font-size="12"><rect width="464.2" height="622.94" fill="white" /><text x="127.16" y="18" font-size="12" xml:space="preserve">Item <tspan fill="blue" text-decoration="underline">3</tspan><tspan fill="black" text-decoration="none">, Parent: </tspan><tspan fill="blue" text-decoration="underline">2</tspan><tspan fill="black" text-decoration="none">, Child: </tspan><tspan fill="blue" text-decoration="underline">4</tspan><tspan fill="black" text-decoration="none">.</tspan></text><g transform="translate(127.16,32) scale(0.75)"><svg class="diagram" width="279.840" height="379.920" version="1.1" viewBox="0 0 279.840 379.920" font-size="12.000" x="0" y="0">
+  <defs>
+   <marker id="arrow" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="239.880" y1="114.960" x2="239.880" y2="189.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="139.920" y1="264.960" x2="139.920" y2="339.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="114.960" x2="39.960" y2="264.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 239.880 189.960 Q 142.920 152.460 45.960 189.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(cat (enc k n (ltk a s)) (enc k a b (ltk b s)))</title>
+   <circle cx="239.880" cy="189.960" r="6.000" /></g>
+  <g><title>(cat a b n)</title>
+   <circle style="fill: blue;" cx="239.880" cy="114.960" r="6.000" /></g>
+  <g><title>m</title><circle cx="139.920" cy="339.960" r="6.000" /></g>
+  <g><title>m</title>
+   <circle style="fill: red;" cx="139.920" cy="264.960" r="6.000" /></g>
+  <path d="M 39.960 264.960 Q 86.940 264.960 133.920 264.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(cat (enc m k) (enc k a b (ltk b s)))</title>
+   <circle cx="39.960" cy="264.960" r="6.000" /></g>
+  <g><title>(cat (enc k n (ltk a s)) (enc k a b (ltk b s)))</title>
+   <circle style="fill: blue;" cx="39.960" cy="189.960" r="6.000" /></g>
+  <path d="M 39.960 114.960 Q 136.920 77.460 233.880 114.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(cat a b n)</title>
+   <circle cx="39.960" cy="114.960" r="6.000" /></g>
+  <g><title>((k k) (n n) (a a) (b b) (s s))</title>
+   <text x="239.880" y="77.460" style="text-anchor: middle;">keyserv</text>
+   </g>
+  <g><title>((k k) (m m) (n n) (a a) (b b) (s s))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">init</text>
+   </g>
+  <text x="139.920" y="39.960" style="text-anchor: middle;">kerb-flawed 3</text></svg><rect x="0" y="0" width="279.840" height="379.920" fill="none" stroke="black" stroke-width="0.6" /></g><rect x="18" y="429.94" width="334.8" height="28" rx="7" ry="7" fill="none" stroke="black" stroke-width="1.1" /><text x="12" y="338.94" font-size="10" font-family="monospace" xml:space="preserve">(defskeleton kerb-flawed</text><text x="12" y="350.94" font-size="10" font-family="monospace" xml:space="preserve">  (vars (k skey) (m n text) (a s b name))</text><text x="12" y="362.94" font-size="10" font-family="monospace" xml:space="preserve">  (defstrand init 3 (k k) (m m) (n n) (a a) (b b) (s s))</text><text x="12" y="374.94" font-size="10" font-family="monospace" xml:space="preserve">  (deflistener m)</text><text x="12" y="386.94" font-size="10" font-family="monospace" xml:space="preserve">  (defstrand keyserv 2 (k k) (n n) (a a) (b b) (s s))</text><text x="12" y="398.94" font-size="10" font-family="monospace" xml:space="preserve">  (precedes ((0 0) (2 0)) ((0 2) (1 0)) ((2 1) (0 1)))</text><text x="12" y="410.94" font-size="10" font-family="monospace" xml:space="preserve">  (non-orig (ltk a s) (ltk b s))</text><text x="12" y="422.94" font-size="10" font-family="monospace" xml:space="preserve">  (uniq-orig k m n)</text><text x="12" y="440.94" font-size="10" font-family="monospace" xml:space="preserve">  (operation encryption-test (displaced 3 2 keyserv 2)</text><text x="12" y="452.94" font-size="10" font-family="monospace" xml:space="preserve">    (enc k a b-0 (ltk b-0 s)) (0 1))</text><text x="12" y="470.94" font-size="10" font-family="monospace" xml:space="preserve">  (strand-map 0 1 2)</text><text x="12" y="482.94" font-size="10" font-family="monospace" xml:space="preserve">  (traces</text><text x="12" y="494.94" font-size="10" font-family="monospace" xml:space="preserve">    ((send (cat a b n))</text><text x="12" y="506.94" font-size="10" font-family="monospace" xml:space="preserve">      (recv (cat (enc k n (ltk a s)) (enc k a b (ltk b s))))</text><text x="12" y="518.94" font-size="10" font-family="monospace" xml:space="preserve">      (send (cat (enc m k) (enc k a b (ltk b s))))) ((recv m) (send m))</text><text x="12" y="530.94" font-size="10" font-family="monospace" xml:space="preserve">    ((recv (cat a b n))</text><text x="12" y="542.94" font-size="10" font-family="monospace" xml:space="preserve">      (send (cat (enc k n (ltk a s)) (enc k a b (ltk b s))))))</text><text x="12" y="554.94" font-size="10" font-family="monospace" xml:space="preserve">  (label 3)</text><text x="12" y="566.94" font-size="10" font-family="monospace" xml:space="preserve">  (parent 2)</text><text x="12" y="578.94" font-size="10" font-family="monospace" xml:space="preserve">  (unrealized (1 0))</text><text x="12" y="590.94" font-size="10" font-family="monospace" xml:space="preserve">  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))</text><text x="12" y="602.94" font-size="10" font-family="monospace" xml:space="preserve">  (comment "1 in cohort - 1 not yet seen"))</text></svg>

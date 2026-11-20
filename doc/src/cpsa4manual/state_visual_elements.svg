@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="480pt" height="505pt" viewBox="0 0 480 505" font-family="serif" font-size="12"><rect width="480" height="505" fill="white" /><text x="12" y="20" font-size="12" xml:space="preserve">Item <tspan fill="blue" text-decoration="underline">6</tspan><tspan fill="black" text-decoration="none">, Parent: </tspan><tspan fill="blue" text-decoration="underline">5</tspan><tspan fill="black" text-decoration="none">, Child: </tspan><tspan fill="blue" text-decoration="underline">7</tspan><tspan fill="black" text-decoration="none">.</tspan></text><g transform="translate(12,40) scale(0.65)"><svg class="diagram" width="299.84" height="679.92" version="1.1" viewBox="0.0 0.0 299.84 679.92" font-size="12.000" x="0" y="0">
+  <defs>
+   <marker id="arrow" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="239.880" y1="114.960" x2="239.880" y2="114.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="139.920" y1="114.960" x2="139.920" y2="414.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="414.960" x2="39.960" y2="639.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 239.880 114.960 Q 192.900 114.960 145.920 114.960" style="stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg start-ch (cat "power-up" d o k))</title>
+   <circle cx="239.880" cy="114.960" r="6.000" /></g>
+  <path d="M 139.920 414.960 Q 92.940 414.960 45.960 414.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg ls (cat pt-3 (door-state d (closed o))))</title>
+   <circle style="fill: gray;" cx="139.920" cy="414.960" r="6.000" /></g>
+  <path d="M 139.920 339.960 Q 92.340 375.660 44.759 411.359" style="stroke-width: 0.960; stroke: blue; marker-end: url(#arrow); fill: none;" />
+  <g><title>(ch-msg lk (cat pt-2 (dev-key-state d o k)))</title>
+   <circle style="fill: gray;" cx="139.920" cy="339.960" r="6.000" /></g>
+  <g><title>(ch-msg ls (cat pt-1 old1))</title>
+   <circle style="fill: lightsteelblue;" cx="139.920" cy="264.960" r="6.000" />
+   </g>
+  <g><title>(ch-msg lk (cat pt-0 old))</title>
+   <circle style="fill: lightsteelblue;" cx="139.920" cy="189.960" r="6.000" />
+   </g>
+  <g><title>(ch-msg start-ch (cat "power-up" d o k))</title>
+   <circle style="fill: blue;" cx="139.920" cy="114.960" r="6.000" /></g>
+  <g><title>(enc "you may pass" n (hash-dk b nb n k))</title>
+   <circle cx="39.960" cy="639.960" r="6.000" /></g>
+  <g>
+   <title>(cat b nb n (enc "may I pass" (hash-dk b nb n k)))</title>
+   <circle style="fill: blue;" cx="39.960" cy="564.960" r="6.000" /></g>
+  <g><title>(ch-msg ls (cat pt (door-state d (opened b nb n))))</title>
+   <circle style="fill: orange;" cx="39.960" cy="489.960" r="6.000" />
+   </g>
+  <g><title>(ch-msg lk (cat pt-2 (dev-key-state d o k)))</title>
+   <circle style="fill: lightsteelblue;" cx="39.960" cy="414.960" r="6.000" />
+   </g>
+  <g><title>((k k) (d d) (o o) (start-ch start-ch))</title>
+   <text x="239.880" y="77.460" style="text-anchor: middle;">owner-power-dev</text></g>
+  <g>
+   <title>((old old) (old1 old1) (k k) (d d) (o o) (start-ch start-ch) (lk lk) (ls ls))</title>
+   <text x="139.920" y="77.460" style="text-anchor: middle;">dev-up</text>
+   </g>
+  <g>
+   <title>((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">dev-pass</text>
+   </g>
+  <text x="139.920" y="39.960" style="text-anchor: middle;">open-closed 6</text></svg><rect x="0" y="0" width="299.84" height="679.92" fill="none" stroke="black" stroke-width="0.6" /></g><text x="220" y="22" font-size="13" font-weight="bold">State events and orderings</text><text x="220" y="41" font-size="10">Node indices: (strand event), from zero.</text><text x="220" y="56" font-size="10">Strands 0-2 run from left to right.</text><circle cx="226" cy="78" r="5" fill="lightsteelblue" /><text x="238" y="82" font-size="11" font-weight="bold">Explained load</text><text x="238" y="98" font-size="9.5" font-family="monospace">(0 0): device-key state</text><text x="238" y="113" font-size="10">Reads the value written at (1 3).</text><circle cx="226" cy="143" r="5" fill="gray" /><text x="238" y="147" font-size="11" font-weight="bold">Store</text><text x="238" y="163" font-size="9.5" font-family="monospace">(1 3): device-key state</text><text x="238" y="178" font-size="10">Writes a value into location lk.</text><circle cx="226" cy="208" r="5" fill="orange" /><text x="238" y="212" font-size="11" font-weight="bold">Unrealized load</text><text x="238" y="228" font-size="9.5" font-family="monospace">(0 1): opened-door state</text><text x="238" y="243" font-size="10">Not yet explained at this search step.</text><line x1="222" y1="275" x2="246" y2="275" stroke="blue" stroke-width="1.1" /><path d="M 242 271 L 246 275 L 242 279" fill="none" stroke="black" stroke-width="1.1" /><text x="252" y="279" font-size="11" font-weight="bold">State flow (leads-to)</text><text x="238" y="296" font-size="9.5" font-family="monospace">(1 3) to (0 0)</text><text x="238" y="311" font-size="10">The stored value supplies the load.</text><line x1="222" y1="341" x2="246" y2="341" stroke="black" stroke-width="1.1" stroke-dasharray="6,2.4" /><path d="M 242 337 L 246 341 L 242 345" fill="none" stroke="black" stroke-width="1.1" /><text x="252" y="345" font-size="11" font-weight="bold">Other precedence</text><text x="238" y="362" font-size="9.5" font-family="monospace">(1 4) to (0 0)</text><text x="238" y="378" font-size="10">Critical-section order, not state flow.</text><text x="238" y="393" font-size="10">Solid black edge: message precedence.</text><circle cx="226" cy="421" r="4" fill="black" /><circle cx="242" cy="421" r="4" fill="blue" /><text x="254" y="425" font-size="10.5" font-weight="bold">Ordinary message events</text><text x="238" y="440" font-size="10">Black send; blue explained receive.</text><line x1="226" y1="455" x2="226" y2="477" stroke="gray" stroke-width="1.1" /><text x="238" y="462" font-size="11" font-weight="bold">Strand order</text><text x="238" y="477" font-size="10">Earlier events are above later ones.</text></svg>

@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="458.0pt" height="606.9200000000001pt" viewBox="0 0 458.0 606.9200000000001" font-family="serif" font-size="12"><rect width="458.0" height="606.9200000000001" fill="white" /><text x="89.08000000000001" y="18" font-size="12" xml:space="preserve">Item <tspan fill="blue" text-decoration="underline">13</tspan><tspan fill="black" text-decoration="none">, Parent: </tspan><tspan fill="blue" text-decoration="underline">12</tspan><tspan fill="black" text-decoration="none">.</tspan></text><svg class="diagram" width="279.840" height="304.920" version="1.1" viewBox="0 0 279.840 304.920" font-size="12.000" x="89.08000000000001" y="32">
+  <defs>
+   <marker id="arrow" orient="auto" markerWidth="5" markerHeight="10" refX="5" refY="5">
+    <path d="M 0 0 5 5 0 10" style="stroke-width: 2; fill: none; stroke: black;" /></marker>
+   </defs>
+  <line x1="239.880" y1="114.960" x2="239.880" y2="114.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="139.920" y1="189.960" x2="139.920" y2="264.960" style="stroke-width: 0.960; stroke: gray;" />
+  <line x1="39.960" y1="114.960" x2="39.960" y2="189.960" style="stroke-width: 0.960; stroke: gray;" />
+  <path d="M 239.880 114.960 Q 142.920 77.460 45.960 114.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(enc (enc s (invk a)) b-0)</title>
+   <circle cx="239.880" cy="114.960" r="6.000" /></g>
+  <g><title>d</title><circle cx="139.920" cy="264.960" r="6.000" /></g>
+  <g><title>d</title>
+   <circle style="fill: blue;" cx="139.920" cy="189.960" r="6.000" /></g>
+  <path d="M 39.960 189.960 Q 86.940 189.960 133.920 189.960" style="stroke-dasharray: 6.000,2.400; stroke-width: 0.960; stroke: black; marker-end: url(#arrow); fill: none;" />
+  <g><title>(enc d s)</title>
+   <circle cx="39.960" cy="189.960" r="6.000" /></g>
+  <g><title>(enc (enc s (invk a)) b)</title>
+   <circle style="fill: blue;" cx="39.960" cy="114.960" r="6.000" /></g>
+  <g><title>((s s) (a a) (b b-0))</title>
+   <text x="239.880" y="77.460" style="text-anchor: middle;">init</text>
+   </g>
+  <g><title>((d d) (s s) (a a) (b b))</title>
+   <text x="39.960" y="77.460" style="text-anchor: middle;">resp</text>
+   </g>
+  <text x="139.920" y="39.960" style="text-anchor: middle;">blanchet 13</text></svg><rect x="89.08000000000001" y="32" width="279.840" height="304.920" fill="none" stroke="black" stroke-width="0.6" /><text x="12" y="358.92" font-size="10" font-family="monospace" xml:space="preserve">(defskeleton blanchet</text><text x="12" y="370.92" font-size="10" font-family="monospace" xml:space="preserve">  (vars (d data) (s skey) (a b b-0 akey))</text><text x="12" y="382.92" font-size="10" font-family="monospace" xml:space="preserve">  (defstrand resp 2 (d d) (s s) (a a) (b b))</text><text x="12" y="394.92" font-size="10" font-family="monospace" xml:space="preserve">  (deflistener d)</text><text x="12" y="406.92" font-size="10" font-family="monospace" xml:space="preserve">  (defstrand init 1 (s s) (a a) (b b-0))</text><text x="12" y="418.92" font-size="10" font-family="monospace" xml:space="preserve">  (precedes ((0 1) (1 0)) ((2 0) (0 0)))</text><text x="12" y="430.92" font-size="10" font-family="monospace" xml:space="preserve">  (non-orig (invk a) (invk b))</text><text x="12" y="442.92" font-size="10" font-family="monospace" xml:space="preserve">  (uniq-orig d s)</text><text x="12" y="454.92" font-size="10" font-family="monospace" xml:space="preserve">  (comment "From the responders's perspective, is the secret leaked?")</text><text x="12" y="466.92" font-size="10" font-family="monospace" xml:space="preserve">  (operation encryption-test (added-strand init 1) (enc s (invk a))</text><text x="12" y="478.92" font-size="10" font-family="monospace" xml:space="preserve">    (0 0))</text><text x="12" y="490.92" font-size="10" font-family="monospace" xml:space="preserve">  (strand-map 0 1)</text><text x="12" y="502.92" font-size="10" font-family="monospace" xml:space="preserve">  (traces ((recv (enc (enc s (invk a)) b)) (send (enc d s)))</text><text x="12" y="514.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">    ((recv d) (send d)) ((send (enc (enc s (invk a)) b-0))))</text><text x="12" y="526.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (label 13)</text><text x="12" y="538.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (parent 12)</text><text x="12" y="550.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (realized)</text><text x="12" y="562.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (shape)</text><text x="12" y="574.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (maps ((0 1) ((a a) (b b) (s s) (d d))))</text><text x="12" y="586.9200000000001" font-size="10" font-family="monospace" xml:space="preserve">  (origs (s (2 0)) (d (0 1))))</text></svg>

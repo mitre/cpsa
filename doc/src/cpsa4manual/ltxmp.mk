@@ -18,10 +18,8 @@
 # BIB_NAME = mybib
 # include ltxmp.mk
 
-# During development, this makefile doesn't always run enough programs
-# in response to changes in the source files.  Be sure to precede a
-# make with a make clean when you want to build a final version of a
-# document.
+# For a final build, run make clean first to regenerate bibliography,
+# index and MetaPost outputs from the current sources.
 
 SHELL = /bin/sh
 
@@ -44,8 +42,10 @@ MP_FIGS := $(filter-out $(MP_MACROS),$(MP_SRCS))
 
 all:	$(BASE_NAME).pdf
 
+# Settle contents and float pagination before indexing the current entries.
 $(BASE_NAME).pdf:	$(TEX_SRCS) $(MP_FIGS:.mp=-0.mps)
-	if test ! -f $(BASE_NAME).aux; then $(LATEX) $(BASE_NAME).tex; fi
+	$(LATEX) $(BASE_NAME).tex
+	$(LATEX) $(BASE_NAME).tex
 	if test -f $(BASE_NAME).idx; then $(MAKE) $(BASE_NAME).ind; fi
 	$(LATEX) $(BASE_NAME).tex
 

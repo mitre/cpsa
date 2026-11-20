@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="253.68pt" height="228.92pt" viewBox="0 0 253.68 228.92" font-family="serif" font-size="12"><rect width="253.68" height="228.92" fill="white" /><text x="12" y="18" font-size="12" xml:space="preserve">Tree <tspan fill="blue" text-decoration="underline">6</tspan><tspan fill="black" text-decoration="none">, POV </tspan><tspan fill="blue" text-decoration="underline">6</tspan><tspan fill="black" text-decoration="none">.</tspan></text><svg class="diagram" width="229.680" height="154.920" version="1.1" viewBox="0 0 229.680 154.920" font-size="12.000" x="12" y="32">
+  <text x="89.880" y="101.040" style="text-anchor: middle; fill: red;">8</text>
+  <line x1="39.960" y1="77.460" x2="89.880" y2="114.960" style="stroke-width: 0.960; stroke: gray;" />
+  <text x="189.720" y="26.040" style="text-anchor: middle; fill: red;">10</text>
+  <line x1="139.800" y1="39.960" x2="189.720" y2="39.960" style="stroke-width: 0.960; stroke: gray;" />
+  <text x="139.800" y="26.040" style="text-anchor: middle; fill: red;">9</text>
+  <line x1="89.880" y1="39.960" x2="139.800" y2="39.960" style="stroke-width: 0.960; stroke: gray;" />
+  <text x="89.880" y="26.040" style="text-anchor: middle; fill: red;">7</text>
+  <line x1="39.960" y1="77.460" x2="89.880" y2="39.960" style="stroke-width: 0.960; stroke: gray;" />
+  <text x="39.960" y="63.540" style="text-anchor: middle; fill: red;">6</text>
+  </svg><rect x="12" y="32" width="229.680" height="154.920" fill="none" stroke="black" stroke-width="0.6" /><text x="12" y="209.92" font-size="10">Red labels: dead skeletons.</text></svg>

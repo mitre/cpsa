@@ -58,6 +58,10 @@ not a standalone analyzer input.
 `door-disclosure.scm` illustrates both listener deletion and final shape
 comparison in one analysis. Items 5 and 6 show removal of an added key listener;
 item 4 is covered by shape 6 despite containing an additional ordinary door.
+In a Git checkout, the repository-only `make-shape-figures.py` regenerates the
+two figure pairs directly from current analyzer/graph output. The script is
+excluded from release packages; see `doc/src/cpsa4manual/shape-figures.md`
+in the source tree for commands and interpretation.
 
 `dhcr_um_implicit_auth.scm` explains and checks agreement between regular
 initiator/responder instances that compute the same key. Its `goals-sat` setting

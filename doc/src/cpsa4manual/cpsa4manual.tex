@@ -3,6 +3,7 @@
 \usepackage{amsmath}
 \usepackage{amsthm}
 \usepackage{url}
+\Urlmuskip=0mu plus 1mu\relax
 \usepackage{graphicx,geometry,color}
 \usepackage{makeidx}
 \usepackage{alltt}
@@ -11,6 +12,8 @@
 \usepackage{fancyhdr}
 \usepackage{pdfpages}
 \usepackage[T1]{fontenc}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\DisableLigatures{encoding=*,family=tt*}
 \input{macros}
 
 \newif\ifpubrel
@@ -30,8 +33,6 @@
 
 \pagestyle{plain}
 
-\makeindex
-
 \title{The Cryptographic Protocol Shapes Analyzer:\\ A Manual for CPSA
   4\thanks{\ {\copyright} 2016--2026 The
     MITRE Corporation.  Permission to copy without fee all or part of
@@ -44,11 +45,14 @@
   {\Large The MITRE Corporation}\\ \\ CPSA Version \version}
 
 \makeindex
+% Allow modest extra line-breaking flexibility for long tool names.
+\setlength{\emergencystretch}{2em}
 \begin{document} 
 
 \ifpubrel
 \thispagestyle{title}
 \fi
+\hypersetup{pageanchor=false}
 \maketitle
 \vfill
 %{\footnotesize}
@@ -57,6 +61,7 @@
 \thispagestyle{title}
 \fi
 \pagenumbering{roman}
+\hypersetup{pageanchor=true}
 
 \tableofcontents
 

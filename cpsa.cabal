@@ -66,6 +66,32 @@ Extra-Source-Files:
   doc/src/cpsa4manual/ns_search_tree.eps
   doc/src/cpsa4manual/CPSA_cribsheet.pptx
   doc/src/cpsa4manual/algorithm.tex
+  doc/src/cpsa4manual/yahalom_ch_resp_pov.pdf
+  doc/src/cpsa4manual/yahalom_q_resp_pov1.pdf
+  doc/src/cpsa4manual/state_visual_elements.pdf
+  doc/src/cpsa4manual/ns_skel2_cursor.eps
+  doc/src/cpsa4manual/yahalom_ch_resp_pov.eps
+  doc/src/cpsa4manual/yahalom_q_resp_pov1.eps
+  doc/src/cpsa4manual/state_visual_elements.eps
+  doc/src/cpsa4manual/ns_search_tree.svg
+  doc/src/cpsa4manual/ns_skel1_cursor.svg
+  doc/src/cpsa4manual/ns_skel2_cursor.svg
+  doc/src/cpsa4manual/ns_skel4.svg
+  doc/src/cpsa4manual/blanchet_tree6.svg
+  doc/src/cpsa4manual/blanchet_skel13.svg
+  doc/src/cpsa4manual/kerb_skel4.svg
+  doc/src/cpsa4manual/kerb_skel7.svg
+  doc/src/cpsa4manual/kerb_skel3_operation_circled.svg
+  doc/src/cpsa4manual/yahalom_ch_resp_pov.svg
+  doc/src/cpsa4manual/yahalom_q_resp_pov1.svg
+  doc/src/cpsa4manual/state_visual_elements.svg
+  doc/src/cpsa4manual/shape-figures.md
+  doc/src/cpsa4manual/door_listener_deletion.pdf
+  doc/src/cpsa4manual/door_listener_deletion.eps
+  doc/src/cpsa4manual/door_listener_deletion.svg
+  doc/src/cpsa4manual/door_shape_comparison.pdf
+  doc/src/cpsa4manual/door_shape_comparison.eps
+  doc/src/cpsa4manual/door_shape_comparison.svg
   doc/src/cpsa4manual/yahalom_q_resp_pov1.png
   doc/src/cpsa4manual/blanchet_skel13.eps
   doc/src/cpsa4manual/kerb_skel3_operation_circled.pdf
