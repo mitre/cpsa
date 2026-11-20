@@ -4,6 +4,13 @@
 	report skipped sources. Keep .lisp inputs excluded.
 
 2026-11-19 Paul D. Rowe <prowe@mitre.org>
+	* doc/src/cpsa4manual/, doc/examples: Update the manual's search,
+	input, state, and goal descriptions; reconcile teaching models,
+	complete primary/SAS expectations and printed results. Refresh
+	fourteen figures as vector graphics, add figure builders and
+	isolated reproduction checks, and repair manual layout/index
+	generation. Apply the active-source copy editing pass.
+
 	* doc/examples/review/, cpsa.cabal: Remove historical
 	diagnostic-only files from the release collection.
 
@@ -12,13 +19,71 @@
 	executable-permission paths.
 
 2026-11-14 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Loader.hs: Clarify that exponent variables first
+	occurring in an outbound event must have sort rndx.
+
 	* doc/examples/, doc/src/cpsa4manual/, cpsa.cabal: Consolidate
 	manual inputs and supporting files under doc/examples, install
 	the collection, restore missing example names with provenance,
 	and update active manual paths. Preserve legacy sample variants,
 	ongoing edits, saved expectations, and diagnostic review material.
 
+	* src/CPSA/{Main,Options,Algebra,Loader}.hs,
+	src/CPSA/SAS/{Main,SAS}.hs, src/CPSA/Db/{Main,Loader}.hs,
+	src/CPSA/Lib/Entry.hs,
+	src/CPSA/{Hom,Cmp}/Main.hs: Remove algebra selection and the DH
+	alias; require basic and reject retired herald selection fields.
+	Reuse common filter options in SAS and database tools.
+
+	* tst/, tst-harder/, tst-dhcr-alt/, dhtst/, exp/,
+	doc/src/cpsa4manual/: Migrate algebra metadata in maintained
+	inputs and saved expectations; update the manual and add
+	single-algebra regressions. Retain all Diffie-Hellman operators.
+
+2026-11-13 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Reduction.hs (fast): Honor the depth limit when
+	isomorphism checks are disabled, retaining reducible depth-limit
+	results as fringe.
+
+	* src/CPSA/Cmp/Main.hs: Add --help/-h and --version/-v.
+
+	* doc/Make4.hs: Rename the helper command to cpsa4.
+
+	* src/CPSA/{Rocq,RoleRocq}/Main.hs, cpsa.cabal, coq/Intro.v,
+	coq/Examples/update: Rename to cpsa4rocq and cpsa4rolerocq; update
+	callers.
+
+	* cpsa.cabal, tst/README, doc/src/cpsa4manual/setup.tex: Keep
+	algebra-level absence validation internal, removing its Cabal test
+	suite and distribution entry. Retain ordinary absence regressions.
+
+	* cpsatst, README, tst/README, tst/regressions/README.md:
+	Align timeout help and instructions with the 90-second default.
+
 2026-11-12 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Reduction.hs (stopAtGoals, step, fast): Share the
+	goal-stopping predicate and honor --goals-sat with --noisochk.
+	Preserve stable-skeleton handling and existing resource checks.
+
+	* tst/regressions/goals-stop*, cpsatst,
+	tst/regressions/README.md: Add early-satisfaction and counterexample
+	checks in all four combinations of --noisochk and --goals-sat.
+
+	* src/CPSA/Algebra.hs, src/CPSA/Strand.hs: Replace the absence
+	matching fold with simultaneous integer coefficient solving and
+	random-exponent identification search. Retain transformed absence
+	assertions and validate the final substitution. Remove absentEnv
+	and its separateVar helper.
+
+	* src/CPSA/Loader.hs, doc/src/cpsa4manual/troubleshooting.tex:
+	Make the existing rndx requirement for absence subjects explicit
+	and report a specific loader diagnostic.
+
+	* tst/algebra/, tst/regressions/absence-*, cpsatst, cpsa.cabal,
+	tst/README, tst/regressions/README.md: Add the algebra-absence test
+	suite, DH regressions in both node orders, and role/skeleton
+	absence-subject rejection checks. Document and package the tests.
+
 	* tst/dh_mim.lisp, tst/dhke2.lisp,
 	tst/diffie-hellman-examples/dhcr_um_forward.scm,
 	tst/diffie-hellman-examples/with_bases/{dhcr_um_exercise_resolved_bug,
@@ -219,10 +284,11 @@
 2026-06-05 Paul D. Rowe <prowe@mitre.org>
 	* src/CPSA/Algebra.hs: Change the bare-exponent diagnostic
 	to use the sort name expt.
-	
+
 2026-06-03 Paul D. Rowe <prowe@mitre.org>
-	* src/vscode-cpsa/{package-lock.json, package.json}: Fix
-	outdated dependencies with potential issues.
+	* src/vscode-cpsa/{package-lock.json, package.json}: Include
+	Dependabot's flatted 3.4.2 update, update serialize-javascript,
+	and remove a redundant activation event.
 
 2026-05-24 Paul D. Rowe <prowe@mitre.org>
 	* doc/cpsa4manual.pdf: Document new features in manual

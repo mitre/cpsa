@@ -1,7 +1,7 @@
 This directory contains CPSA documentation.
 
 The current CPSA 4 manual's maintained input collection is in examples/.
-See examples/README.md for usage, provenance, and pending output reviews.
+See examples/README.md for usage, provenance, and validation status.
 The same collection is installed under examples/ in the documentation data
 directory. Root-level sample inputs remain for compatibility with older
 documentation.
@@ -33,7 +33,18 @@ syntax, examples, algorithm descriptions and completeness discussions
 have not been synchronized with the current release. Use
 cpsa4manual.pdf and each program's --help for current behavior.
 
-To build the documentation, you need Metapost and XY-pic.  On Linux,
+To build the current manual from doc/, run:
+
+    make -C src/cpsa4manual
+
+This requires GNU make and a TeX installation with pdflatex, BibTeX,
+makeindex, MetaPost and XY-pic. Figure assets are supplied. In a Git checkout,
+maintainers can regenerate and check them as described in
+src/cpsa4manual/shape-figures.md. Those repository-only checks additionally
+require Python 3, CPSA tools, rsvg-convert and gs.
+
+The historical documents can be built with make in doc/src/. They also
+use MetaPost and XY-pic. On Linux,
 Metapost is supplied via the package texlive-metapost, and XY-pic is
 supplied in package texlive-pictures.  On some older versions of
 Linux, you may also have to install texlive-context.

@@ -1,19 +1,15 @@
 # CPSA4 Roletran
 
-The Cryptographic Protocol Shapes Analyzer (CPSA) attempts to
-enumerate all essentially different executions possible for a
-cryptographic protocol.  We call them the shapes of the
-protocol. Naturally occurring protocols have only finitely many,
-indeed very few shapes.  Authentication and secrecy properties are
-easy to determine from them, as are attacks and anomalies.
+The Cryptographic Protocol Shapes Analyzer (CPSA) searches for shapes:
+essentially different executions of a cryptographic protocol that
+extend an input point of view.  Most naturally occurring, well-designed
+protocols have only a few shapes.  These results help identify
+authentication and secrecy properties, attacks, and modeling errors.
 
-For each input problem, the CPSA program is given some initial
-behavior, and it discovers what shapes are compatible with it.
-Normally, the initial behavior is from the point of view of one
-participant.  The analysis reveals what the other participants must
-have done, given the participant's view.  The search is complete,
-i.e. we proved every shape can in fact be found in a finite number of
-steps, relative to a procedural semantics of protocol roles.
+Security conclusions depend on the protocol and point-of-view
+assumptions, completion of the relevant search, and the coverage of
+the selected search mode. A run stopped by a search limit or leaving
+unexplored fringe is not sufficient to establish a security property.
 
 When we say a role has natural role semantics, we mean that there
 exists a program that implements the intent of the specified role.

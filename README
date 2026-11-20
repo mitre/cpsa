@@ -1,19 +1,16 @@
 CPSA4: Cryptographic Protocol Shapes Analyzer Version 4
 
-The Cryptographic Protocol Shapes Analyzer (CPSA) attempts to
-enumerate all essentially different executions possible for a
-cryptographic protocol.  We call them the shapes of the protocol.
-Naturally occurring protocols have only finitely many, indeed very few
-shapes.  Authentication and secrecy properties are easy to determine
-from them, as are attacks and anomalies.
+The Cryptographic Protocol Shapes Analyzer (CPSA) searches for shapes:
+essentially different executions of a cryptographic protocol that
+extend an input point of view.  Most naturally occurring, well-designed
+protocols have only a few shapes.  These results help identify
+authentication and secrecy properties, attacks, and modeling errors.
 
-For each input problem, the CPSA program is given some initial
-behavior, and it discovers what shapes are compatible with it.
-Normally, the initial behavior is from the point of view of one
-participant.  The analysis reveals what the other participants must
-have done, given the participant's view.  The search is complete,
-i.e. we proved every shape can in fact be found in a finite number of
-steps, relative to a procedural semantics of protocol roles.
+Security conclusions depend on the protocol and point-of-view
+assumptions, completion of the relevant search, and the coverage of
+the selected search mode. A run stopped by a search limit or leaving
+unexplored fringe is not sufficient to establish a security property.
+See KNOWN LIMITATIONS below.
 
 CPSA4 is based on a refactoring of CPSA2.  It is distinct from CPSA3.
 It is used to experiment with new features.  It is where a different
@@ -33,19 +30,39 @@ between values.
 CPSA4 provides channels.  Channels are designed to model confidential
 and authenticated communication channels.
 
-This program has been built and tested using the Haskell miminal
-installer and Haskell Platform.  These are available from
-<http://haskell.org> or from an operating system specific source.  The
-name of the Linux package is usually haskell-platform.  If you have
-problems installing Haskell, try using Haskell Stack, and issue the
-commands "stack init; stack build, stack install".
+INSTALLATION
 
-INSTALLING FROM A TARBALL
+Building CPSA requires the Glasgow Haskell Compiler (GHC) and the
+Cabal build tool. These can be installed using GHCup:
 
-Build and install with:
+<https://www.haskell.org/ghcup/install/>
 
-$ cabal build
-$ cabal install --overwrite-policy=always
+To install the published package:
+
+$ cabal update
+$ cabal install cpsa
+
+INSTALLING FROM SOURCE
+
+The source repository, including the test suite and additional
+examples, is available at:
+
+<https://github.com/mitre/cpsa>
+
+Extract the release source archive, or obtain a repository checkout.
+Change into the directory containing cpsa.cabal, then run:
+
+$ cabal update
+$ cabal build all
+$ cabal install all:exes
+
+To replace executables from an existing installation, use:
+
+$ cabal install all:exes --overwrite-policy=always
+
+Ensure that Cabal's executable installation directory is on your PATH.
+If your shell cannot find cpsa4 after installation, check the
+installation location reported by Cabal.
 
 DOCUMENTATION LOCATION
 
@@ -58,7 +75,8 @@ QUICK START (Linux)
 : To analyze a protocol you have put in prob.scm type:
 $ cpsa4 -o prob.txt prob.scm
 $ cpsa4graph -o prob.xhtml prob.txt
-$ firefox -remote "openFile(`pwd`/prob.xhtml)"
+
+Open prob.xhtml in a web browser.
 
 QUICK START (Mac)
 
@@ -69,23 +87,20 @@ $ open prob.xhtml
 
 QUICK START (Windows)
 
-With Cygwin or MinGW, the installation is similar to the Linux
-install.  The software has been tested on a Windows system on which
-neither MinGW or Cygwin has been installed.  Install Haskell Platform
-Core and then run:
+Install GHC and Cabal and follow the installation instructions above.
+The installed programs can be run from a command prompt:
 
-C:\...> cabal update
-C:\...> cabal install parallel
-C:\...> cabal build
-C:\...> cabal install --overwrite-policy=always
+C:\...> cpsa4 -o prob.txt prob.scm
+C:\...> cpsa4graph -o prob.xhtml prob.txt
 
-Documentation and samples are in the directory given by
+Open prob.xhtml in a web browser.
+
+To locate installed documentation and samples:
+
 C:\...> cpsa4 -h
 
-The installed programs can be run from the command prompt or via a
-batch file.  Alternatively, copy doc/Make4.hs into the directory
-containing your CPSA problem statements, and load it into a Haskell
-interpreter.  Read the source for usage instructions.
+For a Haskell helper that runs the analysis tools, create a project
+with cpsa4init and load its generated Make4.hs file in GHCi.
 
 MAKEFILE
 
@@ -93,9 +108,9 @@ To start your own project, create a fresh directory and then type:
 
 $ cpsa4init
 
-This will create a Makefile that automates the analysis process.  For
-Windows, it will also create Make4.hs, a cpsa build script written in
-Haskell.
+This creates Makefile, cpsa4.mk, Make4.hs, and cpsa4prolog.pl.
+Use GNU make to automate analysis, or load Make4.hs in GHCi on any
+supported platform.
 
 PARALLELISM
 
@@ -106,24 +121,21 @@ detail.
 
 DOCUMENTATION
 
-The current CPSA 4 manual's runnable examples and build helpers are in
-doc/examples/ (examples/ under the installed documentation directory).
-See doc/examples/README.md for usage and validation status.
+The primary reference is doc/cpsa4manual.pdf, the CPSA 4 manual.
+Start at doc/index.html, or run cpsa4 --help to locate the installed
+documentation directory.
 
-The starting point for CPSA documentation doc/index.html.  Most users
-should read it and skip the rest of this section.  The documentation
-includes a user guide as an XHTML document, and three LaTeX documents.
-The CPSA Primer provides the background required to make effective use
-of the CPSA tool collection.  For those interested in the
-implementation, The CPSA Theory contains a high-level description of
-the algorithm and the current state of the effort to show that when
-program terminates, it produces a description of every possible
-execution of the protocol consistent with the initial point-of-view
-skeleton.  The CPSA Specification formally describes the implemented
-algorithm as a term reduction system.  The CPSA Design describes
-implementation details and assumes The CPSA Specification has been
-read.  The CPSA Design should be read if one is interested in reading
-the Haskell source for the tool collection.
+The manual's runnable examples and build helpers are in doc/examples/
+in the source distribution and examples/ under the installed
+documentation directory. Copy that directory to a writable location
+before running the tools. See its README.md for usage and provenance.
+
+The older CPSA 4.4 HTML user guide, primer, goals, introductory
+slides, specification, design and theory documents remain available as
+background. Their syntax, commands, search behavior and completeness
+discussions may differ from this release; use the current manual and
+each tool's --help for current behavior. Role compiler documentation
+is in doc/cpsa4roletran.md.
 
 TEST SUITE
 
@@ -139,7 +151,7 @@ The runner requires Bash 3.2 or newer and runs both the legacy suite and
 behavior regressions. Use --legacy-only or --regressions-only to select
 one suite, and --group NAME to select a behavior regression group. A
 positional directory (for example, ./cpsatst tst-harder) runs that
-legacy directory alone. Commands have a 20-second timeout; use
+legacy directory alone. Commands have a 90-second timeout; use
 --timeout SECONDS for longer analyses. Generated outputs and logs go
 to dist/cpsatst instead of the input directories.
 
@@ -157,7 +169,7 @@ The src directory of the source distributions includes programs
 written in Scheme, Prolog, Elisp, and OCaml for performing tasks.  Use
 them as templates for your special purpose CPSA analysis and
 transformation needs.  Also, when given the --json option, the CPSA
-pretty printer cpsapp will transform CPSA S-expressions into
+pretty printer cpsa4pp will transform CPSA S-expressions into
 JavaScript Object Notation (JSON).
 
 On Linux, the GHC runtime can request so much memory that thrashing
@@ -165,7 +177,23 @@ results.  The script in src/ghcmemlimit sets an environment variable
 that limits memory to the amount of free and reclaimable memory on
 your machine.
 
-KNOWN BUGS
+KNOWN LIMITATIONS
 
-Variable separation in generalization fails to separate variables in
-terms of the form (ltk a a).
+A goal attached to a defskeleton must have an antecedent corresponding
+to its input point of view. Otherwise, satisfaction of that goal on
+the computed shapes need not establish the intended security claim.
+Use defgoal queries with matching antecedents for multiple goals.
+
+Equality conclusions with two unbound existential operands are not
+supported and can cause an error. Bind the operands through other
+predicates before checking the equality.
+
+Deorigination supports direct-value repairs, not arbitrary carrying
+contexts inside message variables. --no-deorig disables these repairs
+and can omit valid executions.
+
+Under --generalize, variable separation does not split name occurrences
+inside long-term keys such as (ltk a a), and skips exponent variables.
+The default shape-identification path instead uses listener deletion
+and global comparison; it does not invoke those separation steps.
+See NEWS and the manual for search modes, bounds and interpretation.

@@ -4,7 +4,30 @@ CPSA NEWS -- history of user-visible changes.
 ** Consolidated the CPSA 4 manual examples in doc/examples/ in the source
    tree and examples/ under the installed documentation directory. The
    collection includes the manual's test-derived examples, restored named
-   examples, and build helpers. Root-level samples remain for older documents.
+   examples, and build helpers. Root-level samples remain for older
+   documents. Updated the manual for the current search behavior,
+   syntax and examples; refreshed its diagrams and added reproducible
+   figure-generation checks.
+
+** Removed runtime algebra selection. All protocols now declare basic,
+   which retains all Diffie-Hellman functionality. Remove algebra fields
+   from older heralds and replace diffie-hellman with basic in protocol
+   declarations, including saved analyses. The --algebra/-a and
+   --show-algebras/-s options are no longer accepted by cpsa4, cpsa4sas,
+   or cpsa4db; retired algebra herald fields produce a migration error.
+
+** Fixed --goals-sat being ignored with --noisochk. Both search modes
+   now stop pursuing branches whose goals are satisfied and mark them
+   with satisfies-all.
+
+** Fixed --noisochk ignoring the depth limit. Reducible skeletons at the
+   requested depth are now retained as fringe instead of expanding
+   beyond that depth.
+
+** Fixed Diffie-Hellman absence enforcement for interacting constraints.
+   The solver now treats them as a system of integer coefficient equations,
+   retaining valid substitutions that could previously be lost with
+   --reverse-nodes. Added algebra checks and regressions for both node orders.
 
 ** Changed the default method for identifying shapes. CPSA now restricts
    generalization to listener deletion and compares the resulting
@@ -97,17 +120,11 @@ CPSA NEWS -- history of user-visible changes.
    point-of-view-preserving isomorphism. It reports corresponding shapes
    and unmatched shapes. The cpsatst script now uses this comparator.
 
-** Integrated behavior regressions into the Bash cpsatst runner. By
-   default it runs both the legacy tests and the new regressions;
-   --legacy-only and --regressions-only select either suite. Regression
-   checks compare complete outputs and expected rejection diagnostics.
-   Commands have timeouts, and failures in legacy analysis, comparison,
-   or graph generation now make the runner fail. The separate Bash and
-   Python runners have been removed. See tst/regressions/README.md.
-
 ** Updated the Roletran proofs and examples for Rocq 9.2, contributed
    by John D. Ramsdell. Project files now use _RocqProject, and the
-   build and documentation commands have been updated.
+   build and documentation commands have been updated. Updated
+   executable names to cpsa4rocq and cpsa4rolerocq and the scripts
+   that invoked the old names.
 
 ** Updated VS Code extension dependencies, including flatted and
    serialize-javascript, and removed a redundant activation event.
@@ -117,7 +134,10 @@ CPSA NEWS -- history of user-visible changes.
    such inputs is not guaranteed to be coherent. Equality conclusions with 
    two unbound existential operands can still cause a crash. Regression 
    examples for these limitations are retained separately from the passing 
-   suite.
+   suite. Under --generalize, variable separation also retains its
+   known limitations for long-term-key arguments and exponent
+   variables; the default shape-identification path does not use those
+   separation steps.
 
 * Changes in version 4.4.9
 
