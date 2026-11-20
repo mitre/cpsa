@@ -1,7 +1,7 @@
 
 (herald "DH exponent fact cannot witness a strand fact")
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from tst/regressions/fact-sorts-dh.scm")
 

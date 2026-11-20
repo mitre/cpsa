@@ -1,7 +1,7 @@
 
 (herald "Cyclic substitution regressions" (limit 50))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from tst/regressions/cyclic-substitution.scm")
 

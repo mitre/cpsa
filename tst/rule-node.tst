@@ -1,6 +1,8 @@
+
 (herald rule-node)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/rule-node.scm")
 
 (defprotocol rule-order basic
@@ -120,7 +122,8 @@
 (defskeleton rule-order
   (vars (s text))
   (defstrand init 2 (s s) (t s))
-  (facts (le 0 (idx 0) 0 (idx 1)) (lt 0 (idx 0) 0 (idx 1)))
+  (facts (lt 0 (idx 0) 0 (idx 1)) (le 0 (idx 0) 0 (idx 1)))
+  (rule prec-lt)
   (operation collapsed 1 0)
   (strand-map 0 0)
   (traces ((send (cat s s)) (recv (cat s s))))
@@ -220,6 +223,7 @@
   (vars (s text))
   (defstrand init 2 (s s) (t s))
   (facts (tell-me 0 (idx 0) 0 (idx 1)))
+  (rule prec-tell-me)
   (operation collapsed 1 0)
   (strand-map 0 0)
   (traces ((send (cat s s)) (recv (cat s s))))
@@ -280,6 +284,7 @@
   (vars (s t text))
   (defstrand init 2 (s s) (t t))
   (facts (tell-me 0 (idx 0) 0 (idx 1)))
+  (rule prec-tell-me)
   (operation collapsed 1 0)
   (strand-map 0 0)
   (traces ((send (cat s t)) (recv (cat t s))))

@@ -1,8 +1,9 @@
+
 (herald "bltk Test File" (bound 12))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from bltk_test.scm")
-(comment "Strand count bounded at 12")
 
 (defprotocol test basic
   (defrole r
@@ -53,6 +54,7 @@
   (label 1)
   (unrealized (1 0))
   (preskeleton)
+  (maps ((0 1) ((a a) (b b) (n n))) ((0 1) ((a b) (b a) (n n))))
   (origs (n (0 0)))
   (comment "Not a skeleton"))
 
@@ -69,6 +71,7 @@
   (parent 1)
   (unrealized (1 0))
   (dead)
+  (maps ((0 1) ((a a) (b b) (n n))) ((0 1) ((a b) (b a) (n n))))
   (origs (n (0 0)))
   (comment "empty cohort"))
 
@@ -97,6 +100,7 @@
   (label 3)
   (unrealized (1 0))
   (preskeleton)
+  (maps ((0 1) ((a a) (b b) (n n))) ((0 1) ((a b) (b a) (n n))))
   (origs (n (0 0)))
   (comment "Not a skeleton"))
 
@@ -113,6 +117,7 @@
   (parent 3)
   (unrealized (1 0))
   (dead)
+  (maps ((0 1) ((a a) (b b) (n n))) ((0 1) ((a b) (b a) (n n))))
   (origs (n (0 0)))
   (comment "empty cohort"))
 
@@ -138,6 +143,7 @@
   (traces ((send (enc n (ltk a b))) (recv (enc n (ltk b a)))))
   (label 5)
   (unrealized (0 1))
+  (maps ((0) ((a a) (b b) (n n))))
   (origs (n (0 0)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -147,6 +153,7 @@
   (non-orig (ltk a a))
   (uniq-orig n)
   (operation nonce-test (contracted (b a)) n (0 1) (enc n (ltk a a)))
+  (strand-map 0)
   (traces ((send (enc n (ltk a a))) (recv (enc n (ltk a a)))))
   (label 6)
   (parent 5)
@@ -179,6 +186,7 @@
   (traces ((send (cat "i am" a "you are" b)) (recv (enc n (bltk a b)))))
   (label 7)
   (unrealized (0 1))
+  (maps ((0) ((a a) (b b) (n n))))
   (origs)
   (comment "2 in cohort - 2 not yet seen"))
 
@@ -191,6 +199,7 @@
   (uniq-orig n)
   (operation encryption-test (added-strand sender 2) (enc n (bltk a b))
     (0 1))
+  (strand-map 0)
   (traces ((send (cat "i am" a "you are" b)) (recv (enc n (bltk a b))))
     ((send (cat "i am" a "you are" b)) (send (enc n (bltk a b)))))
   (label 8)
@@ -209,6 +218,7 @@
   (uniq-orig n)
   (operation encryption-test (added-strand sender 2) (enc n (bltk a b))
     (0 1))
+  (strand-map 0)
   (traces ((send (cat "i am" a "you are" b)) (recv (enc n (bltk a b))))
     ((send (cat "i am" b "you are" a)) (send (enc n (bltk a b)))))
   (label 9)

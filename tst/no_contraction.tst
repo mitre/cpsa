@@ -1,4 +1,6 @@
-(comment "CPSA 4.4.9")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/no_contraction.scm")
 
 (defprotocol no-contraction basic

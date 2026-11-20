@@ -125,28 +125,71 @@ Complete outputs, command logs and the case summary are kept in the results
 directory. New shape counts must be reviewed and recorded in `cases.json` before
 check mode can certify a newly added case.
 
-## Saved results and pending review
+## Saved results and release validation
 
 Graph and analysis outputs (`.xhtml`, `.txt`, `.svg`, and `_sas.text`) are
 created locally. The source distribution additionally contains `.tst` saved
 expectations for development review; these are not installed as reader outputs.
 The saved `_sas.scm` files are retained and installed as example inputs, but
-are being reviewed against current analyses. To generate a fresh sentence:
+have been regenerated and validated with CPSA 4.5.0. All 34 primary examples
+have saved expectations, including `ffgg`, `goals`, `woolam`, and `yahalom`;
+all 79 goals in the 16 SAS inputs pass readback. The validator described above
+checks the complete saved results. Validation from the final source archive
+and clean installation remains a separate release check.
+To generate a fresh sentence:
 
 ```sh
 make ns_sas.text
 ```
 
-Relocation does not certify the historical saved results. Release-checklist
-items E1–E5 and the example/figure consistency review still govern regeneration
-and checking. In particular:
+Historical review files are separate from these maintained expectations.
+The completed semantic reviews explain several details of the saved results:
 
-- `plaindh.scm`, its saved analysis, and its SAS input require the E1
-  modernization and teaching-example review before release.
-- DHCR/Unified Model and PKINIT conclusions and SAS results require semantic
-  review. The restored STS and bidirectional-key examples also need comparison
-  with the corresponding manual explanations.
-- Minipay and DHCR SAS analyses need deliberate resource budgets.
+- `plaindh.scm` has an already-realized initial POV, saved as shape 0 in
+  `plaindh.tst`. Its obsolete SAS input and expectation have been retired:
+  the current SAS generator emits no goal for this already-terminal POV.
+  `door-disclosure.scm` supplies the generalization/shape-comparison example.
+- PKINIT now contains the three main agreement queries, with explicit completed
+  server roles. Its analysis and SAS files have been regenerated and reviewed:
+  the flawed version fails agreement and both fixes satisfy it; all three
+  generated shape-analysis sentences pass readback.
+- `dhcr_um_expt_assume.scm` retains ten exchange/disclosure queries with
+  corrected descriptions. Its full analysis and SAS files have been regenerated:
+  all ten SAS goals pass readback, with the same 32 shapes as the primary analysis.
+  SAS readback succeeds with `+RTS -M1g -N2 -RTS`; the 512 MiB cap was insufficient.
+- The manual now cites the verified standalone `dhcr_um_implicit_auth.scm` and
+  `dhcr_um_forward_secrecy.scm` directly. The interim `iadh-um.scm` wrapper has
+  been retired.
+- `station.scm` and `bltk_or.scm` now have reviewed current results and
+  explanatory query comments. STS distinguishes role-level freshness from
+  query-specific assumptions; the bidirectional Otway-Rees example illustrates
+  identity-overlap cases absent with directional keys. The corresponding manual
+  prose has been synchronized; final PDF checks remain in the release checklist.
+- The Blanchet, two channel-Yahalom, commitment, Kerberos, and two open/closed
+  examples have refreshed primary analyses and SAS inputs/outputs. Their 34
+  emitted SAS goals pass readback with matching primary shapes. The role-level
+  channel example's already-realized server POV produces no SAS sentence; the
+  other seven queries in that file are checked normally. Printed listings,
+  screenshots, and the reference state-rule fragment retain their separate
+  manual consistency reviews.
+- The remaining small SAS fixtures (`bltk_test`, `ns`, `or`, and `rules`)
+  have also been regenerated and validated against their primary results.
+  Their previous shape sets are preserved.
+- All three Minipay variants have refreshed primary analyses and SAS inputs/outputs.
+  Their 22 SAS goals pass readback with the same 34 shapes as the primary analyses.
+  The four goals in `minipay-guar.scm` validate the manual's rely soundness claim
+  under its stated non-compromise assumptions, using the global search defaults.
+  The two larger inputs, `minipay.scm` and `minipay-rely-guar.scm`, select
+  `(check-nonces)` in their heralds. They use default expanded escape sets and
+  solving behavior, without `try-old-strands` or `small-escape-sets` overrides.
+  Their primary analyses complete in about 0.4 and 1.5 seconds; SAS readbacks
+  complete in about 0.3 and 2.1 seconds with `+RTS -M512m -N2 -RTS`.
+  Each command was bounded at 120 seconds. Both current shape sets compare
+  isomorphically with the previous references. Earlier timeouts used different
+  test-selection settings; nonce-first selection resolves this example resource
+  issue without changing the protocol, query assumptions or global defaults.
+  The search-order investigation is recorded in
+  `bugs/minipay-search-growth/README.md` in the source checkout.
 
 The historical diagnostics formerly under `review/` were archived outside the
 release collection during E6. They are not release inputs or saved expectations;

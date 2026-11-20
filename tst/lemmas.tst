@@ -1,7 +1,9 @@
+
 (herald goalsvar)
 
-(comment "CPSA 4.4.9")
-(comment "All input read from lemmas.scm")
+(comment "CPSA 4.5.0")
+
+(comment "All input read from tst/lemmas.scm")
 
 (defprotocol ns basic
   (defrole init
@@ -18,8 +20,8 @@
         (and (p "init" z0 (idx 3)) (p "init" "n1" z0 n1)
           (p "init" "b" z0 b) (non (privk b)) (uniq n1))
         (exists ((z1 strd))
-          (and (p "resp" z1 (idx 2))
-            (p "resp" "b" z1 b))))) (comment Lemma not checked)
+          (and (p "resp" z1 (idx 2)) (p "resp" "b" z1 b)))))
+    (comment Lemma not checked)
     (comment "Skeleton 1")
     (comment "Authentication goal: agreement on name b"))
   (defgenrule neqRl_indx
@@ -129,12 +131,12 @@
     ((recv (enc n1 a (pubk b))) (send (enc n1 n2-1 (pubk a)))))
   (label 3)
   (parent 1)
-  (seen 2)
-  (seen-ops
-    (2 (operation generalization deleted (1 0)) (strand-map 0 2)))
   (realized)
+  (seen 2)
+  (seen-ops (2 (homomorphism-check 0 2)))
+  (satisfies yes)
   (maps ((0) ((b b) (n1 n1) (a a) (n2 n2))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n1 (0 0))))
 
 (comment "Nothing left to do")
 
@@ -154,8 +156,8 @@
           (p "init" "b" z0 b) (non (privk b)) (uniq n1))
         (exists ((z1 strd))
           (and (p "resp" z1 (idx 2)) (p "resp" "b" z1 b)
-            (prec z1 (idx 1) z0
-              (idx 2)))))) (comment Lemma has associated query)
+            (prec z1 (idx 1) z0 (idx 2))))))
+    (comment Lemma has associated query)
     (comment "Prec example. Skeleton 2"))
   (defrule lemma1
     (forall ((b name) (n1 text) (z0 strd))
@@ -163,8 +165,8 @@
         (and (p "init" z0 (idx 3)) (p "init" "n1" z0 n1)
           (p "init" "b" z0 b) (non (privk b)) (uniq n1))
         (exists ((z1 strd))
-          (and (p "resp" z1 (idx 2))
-            (p "resp" "b" z1 b))))) (comment Lemma not checked)
+          (and (p "resp" z1 (idx 2)) (p "resp" "b" z1 b)))))
+    (comment Lemma not checked)
     (comment "Skeleton 1")
     (comment "Authentication goal: agreement on name b"))
   (defgenrule neqRl_indx
@@ -244,8 +246,8 @@
           (p "init" "b" z0 b) (non (privk b)) (uniq n1))
         (exists ((z1 strd))
           (and (p "resp" z1 (idx 2)) (p "resp" "b" z1 b)
-            (prec z1 (idx 1) z0
-              (idx 2)))))) (comment Lemma has associated query)
+            (prec z1 (idx 1) z0 (idx 2))))))
+    (comment Lemma has associated query)
     (comment "Prec example. Skeleton 2"))
   (defrule lemma1
     (forall ((b name) (n1 text) (z0 strd))
@@ -253,8 +255,8 @@
         (and (p "init" z0 (idx 3)) (p "init" "n1" z0 n1)
           (p "init" "b" z0 b) (non (privk b)) (uniq n1))
         (exists ((z1 strd))
-          (and (p "resp" z1 (idx 2))
-            (p "resp" "b" z1 b))))) (comment Lemma not checked)
+          (and (p "resp" z1 (idx 2)) (p "resp" "b" z1 b)))))
+    (comment Lemma not checked)
     (comment "Skeleton 1")
     (comment "Authentication goal: agreement on name b"))
   (defgenrule neqRl_indx

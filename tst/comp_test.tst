@@ -1,6 +1,8 @@
+
 (herald "Main Example")
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/comp_test.scm")
 
 (defprotocol main-ex-src basic
@@ -387,7 +389,7 @@
   (non-orig (invk a) (invk b) (invk c))
   (uniq-orig k y n)
   (operation nonce-test (added-strand sn 2) n (1 2)
-    (enc y n i a (enc a b-0 i ssn-0 c) c))
+    (enc y/* n/* i a (enc a b-0 i ssn-0 c) c))
   (strand-map 0 1)
   (traces
     ((send (cat i a (enc (enc k b c i (invk a)) b) (enc a b i ssn c)))
@@ -525,7 +527,8 @@
   (precedes ((0 0) (1 0)) ((1 3) (0 1)))
   (non-orig (invk a) (invk b) (invk c))
   (uniq-orig k d n)
-  (operation nonce-test (displaced 2 1 ay 2) y (1 2) (enc y n i a x c))
+  (operation nonce-test (displaced 2 1 ay 2) y (1 2)
+    (enc y n/* i a x/* c))
   (strand-map 0 1)
   (traces
     ((send (cat i a (enc (enc k b c i (invk a)) b) (enc a b i ssn c)))
@@ -548,7 +551,7 @@
   (non-orig (invk a) (invk b) (invk c))
   (uniq-orig k d y n)
   (operation nonce-test (added-strand sy 2) y (1 2)
-    (enc y n i a (enc a b-0 i ssn-0 c) c))
+    (enc y/* n/* i a (enc a b-0 i ssn-0 c) c))
   (strand-map 0 1)
   (traces
     ((send (cat i a (enc (enc k b c i (invk a)) b) (enc a b i ssn c)))
@@ -575,7 +578,7 @@
   (non-orig (invk a) (invk b) (invk c))
   (uniq-orig k d n)
   (operation nonce-test (added-strand sy 2) n (1 2)
-    (enc n n i a (enc a b-0 i ssn-0 c) c))
+    (enc n/* n/* i a (enc a b-0 i ssn-0 c) c))
   (strand-map 0 1)
   (traces
     ((send (cat i a (enc (enc k b c i (invk a)) b) (enc a b i ssn c)))
@@ -587,12 +590,11 @@
     ((recv (enc n n i a (enc a b-0 i ssn-0 c) c)) (send n)))
   (label 19)
   (parent 17)
-  (seen 18)
-  (seen-ops
-    (18 (operation generalization separated n-0) (strand-map 0 1 2)))
   (realized)
+  (seen 18)
+  (seen-ops (18 (homomorphism-check 0 1 2)))
   (maps ((0) ((a a) (b b) (c c) (i i) (ssn ssn) (d d) (k k))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (1 1)) (d (1 3)) (k (0 0))))
 
 (comment "Nothing left to do")
 
@@ -688,7 +690,7 @@
   (non-orig (invk a) (invk b) (invk c))
   (uniq-orig k y n)
   (operation nonce-test (added-strand sn 2) n (1 2)
-    (enc y n i a (enc a b-0 i ssn-0 c) c))
+    (enc y/* n/* i a (enc a b-0 i ssn-0 c) c))
   (strand-map 0 1)
   (traces
     ((send (cat i a (enc (enc k b c i (invk a)) b) (enc a b i ssn c)))

@@ -1,7 +1,10 @@
+
 (herald open-closed-late-destructure (bound 40))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from open-closed-late-destructure.scm")
+
 (comment "Strand count bounded at 40")
 
 (defprotocol subatomic-open-closed basic
@@ -78,34 +81,35 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defrule cheq-dev-open-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-open" z (idx 4)) (p "dev-open" "k" z k)
-          (p "dev-open" "n" z n) (p "dev-open" "nb" z nb)
-          (p "dev-open" "o" z o) (p "dev-open" "d" z d)
-          (p "dev-open" "b" z b) (p "dev-open" "request" z request))
+        (and (p "dev-open" z (idx 4)) (p "dev-open" "request" z request)
+          (p "dev-open" "k" z k) (p "dev-open" "n" z n)
+          (p "dev-open" "nb" z nb) (p "dev-open" "b" z b)
+          (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (= request (enc (open-req b d o nb n) (hash-dk b nb n k))))))
   (defrule cheq-dev-closed-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-closed" z (idx 4)) (p "dev-closed" "k" z k)
+        (and (p "dev-closed" z (idx 4))
+          (p "dev-closed" "request" z request) (p "dev-closed" "k" z k)
           (p "dev-closed" "n" z n) (p "dev-closed" "nb" z nb)
-          (p "dev-closed" "o" z o) (p "dev-closed" "d" z d)
-          (p "dev-closed" "b" z b) (p "dev-closed" "request" z request))
+          (p "dev-closed" "b" z b) (p "dev-closed" "o" z o)
+          (p "dev-closed" "d" z d))
         (= request (enc (close-req b d o nb n) (hash-dk b nb n k))))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -130,14 +134,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -146,94 +149,84 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-1
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-closed-at-3
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-closed-at-1
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 1)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-closed-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 3)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 3)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)
@@ -254,6 +247,7 @@
   (label 0)
   (unrealized (0 1) (1 0))
   (preskeleton)
+  (maps ((0 1) ((k k) (d d) (o o) (start-ch start-ch))))
   (origs (k (0 0)))
   (comment "Not a skeleton"))
 
@@ -269,6 +263,7 @@
   (label 1)
   (parent 0)
   (unrealized (0 1) (1 0))
+  (maps ((0 1) ((k k) (d d) (o o) (start-ch start-ch))))
   (origs (k (0 0)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -284,10 +279,10 @@
   (conf start-ch)
   (auth start-ch)
   (facts (same-dev ls lk))
-  (rule eff-dev-up-3 fact-dev-up-same-dev0 trRl_dev-up-at-1
-    trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0)
   (operation nonce-test (added-strand dev-up 4) k (1 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((recv k) (send k))
     ((recv start-ch (cat "power-up" d o k)) (load lk (cat pt old))
@@ -296,9 +291,10 @@
       (stor ls (cat pt-2 (door-state d (closed o))))))
   (label 2)
   (parent 1)
-  (seen 2)
   (unrealized (0 1) (1 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps ((0 1) ((k k) (d d) (o o) (start-ch start-ch))))
+  (comment "empty cohort"))
 
 (comment "Nothing left to do")
 
@@ -376,34 +372,35 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defrule cheq-dev-open-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-open" z (idx 4)) (p "dev-open" "k" z k)
-          (p "dev-open" "n" z n) (p "dev-open" "nb" z nb)
-          (p "dev-open" "o" z o) (p "dev-open" "d" z d)
-          (p "dev-open" "b" z b) (p "dev-open" "request" z request))
+        (and (p "dev-open" z (idx 4)) (p "dev-open" "request" z request)
+          (p "dev-open" "k" z k) (p "dev-open" "n" z n)
+          (p "dev-open" "nb" z nb) (p "dev-open" "b" z b)
+          (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (= request (enc (open-req b d o nb n) (hash-dk b nb n k))))))
   (defrule cheq-dev-closed-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-closed" z (idx 4)) (p "dev-closed" "k" z k)
+        (and (p "dev-closed" z (idx 4))
+          (p "dev-closed" "request" z request) (p "dev-closed" "k" z k)
           (p "dev-closed" "n" z n) (p "dev-closed" "nb" z nb)
-          (p "dev-closed" "o" z o) (p "dev-closed" "d" z d)
-          (p "dev-closed" "b" z b) (p "dev-closed" "request" z request))
+          (p "dev-closed" "b" z b) (p "dev-closed" "o" z o)
+          (p "dev-closed" "d" z d))
         (= request (enc (close-req b d o nb n) (hash-dk b nb n k))))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -428,14 +425,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -444,94 +440,84 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-1
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-closed-at-3
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-closed-at-1
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 1)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-closed-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 3)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 3)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)
@@ -552,6 +538,7 @@
       (send (enc "you may pass" n (hash-dk b nb n k)))))
   (label 3)
   (realized)
+  (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
   (origs)
   (comment "Not closed under rules"))
 
@@ -569,10 +556,10 @@
       (send (enc "you may pass" n (hash-dk b nb n k)))))
   (label 4)
   (parent 3)
-  (seen 5)
   (unrealized (0 0) (0 1))
+  (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
   (origs)
-  (comment "4 in cohort - 1 not yet seen"))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 mesg) (k skey) (n nb text) (b d o name)
@@ -586,11 +573,10 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((1 3) (0 0)))
-  (rule cau-dev-pass-1 eff-dev-up-3 fact-dev-pass-same-dev0
-    fact-dev-up-same-dev0 same-dev-lk-ls trRl_dev-up-at-1
-    trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 same-dev-lk-ls)
   (operation channel-test (added-strand dev-up 4)
     (ch-msg lk (cat pt-2 (dev-key-state d o k))) (0 0))
+  (strand-map 0)
   (traces
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -603,6 +589,7 @@
   (label 5)
   (parent 4)
   (unrealized (0 1) (1 0))
+  (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
@@ -619,10 +606,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((1 3) (0 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation channel-test (added-strand owner-power-dev 1)
     (ch-msg start-ch (cat "power-up" d o k)) (1 0))
+  (strand-map 0 1)
   (traces
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -635,14 +621,14 @@
     ((send start-ch (cat "power-up" d o k))))
   (label 6)
   (parent 5)
-  (seen 7)
   (unrealized (0 1))
-  (comment "3 in cohort - 1 not yet seen"))
+  (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any mesg) (k k-0 skey) (n nb text) (b d o o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
   (defstrand dev-up 5 (old old) (old1 old1) (k k) (d d) (o o)
@@ -658,13 +644,11 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((1 3) (0 0)) ((3 3) (0 1)))
-  (rule cau-dev-closed-2 cau-dev-pass-1 cheq-dev-open-4
-    fact-dev-closed-same-dev0 fact-dev-pass-same-dev0
-    gen-st-dev-closed-0 invShearsRule same-dev-ls-lk trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule cau-dev-closed-2 cau-dev-pass-1 cheq-dev-open-4 discreteBefore
+    fact-dev-closed-same-dev0 gen-st-dev-closed-0 same-dev-ls-lk)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt (door-state d (opened b nb n)))) (0 1))
+  (strand-map 0 1 2)
   (traces
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -682,13 +666,13 @@
       (stor ls (cat pt (door-state d (opened b nb n))))))
   (label 7)
   (parent 6)
-  (seen 8)
   (unrealized (3 2))
-  (comment "3 in cohort - 1 not yet seen"))
+  (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (b d o name)
-    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (ls lk locn))
+  (vars (old old1 any mesg) (k skey) (n nb text) (b o d name)
+    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (lk ls locn))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
   (defstrand dev-up 5 (old old) (old1 old1) (k k) (d d) (o o)
@@ -703,10 +687,11 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((1 3) (0 0)) ((1 3) (3 2)) ((3 3) (0 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation channel-test (displaced 4 1 dev-up 4)
-    (ch-msg lk (cat pt-5 (dev-key-state d o-0 k-0))) (3 2))
+  (rule cau-dev-closed-2 discreteBefore eff-dev-up-3
+    fact-dev-up-same-dev0 same-dev-lk-ls)
+  (operation channel-test (added-strand dev-up 4)
+    (ch-msg lk (cat pt-2 (dev-key-state d o k))) (3 2))
+  (strand-map 0 1 2 3)
   (traces
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -726,7 +711,7 @@
   (realized)
   (shape)
   (maps ((0) ((k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk) (ls ls))))
-  (origs (pt-2 (1 3)) (pt (3 3)) (pt-3 (1 4))))
+  (origs (pt-2 (1 3)) (pt-3 (1 4)) (pt (3 3))))
 
 (comment "Nothing left to do")
 
@@ -804,34 +789,35 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defrule cheq-dev-open-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-open" z (idx 4)) (p "dev-open" "k" z k)
-          (p "dev-open" "n" z n) (p "dev-open" "nb" z nb)
-          (p "dev-open" "o" z o) (p "dev-open" "d" z d)
-          (p "dev-open" "b" z b) (p "dev-open" "request" z request))
+        (and (p "dev-open" z (idx 4)) (p "dev-open" "request" z request)
+          (p "dev-open" "k" z k) (p "dev-open" "n" z n)
+          (p "dev-open" "nb" z nb) (p "dev-open" "b" z b)
+          (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (= request (enc (open-req b d o nb n) (hash-dk b nb n k))))))
   (defrule cheq-dev-closed-4
-    (forall ((z strd) (k skey) (n nb text) (o d b name) (request mesg))
+    (forall ((z strd) (d o b name) (nb n text) (k skey) (request mesg))
       (implies
-        (and (p "dev-closed" z (idx 4)) (p "dev-closed" "k" z k)
+        (and (p "dev-closed" z (idx 4))
+          (p "dev-closed" "request" z request) (p "dev-closed" "k" z k)
           (p "dev-closed" "n" z n) (p "dev-closed" "nb" z nb)
-          (p "dev-closed" "o" z o) (p "dev-closed" "d" z d)
-          (p "dev-closed" "b" z b) (p "dev-closed" "request" z request))
+          (p "dev-closed" "b" z b) (p "dev-closed" "o" z o)
+          (p "dev-closed" "d" z d))
         (= request (enc (close-req b d o nb n) (hash-dk b nb n k))))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -856,14 +842,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -872,94 +857,84 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-1
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-closed-at-3
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-closed-at-1
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 4)) (trans z (idx 1)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-closed-2
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 3)) (prec z1 i z (idx 2)))
         (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 3)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 3)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)
@@ -985,6 +960,10 @@
   (label 9)
   (unrealized (0 1) (1 0) (1 2))
   (preskeleton)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d-0)
+        (o-0 o-0) (b b) (lk lk) (ls ls))))
   (origs (k (0 0)))
   (comment "Not a skeleton"))
 
@@ -1005,6 +984,10 @@
   (label 10)
   (parent 9)
   (unrealized (0 1) (1 0) (1 2))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d-0)
+        (o-0 o-0) (b b) (lk lk) (ls ls))))
   (origs (k (0 0)))
   (comment "Not closed under rules"))
 
@@ -1027,10 +1010,13 @@
       (send (enc "you may pass" n (hash-dk b nb n k)))))
   (label 11)
   (parent 10)
-  (seen 12)
   (unrealized (0 1) (1 0) (1 1) (1 2))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d-0)
+        (o-0 o-0) (b b) (lk lk) (ls ls))))
   (origs (k (0 0)))
-  (comment "4 in cohort - 1 not yet seen"))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
@@ -1048,11 +1034,10 @@
   (auth start-ch-0)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)))
-  (rule cau-dev-pass-1 eff-dev-up-3 fact-dev-pass-same-dev0
-    fact-dev-up-same-dev0 same-dev-lk-ls trRl_dev-up-at-1
-    trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 same-dev-lk-ls)
   (operation channel-test (added-strand dev-up 4)
     (ch-msg lk (cat pt-2 (dev-key-state d-0 o-0 k))) (1 0))
+  (strand-map 0 1)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d-0 o-0 k)))
       (load ls (cat pt (door-state d-0 (opened b nb n))))
@@ -1065,6 +1050,10 @@
   (label 12)
   (parent 11)
   (unrealized (0 1) (1 1) (1 2) (2 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d-0)
+        (o-0 o-0) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
@@ -1082,10 +1071,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation channel-test (displaced 3 0 owner-power-dev 1)
     (ch-msg start-ch-0 (cat "power-up" d-0 o-0 k)) (2 0))
+  (strand-map 0 1 2)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1097,14 +1085,17 @@
       (stor ls (cat pt-3 (door-state d (closed o))))))
   (label 13)
   (parent 12)
-  (seen 14)
   (unrealized (0 1) (1 1) (1 2))
-  (comment "3 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any mesg) (k k-0 skey) (n nb text) (d o b o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1121,13 +1112,11 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((3 3) (1 1)))
-  (rule cau-dev-closed-2 cau-dev-pass-1 cheq-dev-open-4
-    fact-dev-closed-same-dev0 fact-dev-pass-same-dev0
-    gen-st-dev-closed-0 invShearsRule same-dev-ls-lk trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule cau-dev-closed-2 cau-dev-pass-1 cheq-dev-open-4 discreteBefore
+    fact-dev-closed-same-dev0 gen-st-dev-closed-0 same-dev-ls-lk)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt (door-state d (opened b nb n)))) (1 1))
+  (strand-map 0 1 2)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1144,13 +1133,16 @@
       (stor ls (cat pt (door-state d (opened b nb n))))))
   (label 14)
   (parent 13)
-  (seen 15)
   (unrealized (0 1) (1 2) (3 2))
-  (comment "3 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
-    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (ls lk locn))
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
+    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1166,10 +1158,11 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation channel-test (displaced 4 2 dev-up 4)
-    (ch-msg lk (cat pt-5 (dev-key-state d o-0 k-0))) (3 2))
+  (rule cau-dev-closed-2 discreteBefore eff-dev-up-3
+    fact-dev-up-same-dev0 same-dev-lk-ls)
+  (operation channel-test (added-strand dev-up 4)
+    (ch-msg lk (cat pt-2 (dev-key-state d o k))) (3 2))
+  (strand-map 0 1 2 3)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1186,12 +1179,16 @@
   (label 15)
   (parent 14)
   (unrealized (0 1) (1 2) (3 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1209,10 +1206,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-strand passer-open 2)
     (enc (open-req b d o nb n) (hash-dk b nb n k)) (3 0))
+  (strand-map 0 1 2 3)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1232,11 +1228,15 @@
   (label 16)
   (parent 15)
   (unrealized (0 1) (1 2) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
-    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (ls lk locn))
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
+    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1253,10 +1253,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-listener (hash-dk b nb n k))
     (enc (open-req b d o nb n) (hash-dk b nb n k)) (3 0))
+  (strand-map 0 1 2 3)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1274,12 +1273,16 @@
   (label 17)
   (parent 15)
   (unrealized (0 1) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch to-b from-b chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1300,10 +1303,9 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-strand owner-delg-key 2)
     (hash-dk b nb n k) (4 0))
+  (strand-map 0 1 2 3 4)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1325,12 +1327,16 @@
   (label 18)
   (parent 16)
   (unrealized (0 1) (1 2) (4 0) (5 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1350,10 +1356,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0))
+  (strand-map 0 1 2 3 4)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1373,14 +1378,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 19)
   (parent 16)
-  (seen 23)
   (unrealized (0 1) (5 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch to-b from-b chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1400,10 +1408,9 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-strand owner-delg-key 2)
     (hash-dk b nb n k) (4 0))
+  (strand-map 0 1 2 3 4)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1423,11 +1430,15 @@
   (label 20)
   (parent 17)
   (unrealized (0 1) (1 2) (3 0) (4 0) (5 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
-    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (ls lk locn))
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
+    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1446,10 +1457,9 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0))
+  (strand-map 0 1 2 3 4)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1467,14 +1477,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 21)
   (parent 17)
-  (seen 25)
   (unrealized (0 1) (5 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch to-b from-b chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1496,10 +1509,9 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation channel-test (added-strand passer-recv-key 1)
     (ch-msg from-b (cat "req-key" b nb)) (5 0))
+  (strand-map 0 1 2 3 4 5)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1522,12 +1534,16 @@
   (label 22)
   (parent 18)
   (unrealized (0 1) (1 2) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1547,11 +1563,10 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation nonce-test (displaced 6 2 dev-up 4) k (5 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (5 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1571,14 +1586,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 23)
   (parent 19)
-  (seen 23)
   (unrealized (0 1) (5 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch to-b from-b chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1599,10 +1618,9 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation channel-test (added-strand passer-recv-key 1)
     (ch-msg from-b (cat "req-key" b nb)) (5 0))
+  (strand-map 0 1 2 3 4 5)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1623,11 +1641,15 @@
   (label 24)
   (parent 20)
   (unrealized (0 1) (1 2) (3 0) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b name)
-    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (ls lk locn))
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d name)
+    (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch chan) (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1646,11 +1668,10 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation nonce-test (displaced 6 2 dev-up 4) k (5 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (5 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1668,16 +1689,20 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 25)
   (parent 21)
-  (seen 25)
   (unrealized (0 1) (5 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name)
+    (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1701,12 +1726,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 6 7 passer-recv-key 5)
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1733,12 +1756,16 @@
   (label 26)
   (parent 22)
   (unrealized (0 1) (1 2) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch to-b from-b chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1761,11 +1788,10 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1788,14 +1814,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 27)
   (parent 22)
-  (seen 32)
   (unrealized (0 1) (7 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (o b d d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1818,12 +1847,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 6 7 passer-recv-key 5)
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1848,12 +1875,16 @@
   (label 28)
   (parent 24)
   (unrealized (0 1) (1 2) (3 0) (4 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch to-b from-b chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1875,11 +1906,10 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1900,14 +1930,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 29)
   (parent 24)
-  (seen 34)
   (unrealized (0 1) (7 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1931,15 +1964,13 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test
-    (contracted (d-0 d) (o-0 o) (del-key-locn-0 del-key-locn)
+    (contracted (o-0 o) (d-0 d) (del-key-locn-0 del-key-locn)
       (pt-7 pt-6)) (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn
-      (cat pt-6 (key-rec b d o nb n (hash-dk b nb n k)))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn/*
+      (cat pt-6/* (key-rec b d o nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -1966,14 +1997,18 @@
   (label 30)
   (parent 26)
   (unrealized (0 1) (1 2))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name)
+    (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -1999,14 +2034,12 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn-0
-      (cat pt-7 (key-rec b d-0 o-0 nb n (hash-dk b nb n k)))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn-0/*
+      (cat pt-7/* (key-rec b d-0/* o-0/* nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2033,14 +2066,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 31)
   (parent 26)
-  (seen 37)
   (unrealized (0 1) (7 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pval) (start-ch to-b from-b chan)
-    (ls lk del-key-locn locn))
+    (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2063,11 +2099,10 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation nonce-test (displaced 8 2 dev-up 4) k (7 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (7 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2090,14 +2125,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 32)
   (parent 27)
-  (seen 32)
   (unrealized (0 1) (7 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (o b d d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2122,14 +2161,12 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (4 0)
-    (ch-msg to-b (delegate b d-0 o-0 nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn
-      (cat pt-6 (key-rec b d-0 o-0 nb n (hash-dk b nb n k)))))
+    (ch-msg to-b/* (delegate b d-0/* o-0/* nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn/*
+      (cat pt-6/* (key-rec b d-0/* o-0/* nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2154,14 +2191,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 33)
   (parent 28)
-  (seen 38)
   (unrealized (0 1) (7 0))
-  (comment "8 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
-  (vars (old old1 any mesg) (k skey) (n nb text) (d o b d-0 o-0 name)
+  (vars (old old1 any mesg) (k skey) (n nb text) (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pval) (start-ch to-b from-b chan)
-    (ls lk locn))
+    (lk ls locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2183,11 +2223,10 @@
   (auth start-ch from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
-  (operation nonce-test (displaced 8 2 dev-up 4) k (7 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (7 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2208,16 +2247,20 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 34)
   (parent 29)
-  (seen 34)
   (unrealized (0 1) (7 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb n-0 nb-0 text)
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2243,11 +2286,9 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-strand passer-pass 2)
     (enc "may I pass" (hash-dk b nb n k)) (1 2))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2277,12 +2318,16 @@
   (label 35)
   (parent 30)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2307,11 +2352,9 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (hash-dk b nb n k))
     (enc "may I pass" (hash-dk b nb n k)) (1 2))
+  (strand-map 0 1 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2339,14 +2382,18 @@
   (label 36)
   (parent 30)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name)
+    (o b d d-0 o-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2372,12 +2419,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 8 2 dev-up 4) k (7 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (7 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2404,14 +2449,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 37)
   (parent 31)
-  (seen 37)
   (unrealized (0 1) (7 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text)
-    (d o b d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (o b d d-0 o-0 name) (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2436,12 +2485,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 8 2 dev-up 4) k (7 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (7 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2466,16 +2513,20 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 38)
   (parent 33)
-  (seen 38)
   (unrealized (0 1) (7 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb n-0 nb-0 text)
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2502,11 +2553,9 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 8 5 owner-delg-key 2)
     (hash-dk b nb n k) (7 0))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2536,12 +2585,16 @@
   (label 39)
   (parent 35)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2567,11 +2620,9 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 8 5 owner-delg-key 2)
     (hash-dk b nb n k) (7 0))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2599,6 +2650,10 @@
   (label 40)
   (parent 36)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
@@ -2606,7 +2661,7 @@
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2633,12 +2688,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 8 6 passer-recv-key 5)
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2668,6 +2721,10 @@
   (label 41)
   (parent 39)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
@@ -2675,7 +2732,7 @@
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2703,12 +2760,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2738,14 +2793,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 42)
   (parent 39)
-  (seen 47)
   (unrealized (0 1) (8 0))
-  (comment "4 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2771,12 +2829,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (displaced 8 6 passer-recv-key 5)
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2804,12 +2860,16 @@
   (label 43)
   (parent 40)
   (unrealized (0 1) (7 0))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2836,12 +2896,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2869,14 +2927,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 44)
   (parent 40)
-  (seen 49)
   (unrealized (0 1) (8 0))
-  (comment "4 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2904,15 +2965,13 @@
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0))
     ((6 4) (7 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test
     (contracted (n-0 n) (nb-0 nb) (d-0 d) (o-0 o) (b-0 b)
       (del-key-locn-0 del-key-locn) (pt-7 pt-6)) (hash-dk b nb n k)
-    (7 0) (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn
-      (cat pt-6 (key-rec b d o nb n (hash-dk b nb n k)))))
+    (7 0) (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn/*
+      (cat pt-6/* (key-rec b d o nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -2941,16 +3000,19 @@
       (send (cat b nb n (enc "may I pass" (hash-dk b nb n k))))))
   (label 45)
   (parent 41)
-  (seen 50)
   (unrealized (0 1))
-  (comment "3 in cohort - 2 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb n-0 nb-0 text)
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -2978,14 +3040,12 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn
-      (cat pt-6 (key-rec b d o nb n (hash-dk b nb n k)))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn/*
+      (cat pt-6/* (key-rec b d o nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3015,16 +3075,19 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 46)
   (parent 41)
-  (seen 52)
   (unrealized (0 1) (8 0))
-  (comment "4 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb n-0 nb-0 text)
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3052,12 +3115,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 9 2 dev-up 4) k (8 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (8 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7 8)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3087,14 +3148,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 47)
   (parent 42)
-  (seen 47)
   (unrealized (0 1) (8 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3121,14 +3186,12 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener (cat b nb n k))
     (hash-dk b nb n k) (7 0)
-    (ch-msg to-b (delegate b d o nb n (hash-dk b nb n k)))
-    (ch-msg del-key-locn
-      (cat pt-6 (key-rec b d o nb n (hash-dk b nb n k)))))
+    (ch-msg to-b/* (delegate b d o nb n (hash-dk b nb n k)))
+    (ch-msg del-key-locn/*
+      (cat pt-6/* (key-rec b d o nb n (hash-dk b nb n k)))))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3156,14 +3219,17 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 48)
   (parent 43)
-  (seen 53)
   (unrealized (0 1) (8 0))
-  (comment "4 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3190,12 +3256,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 9 2 dev-up 4) k (8 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (8 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7 8)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3223,9 +3287,13 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 49)
   (parent 44)
-  (seen 49)
   (unrealized (0 1) (8 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (any ign old old1 mesg) (k skey) (n nb text) (b d o name)
@@ -3258,11 +3326,9 @@
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 1)) ((5 4) (3 0)) ((5 4) (6 0)) ((7 3) (1 0))
     ((7 3) (2 2)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
-  (operation encryption-test (displaced 2 8 dev-up 6) (enc "up" k)
-    (0 1))
+  (rule fact-dev-up-same-dev0 power-deliver-once)
+  (operation encryption-test (added-strand dev-up 6) (enc "up" k) (0 1))
+  (strand-map 0 1 3 4 5 6 7 2)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-5 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3304,7 +3370,7 @@
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3333,10 +3399,8 @@
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0))
     ((6 4) (7 0)))
-  (rule fact-dev-pass-same-dev0 trRl_dev-open-at-1 trRl_dev-open-at-3
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4
-    trRl_passer-recv-key-at-3 trRl_passer-recv-key-at-4)
   (operation encryption-test (added-listener k) (enc "up" k) (0 1))
+  (strand-map 0 1 2 3 4 5 6 7)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3366,16 +3430,19 @@
     ((recv k) (send k)))
   (label 51)
   (parent 45)
-  (seen 54)
   (unrealized (8 0))
-  (comment "4 in cohort - 1 not yet seen"))
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb n-0 nb-0 text)
     (b d o d-0 o-0 b-0 name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pt-7 pval)
     (start-ch to-b from-b chan)
-    (ls lk del-key-locn del-key-locn-0 locn))
+    (lk ls del-key-locn del-key-locn-0 locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3403,12 +3470,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 9 2 dev-up 4) k (8 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (8 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7 8)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3438,14 +3503,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 52)
   (parent 46)
-  (seen 52)
   (unrealized (0 1) (8 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3472,12 +3541,10 @@
   (auth start-ch to-b from-b)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 9 2 dev-up 4) k (8 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (8 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7 8)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3505,14 +3572,18 @@
     ((recv (cat b nb n k)) (send (cat b nb n k))))
   (label 53)
   (parent 48)
-  (seen 53)
   (unrealized (0 1) (8 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (defskeleton subatomic-open-closed
   (vars (old old1 any ign mesg) (k skey) (n nb text) (b d o name)
     (pt pt-0 pt-1 pt-2 pt-3 pt-4 pt-5 pt-6 pval)
-    (start-ch to-b from-b chan) (ls lk del-key-locn locn))
+    (start-ch to-b from-b chan) (lk ls del-key-locn locn))
   (defstrand owner-power-dev 2 (k k) (d d) (o o) (start-ch start-ch))
   (defstrand dev-pass 4 (k k) (n n) (nb nb) (d d) (o o) (b b) (lk lk)
     (ls ls))
@@ -3541,12 +3612,10 @@
   (facts (same-dev ls lk))
   (leads-to ((2 3) (1 0)) ((2 3) (3 2)) ((3 3) (1 1)) ((6 4) (4 0))
     ((6 4) (7 0)))
-  (rule eff-dev-up-3 fact-dev-pass-same-dev0 trRl_dev-open-at-1
-    trRl_dev-open-at-3 trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4 trRl_passer-recv-key-at-3
-    trRl_passer-recv-key-at-4)
-  (operation nonce-test (displaced 9 2 dev-up 4) k (8 0)
+  (rule eff-dev-up-3 fact-dev-up-same-dev0 power-deliver-once)
+  (operation nonce-test (added-strand dev-up 4) k (8 0)
     (ch-msg start-ch (cat "power-up" d o k)))
+  (strand-map 0 1 2 3 4 5 6 7 8)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-2 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))
@@ -3576,8 +3645,12 @@
     ((recv k) (send k)))
   (label 54)
   (parent 51)
-  (seen 54)
   (unrealized (8 0))
-  (comment "1 in cohort - 0 not yet seen"))
+  (dead)
+  (maps
+    ((0 1)
+      ((k k) (d d) (o o) (start-ch start-ch) (n n) (nb nb) (d-0 d)
+        (o-0 o) (b b) (lk lk) (ls ls))))
+  (comment "empty cohort"))
 
 (comment "Nothing left to do")

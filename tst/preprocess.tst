@@ -1,6 +1,8 @@
+
 (herald "Pre-processing test example: modified NS with two responders")
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/preprocess.scm")
 
 (defprotocol ns basic

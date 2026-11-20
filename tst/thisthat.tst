@@ -1,6 +1,8 @@
+
 (herald "Needham-Schroeder Public-Key Protocol This-That Variant")
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/thisthat.scm")
 
 (defprotocol thisthat basic
@@ -190,7 +192,7 @@
   (uniq-orig n1 n3 n3-0)
   (comment "Initiator point-of-view")
   (operation nonce-test (contracted (n2 n3)) n1 (0 1)
-    (enc n1 n3 (pubk a)) (enc n1 n3-0 (pubk a)) (enc n1 a (pubk b)))
+    (enc n1 n3 (pubk a)) (enc n1 n3-0/* (pubk a)) (enc n1 a (pubk b)))
   (strand-map 0 1 2)
   (traces
     ((send (enc n1 a (pubk b)))

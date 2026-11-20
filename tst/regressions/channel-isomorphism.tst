@@ -1,7 +1,7 @@
 
 (herald "Channel isomorphism regressions" (bound 8) (limit 2000))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from tst/regressions/channel-isomorphism.scm")
 

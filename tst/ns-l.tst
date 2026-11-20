@@ -1,7 +1,9 @@
+
 (herald "Needham-Schroeder-Low Public-Key Protocol"
   (comment "With deflistener's"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/ns-l.scm")
 
 (defprotocol ns basic
@@ -76,7 +78,7 @@
   (parent 1)
   (unrealized (0 1) (1 0))
   (maps ((0 1) ((a a) (b b) (n1 n1) (n2 n2))))
-  (comment "1 in cohort - 1 not yet seen"))
+  (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton ns
   (vars (n2 text) (a b name))
@@ -101,6 +103,36 @@
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton ns
+  (vars (n1 n2 n2-0 text) (a b name))
+  (defstrand init 3 (n1 n1) (n2 n2) (a a) (b b))
+  (deflistener n1)
+  (defstrand resp 2 (n2 n2-0) (n1 n1) (b b) (a a))
+  (defstrand resp 2 (n2 n1) (n1 n1) (b b) (a a))
+  (precedes ((0 0) (2 0)) ((0 0) (3 0)) ((2 1) (1 0)) ((3 1) (1 0)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n1)
+  (comment "Initiator point-of-view with a listener")
+  (operation nonce-test (added-strand resp 2) n1 (1 0)
+    (enc n1 a (pubk b)) (enc b n1 n2-0/* (pubk a)))
+  (strand-map 0 1 2)
+  (traces
+    ((send (enc n1 a (pubk b))) (recv (enc b n1 n2 (pubk a)))
+      (send (enc n2 (pubk b)))) ((recv n1) (send n1))
+    ((recv (enc n1 a (pubk b))) (send (enc b n1 n2-0 (pubk a))))
+    ((recv (enc n1 a (pubk b))) (send (enc b n1 n1 (pubk a)))))
+  (label 4)
+  (parent 2)
+  (seen 5)
+  (seen-ops
+    (5
+      (operation nonce-test (displaced 4 0 init 3) n1 (1 0)
+        (enc n1 a (pubk b)) (enc b n1 n1 (pubk a))
+        (enc b n1 n2-0/* (pubk a))) (strand-map 0 1 2 3)))
+  (unrealized (0 1) (1 0))
+  (maps ((0 1) ((a a) (b b) (n1 n1) (n2 n2))))
+  (comment "1 in cohort - 0 not yet seen"))
+
+(defskeleton ns
   (vars (n2 n2-0 text) (a b name))
   (defstrand init 3 (n1 n2) (n2 n2) (a a) (b b))
   (deflistener n2)
@@ -119,7 +151,7 @@
       (send (enc n2 (pubk b)))) ((recv n2) (send n2))
     ((recv (enc n2 a (pubk b))) (send (enc b n2 n2 (pubk a))))
     ((recv (enc n2 a (pubk b))) (send (enc b n2 n2-0 (pubk a)))))
-  (label 4)
+  (label 5)
   (parent 3)
   (unrealized (0 1) (1 0))
   (dead)
@@ -155,7 +187,7 @@
   (traces
     ((recv (enc n1 a (pubk b))) (send (enc b n1 n2 (pubk a)))
       (recv (enc n2 (pubk b)))) ((recv n2) (send n2)))
-  (label 5)
+  (label 6)
   (unrealized (0 2) (1 0))
   (preskeleton)
   (maps ((0 1) ((a a) (n2 n2) (b b) (n1 n1))))
@@ -173,8 +205,8 @@
   (traces
     ((recv (enc n1 a (pubk b))) (send (enc b n1 n2 (pubk a)))
       (recv (enc n2 (pubk b)))) ((recv n2) (send n2)))
-  (label 6)
-  (parent 5)
+  (label 7)
+  (parent 6)
   (unrealized (0 2) (1 0))
   (maps ((0 1) ((a a) (n2 n2) (b b) (n1 n1))))
   (origs (n2 (0 1)))
@@ -197,8 +229,8 @@
       (recv (enc n2 (pubk b)))) ((recv n2) (send n2))
     ((send (enc n1 a (pubk b))) (recv (enc b n1 n2 (pubk a)))
       (send (enc n2 (pubk b)))))
-  (label 7)
-  (parent 6)
+  (label 8)
+  (parent 7)
   (unrealized (0 2))
   (maps ((0 1) ((a a) (n2 n2) (b b) (n1 n1))))
   (comment "2 in cohort - 2 not yet seen"))
@@ -220,8 +252,8 @@
       (recv (enc n2 (pubk b)))) ((recv n2) (send n2))
     ((send (enc n1 a (pubk b))) (recv (enc b n1 n2 (pubk a)))
       (send (enc n2 (pubk b)))))
-  (label 8)
-  (parent 7)
+  (label 9)
+  (parent 8)
   (realized)
   (shape)
   (maps ((0 1) ((a a) (n2 n2) (b b) (n1 n1))))
@@ -247,8 +279,8 @@
       (send (enc n2 (pubk b))))
     ((send (enc n1 a (pubk b))) (recv (enc b n1 n2 (pubk a)))
       (send (enc n2 (pubk b)))))
-  (label 9)
-  (parent 7)
+  (label 10)
+  (parent 8)
   (realized)
   (shape)
   (maps ((0 1) ((a a) (n2 n2) (b b) (n1 n1))))

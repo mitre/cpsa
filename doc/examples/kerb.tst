@@ -1,4 +1,6 @@
-(comment "CPSA 4.4.0")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from kerb.scm")
 
 (defprotocol kerb-flawed basic
@@ -36,6 +38,7 @@
   (label 0)
   (unrealized (0 1) (1 0))
   (preskeleton)
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))
   (origs (n (0 0)) (m (0 2)))
   (comment "Not a skeleton"))
 
@@ -53,6 +56,7 @@
   (label 1)
   (parent 0)
   (unrealized (0 1))
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))
   (origs (n (0 0)) (m (0 2)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -66,6 +70,7 @@
   (uniq-orig k m n)
   (operation encryption-test (added-strand keyserv 2)
     (enc k n (ltk a s)) (0 1))
+  (strand-map 0 1)
   (traces
     ((send (cat a b n))
       (recv (cat (enc k n (ltk a s)) (enc k a b (ltk b s))))
@@ -75,6 +80,7 @@
   (label 2)
   (parent 1)
   (unrealized (0 1))
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton kerb-flawed
@@ -87,6 +93,7 @@
   (uniq-orig k m n)
   (operation encryption-test (displaced 3 2 keyserv 2)
     (enc k a b-0 (ltk b-0 s)) (0 1))
+  (strand-map 0 1 2)
   (traces
     ((send (cat a b n))
       (recv (cat (enc k n (ltk a s)) (enc k a b (ltk b s))))
@@ -96,6 +103,7 @@
   (label 3)
   (parent 2)
   (unrealized (1 0))
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton kerb-flawed
@@ -109,6 +117,7 @@
   (non-orig (ltk a s) (ltk b s))
   (uniq-orig k m n)
   (operation nonce-test (added-listener k) m (1 0) (enc m k))
+  (strand-map 0 1 2)
   (traces
     ((send (cat a b n))
       (recv (cat (enc k n (ltk a s)) (enc k a b (ltk b s))))
@@ -120,6 +129,7 @@
   (parent 3)
   (unrealized (3 0))
   (dead)
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (n n) (k k))))
   (comment "empty cohort"))
 
 (comment "Nothing left to do")
@@ -157,6 +167,7 @@
   (label 5)
   (unrealized (0 1) (1 0))
   (preskeleton)
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (ticket ticket) (n n) (k k))))
   (origs (n (0 0)) (m (0 2)))
   (comment "Not a skeleton"))
 
@@ -173,6 +184,7 @@
   (label 6)
   (parent 5)
   (unrealized (0 1))
+  (maps ((0 1) ((a a) (b b) (s s) (m m) (ticket ticket) (n n) (k k))))
   (origs (n (0 0)) (m (0 2)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -186,6 +198,7 @@
   (uniq-orig k m n)
   (operation encryption-test (added-strand keyserv 2)
     (enc k n (ltk a s)) (0 1))
+  (strand-map 0 1)
   (traces
     ((send (cat a b n)) (recv (cat (enc k n (ltk a s)) ticket))
       (send (cat (enc m k) ticket))) ((recv m) (send m))

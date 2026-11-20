@@ -1,13 +1,11 @@
 (herald "bltk Test File" (bound 12))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from bltk_test.scm")
-
-(comment "Strand count bounded at 12")
 
 (defprotocol test basic
   (defrole r

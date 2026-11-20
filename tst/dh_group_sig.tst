@@ -1,8 +1,10 @@
-(herald "Signed group DH exchange (improved version)"
- (limit 100))
 
-(comment "CPSA 4.4.9")
+(herald "Signed group DH exchange (improved version)" (limit 100))
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/dh_group_sig.scm")
+
 (comment "Step count limited to 100")
 
 (defprotocol dh_sig basic

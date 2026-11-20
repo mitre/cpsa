@@ -1,6 +1,8 @@
+
 (herald unilateral)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/unilateral.scm")
 
 (defprotocol unilateral basic

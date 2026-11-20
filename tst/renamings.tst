@@ -1,8 +1,10 @@
+
 (herald "Blanchet's Simple Example Protocol"
   (comment "There is a flaw in this protocol by design")
   (comment "It also shows how variable renaming works"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/renamings.scm")
 
 (defprotocol blanchet basic

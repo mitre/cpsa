@@ -1,7 +1,10 @@
+
 (herald atomic-open-closed (bound 44))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/atomic-open-closed.scm")
+
 (comment "Strand count bounded at 44")
 
 (defprotocol atomic-open-closed basic
@@ -244,30 +247,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule cau-dev-open-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
@@ -329,8 +308,7 @@
   (conf start-ch)
   (auth start-ch)
   (facts (same-dev ls lk))
-  (rule dev-up-atomic2 dev-up-completes intro-same-dev-up
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule dev-up-atomic2 dev-up-completes intro-same-dev-up)
   (operation nonce-test (added-strand dev-up 3) k (1 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1)
@@ -588,30 +566,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule cau-dev-open-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
@@ -672,8 +626,8 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((1 2) (0 1)))
-  (rule atomic-up-pass dev-up-completes intro-same-dev-up same-dev-lk-ls
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule atomic-up-pass dev-up-completes intro-same-dev-up
+    same-dev-lk-ls)
   (operation channel-test (added-strand dev-up 3)
     (ch-msg lk (cat pt-1 "st-k" d o k)) (0 1))
   (strand-map 0)
@@ -737,8 +691,7 @@
   (facts (same-dev ls lk))
   (leads-to ((1 2) (0 1)) ((3 3) (0 2)))
   (rule cau-dev-pass-2 dev-open-atomic1 discreteBefore gen-state-open
-    intro-same-dev-open same-dev-ls-lk trRl_dev-open-at-2
-    trRl_dev-open-at-3)
+    intro-same-dev-open same-dev-ls-lk)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt "st" d o o)) (0 2))
   (strand-map 0 1 2)
@@ -773,9 +726,8 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((2 3) (0 2)) ((3 2) (0 1)) ((3 2) (2 1)))
-  (rule atomic-up-pass dev-up-completes discreteBefore intro-same-dev-up
-    same-dev-lk-ls trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3
-    trRl_dev-up-at-4)
+  (rule atomic-up-pass dev-open-atomic1 dev-up-completes discreteBefore
+    intro-same-dev-up same-dev-lk-ls single-thread-up-up)
   (operation channel-test (added-strand dev-up 3)
     (ch-msg lk (cat pt-2 "st-k" d o k)) (3 1))
   (strand-map 0 2 3 1)
@@ -1037,30 +989,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule cau-dev-open-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 3)) (prec z1 i z (idx 2)))
@@ -1217,8 +1145,8 @@
   (auth start-ch-0)
   (facts (same-dev ls lk))
   (leads-to ((3 2) (1 1)))
-  (rule atomic-up-pass dev-up-completes intro-same-dev-up same-dev-lk-ls
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule atomic-up-pass dev-up-completes intro-same-dev-up
+    same-dev-lk-ls)
   (operation channel-test (added-strand dev-up 3)
     (ch-msg lk (cat pt-1 "st-k" d-0 o-0 k)) (1 1))
   (strand-map 0 1 2)
@@ -1254,8 +1182,7 @@
   (conf start-ch)
   (auth start-ch)
   (facts (same-dev ls-0 lk-0) (same-dev ls lk))
-  (rule dev-up-atomic2 dev-up-completes intro-same-dev-up
-    trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule dev-up-atomic2 dev-up-completes intro-same-dev-up)
   (operation nonce-test (added-strand dev-up 3) k (2 0)
     (ch-msg start-ch (cat "power-up" d-0 o-0 k)))
   (strand-map 0 1 2)
@@ -1330,8 +1257,7 @@
   (facts (same-dev ls lk))
   (leads-to ((3 2) (1 1)) ((4 3) (1 2)))
   (rule cau-dev-pass-2 dev-open-atomic1 discreteBefore gen-state-open
-    intro-same-dev-open same-dev-ls-lk trRl_dev-open-at-2
-    trRl_dev-open-at-3)
+    intro-same-dev-open same-dev-ls-lk)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt "st" d o o)) (1 2))
   (strand-map 0 1 2 3)
@@ -1370,9 +1296,8 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((3 3) (1 2)) ((4 2) (1 1)) ((4 2) (3 1)))
-  (rule atomic-up-pass dev-up-completes discreteBefore intro-same-dev-up
-    same-dev-lk-ls trRl_dev-up-at-1 trRl_dev-up-at-2 trRl_dev-up-at-3
-    trRl_dev-up-at-4)
+  (rule atomic-up-pass dev-open-atomic1 dev-up-completes discreteBefore
+    intro-same-dev-up same-dev-lk-ls single-thread-up-up)
   (operation channel-test (added-strand dev-up 3)
     (ch-msg lk (cat pt-2 "st-k" d o k)) (4 1))
   (strand-map 0 1 2 4 3)
@@ -1493,8 +1418,7 @@
   (auth start-ch)
   (facts (same-dev ls lk))
   (leads-to ((3 3) (1 2)) ((5 2) (1 1)) ((5 2) (3 1)))
-  (rule intro-same-dev-up power-deliver-once trRl_dev-up-at-1
-    trRl_dev-up-at-2 trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule intro-same-dev-up power-deliver-once)
   (operation encryption-test (added-strand dev-up 6) (enc "up" k) (0 1))
   (strand-map 0 1 2 3 5 4)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
@@ -1578,7 +1502,7 @@
   (facts (same-dev ls lk))
   (leads-to ((3 3) (1 2)) ((4 2) (1 1)) ((4 2) (3 1)))
   (rule dev-up-atomic2 dev-up-completes intro-same-dev-up
-    power-deliver-once trRl_dev-up-at-1 trRl_dev-up-at-2)
+    power-deliver-once)
   (operation nonce-test (added-strand dev-up 3) k (5 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1 2 3 4 5)
@@ -1622,7 +1546,7 @@
   (facts (same-dev ls lk))
   (leads-to ((3 3) (1 2)) ((4 2) (1 1)) ((4 2) (3 1)))
   (rule dev-up-atomic2 dev-up-completes intro-same-dev-up
-    power-deliver-once trRl_dev-up-at-1 trRl_dev-up-at-2)
+    power-deliver-once)
   (operation nonce-test (added-strand dev-up 3) k (6 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1 2 3 4 5 6)

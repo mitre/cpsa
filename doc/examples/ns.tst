@@ -1,8 +1,10 @@
+
 (herald "Needham-Schroeder Public-Key Protocol"
   (comment "This protocol contains a man-in-the-middle"
     "attack discovered by Galvin Lowe."))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from ns.scm")
 
 (defprotocol ns basic
@@ -33,6 +35,7 @@
       (send (enc n2 (pubk b)))))
   (label 0)
   (unrealized (0 1))
+  (maps ((0) ((a a) (b b) (n1 n1) (n2 n2))))
   (origs (n1 (0 0)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -43,8 +46,10 @@
   (precedes ((0 0) (1 0)) ((1 1) (0 1)))
   (non-orig (privk a) (privk b))
   (uniq-orig n1)
+  (comment "Initiator point-of-view")
   (operation nonce-test (added-strand resp 2) n1 (0 1)
     (enc n1 a (pubk b)))
+  (strand-map 0)
   (traces
     ((send (enc n1 a (pubk b))) (recv (enc n1 n2 (pubk a)))
       (send (enc n2 (pubk b))))
@@ -52,7 +57,8 @@
   (label 1)
   (parent 0)
   (unrealized (0 1))
-  (comment "1 in cohort - 1 not yet seen"))
+  (maps ((0) ((a a) (b b) (n1 n1) (n2 n2))))
+  (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton ns
   (vars (n1 n2 text) (a b name))
@@ -61,8 +67,10 @@
   (precedes ((0 0) (1 0)) ((1 1) (0 1)))
   (non-orig (privk a) (privk b))
   (uniq-orig n1)
+  (comment "Initiator point-of-view")
   (operation nonce-test (contracted (n2-0 n2)) n1 (0 1)
     (enc n1 n2 (pubk a)) (enc n1 a (pubk b)))
+  (strand-map 0 1)
   (traces
     ((send (enc n1 a (pubk b))) (recv (enc n1 n2 (pubk a)))
       (send (enc n2 (pubk b))))
@@ -71,6 +79,79 @@
   (parent 1)
   (realized)
   (shape)
+  (maps ((0) ((a a) (b b) (n1 n1) (n2 n2))))
+  (origs (n1 (0 0))))
+
+(defskeleton ns
+  (vars (n1 n2 n2-0 text) (a b name))
+  (defstrand init 3 (n1 n1) (n2 n2) (a a) (b b))
+  (defstrand resp 2 (n2 n2-0) (n1 n1) (b b) (a a))
+  (defstrand resp 2 (n2 n1) (n1 n1) (b b) (a a))
+  (precedes ((0 0) (1 0)) ((0 0) (2 0)) ((1 1) (0 1)) ((2 1) (0 1)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n1)
+  (comment "Initiator point-of-view")
+  (operation nonce-test (added-strand resp 2) n1 (0 1)
+    (enc n1 n2-0/* (pubk a)) (enc n1 a (pubk b)))
+  (strand-map 0 1)
+  (traces
+    ((send (enc n1 a (pubk b))) (recv (enc n1 n2 (pubk a)))
+      (send (enc n2 (pubk b))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n2-0 (pubk a))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n1 (pubk a)))))
+  (label 3)
+  (parent 1)
+  (unrealized (0 1))
+  (maps ((0) ((a a) (b b) (n1 n1) (n2 n2))))
+  (comment "2 in cohort - 2 not yet seen"))
+
+(defskeleton ns
+  (vars (n1 n2 text) (a b name))
+  (defstrand init 3 (n1 n1) (n2 n1) (a a) (b b))
+  (defstrand resp 2 (n2 n2) (n1 n1) (b b) (a a))
+  (defstrand resp 2 (n2 n1) (n1 n1) (b b) (a a))
+  (precedes ((0 0) (1 0)) ((0 0) (2 0)) ((1 1) (0 1)) ((2 1) (0 1)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n1)
+  (comment "Initiator point-of-view")
+  (operation nonce-test (contracted (n2-0 n1)) n1 (0 1)
+    (enc n1 n1 (pubk a)) (enc n1 n2/* (pubk a)) (enc n1 a (pubk b)))
+  (strand-map 0 1 2)
+  (traces
+    ((send (enc n1 a (pubk b))) (recv (enc n1 n1 (pubk a)))
+      (send (enc n1 (pubk b))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n2 (pubk a))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n1 (pubk a)))))
+  (label 4)
+  (parent 3)
+  (realized)
+  (seen 2)
+  (seen-ops (2 (homomorphism-check 0 2)))
+  (maps ((0) ((a a) (b b) (n1 n1) (n2 n1))))
+  (origs (n1 (0 0))))
+
+(defskeleton ns
+  (vars (n1 n2 text) (a b name))
+  (defstrand init 3 (n1 n1) (n2 n2) (a a) (b b))
+  (defstrand resp 2 (n2 n2) (n1 n1) (b b) (a a))
+  (defstrand resp 2 (n2 n1) (n1 n1) (b b) (a a))
+  (precedes ((0 0) (1 0)) ((0 0) (2 0)) ((1 1) (0 1)) ((2 1) (0 1)))
+  (non-orig (privk a) (privk b))
+  (uniq-orig n1)
+  (comment "Initiator point-of-view")
+  (operation nonce-test (contracted (n2-0 n2)) n1 (0 1)
+    (enc n1 n1 (pubk a)) (enc n1 n2 (pubk a)) (enc n1 a (pubk b)))
+  (strand-map 0 1 2)
+  (traces
+    ((send (enc n1 a (pubk b))) (recv (enc n1 n2 (pubk a)))
+      (send (enc n2 (pubk b))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n2 (pubk a))))
+    ((recv (enc n1 a (pubk b))) (send (enc n1 n1 (pubk a)))))
+  (label 5)
+  (parent 3)
+  (realized)
+  (seen 2)
+  (seen-ops (2 (homomorphism-check 0 1)))
   (maps ((0) ((a a) (b b) (n1 n1) (n2 n2))))
   (origs (n1 (0 0))))
 
@@ -102,8 +183,9 @@
   (traces
     ((recv (enc n1 a (pubk b))) (send (enc n1 n2 (pubk a)))
       (recv (enc n2 (pubk b)))))
-  (label 3)
+  (label 6)
   (unrealized (0 2))
+  (maps ((0) ((a a) (b b) (n2 n2) (n1 n1))))
   (origs (n2 (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -114,15 +196,17 @@
   (precedes ((0 1) (1 1)) ((1 2) (0 2)))
   (non-orig (privk a) (privk b))
   (uniq-orig n2)
+  (comment "Responder point-of-view")
   (operation nonce-test (added-strand init 3) n2 (0 2)
     (enc n1 n2 (pubk a)))
+  (strand-map 0)
   (traces
     ((recv (enc n1 a (pubk b))) (send (enc n1 n2 (pubk a)))
       (recv (enc n2 (pubk b))))
     ((send (enc n1 a (pubk b-0))) (recv (enc n1 n2 (pubk a)))
       (send (enc n2 (pubk b-0)))))
-  (label 4)
-  (parent 3)
+  (label 7)
+  (parent 6)
   (realized)
   (shape)
   (maps ((0) ((a a) (b b) (n2 n2) (n1 n1))))

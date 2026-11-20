@@ -1,8 +1,10 @@
-(herald "station-to-station-reflect protocol" (bound 20)
-)
 
-(comment "CPSA 4.4.9")
+(herald "station-to-station-reflect protocol" (bound 20))
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/sts_weakened_reflect.scm")
+
 (comment "Strand count bounded at 20")
 
 (defprotocol station-to-station-reflect basic

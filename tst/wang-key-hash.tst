@@ -1,7 +1,10 @@
+
 (herald "Wang's Fair Exchange Protocol" (bound 10))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/wang-key-hash.scm")
+
 (comment "Strand count bounded at 10")
 
 (defprotocol wang basic

@@ -1,7 +1,9 @@
+
 (herald uniq-gen-and-orig-example
   (comment "Non-executable role examples"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/ugo.scm")
 
 (defprotocol uniq-gen-example basic

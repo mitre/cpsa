@@ -1,8 +1,12 @@
+
 (herald minipay-guar (try-old-strands) (bound 16))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from minipay-guar.scm")
+
 (comment "Strand count bounded at 16")
+
 (comment "Old strands tried first")
 
 (defprotocol minipay-guar basic
@@ -82,34 +86,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -120,18 +124,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -166,6 +170,11 @@
             btr mtr) (privk "sig" b)))))
   (label 0)
   (unrealized (0 1))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (cost cost) (n n) (mtr mtr) (btr btr)
+        (item item) (merc-conf merc-conf) (bank-conf bank-conf)
+        (account account) (ncb ncb) (ncm ncm))))
   (origs)
   (comment "Not closed under rules"))
 
@@ -178,6 +187,15 @@
   (non-orig (privk "sig" b))
   (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
     (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (cost amount) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 2) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "cost" z cost) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" b)))
+        (fact will-transfer c m b cost n mtr btr))))
   (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-cust-1)
   (traces
     ((send
@@ -194,6 +212,11 @@
   (label 1)
   (parent 0)
   (unrealized (0 1))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (cost cost) (n n) (mtr mtr) (btr btr)
+        (item item) (merc-conf merc-conf) (bank-conf bank-conf)
+        (account account) (ncb ncb) (ncm ncm))))
   (origs)
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -210,14 +233,23 @@
   (precedes ((1 1) (0 1)))
   (non-orig (privk "sig" c) (privk "sig" b))
   (uniq-orig btr)
-  (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
-    (buy-via c m b item cost n) (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (facts (will-transfer c m b cost n mtr btr) (neq n ncb) (neq n ncm)
+    (neq ncm ncb) (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (cost amount) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 2) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "cost" z cost) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" b)))
+        (fact will-transfer c m b cost n mtr btr))))
+  (rule guar-bank-2)
   (operation encryption-test (added-strand bank 2)
     (sign
       (bconf (hash c m b n cost (hash n (hash ncm item merc-conf))) btr
         mtr) (privk "sig" b)) (0 1))
+  (strand-map 0)
   (traces
     ((send
        (enc n cost item merc-conf ncm (hash n (hash ncb bank-conf))
@@ -251,6 +283,11 @@
   (label 2)
   (parent 1)
   (unrealized (1 0))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (cost cost) (n n) (mtr mtr) (btr btr)
+        (item item) (merc-conf merc-conf) (bank-conf bank-conf)
+        (account account) (ncb ncb) (ncm ncm))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton minipay-guar
@@ -265,16 +302,24 @@
   (precedes ((0 0) (1 0)) ((1 1) (0 1)))
   (non-orig (privk "sig" c) (privk "sig" b))
   (uniq-orig btr)
-  (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
-    (buy-via c m b item cost n) (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (facts (will-transfer c m b cost n mtr btr) (neq n ncb) (neq n ncm)
+    (neq ncm ncb) (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (cost amount) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 2) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "cost" z cost) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" b)))
+        (fact will-transfer c m b cost n mtr btr))))
   (operation encryption-test (displaced 2 0 cust 1)
     (sign
       (order c m b cost
         (enc n cost account-0 bank-conf-0 ncb-0
           (hash n (hash ncm item merc-conf)) (pubk "enc" b)))
       (privk "sig" c)) (1 0))
+  (strand-map 0 1)
   (traces
     ((send
        (enc n cost item merc-conf ncm (hash n (hash ncb bank-conf))
@@ -333,17 +378,26 @@
   (precedes ((1 1) (0 1)) ((2 0) (1 0)))
   (non-orig (privk "sig" c) (privk "sig" b))
   (uniq-orig btr)
-  (facts (neq n ncb-0) (neq n ncb) (neq n ncm) (neq ncm ncb-0)
-    (neq ncm ncb) (buy-via c m b item cost n)
-    (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (facts (neq n ncb-0) (neq ncm ncb-0)
+    (will-transfer c m b cost n mtr btr) (neq n ncb) (neq n ncm)
+    (neq ncm ncb) (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (cost amount) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 2) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "cost" z cost) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" b)))
+        (fact will-transfer c m b cost n mtr btr))))
+  (rule fact-cust-neq0 fact-cust-neq2)
   (operation encryption-test (added-strand cust 1)
     (sign
       (order c m b cost
         (enc n cost account-0 bank-conf-0 ncb-0
           (hash n (hash ncm item merc-conf)) (pubk "enc" b)))
       (privk "sig" c)) (1 0))
+  (strand-map 0 1)
   (traces
     ((send
        (enc n cost item merc-conf ncm (hash n (hash ncb bank-conf))
@@ -472,34 +526,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -510,18 +564,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -559,6 +613,11 @@
             btr mtr) (privk "sig" m)))))
   (label 5)
   (unrealized (0 2))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (item item) (n n) (mtr mtr) (btr btr)
+        (cost cost) (merc-conf merc-conf) (bank-conf bank-conf)
+        (account account) (ncb ncb) (ncm ncm))))
   (origs)
   (comment "Not closed under rules"))
 
@@ -571,6 +630,14 @@
   (non-orig (privk "sig" m))
   (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
     (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 3) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" m))) (fact will-ship c m b item mtr))))
   (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-cust-1)
   (traces
     ((send
@@ -591,6 +658,11 @@
   (label 6)
   (parent 5)
   (unrealized (0 2))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (item item) (n n) (mtr mtr) (btr btr)
+        (cost cost) (merc-conf merc-conf) (bank-conf bank-conf)
+        (account account) (ncb ncb) (ncm ncm))))
   (origs)
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -609,14 +681,22 @@
   (precedes ((1 1) (0 1)) ((1 4) (0 2)))
   (non-orig (privk "sig" m))
   (uniq-orig mtr)
-  (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
-    (buy-via c m b item cost n) (will-ship c m b item mtr))
-  (rule cheq-merc-4 fact-cust-neq0 fact-cust-neq1 fact-cust-neq2
-    guar-cust-1 guar-merc-4)
+  (facts (will-ship c m b item mtr) (neq n ncb) (neq n ncm)
+    (neq ncm ncb) (buy-via c m b item cost n))
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (n data) (mtr btr text))
+      (implies
+        (and (p "cust" z 3) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item) (p "cust" "n" z n)
+          (p "cust" "mtr" z mtr) (p "cust" "btr" z btr)
+          (non (privk "sig" m))) (fact will-ship c m b item mtr))))
+  (rule cheq-merc-4 guar-merc-4)
   (operation encryption-test (added-strand merc 5)
     (sign
       (mconf (hash c m b n item cost (hash n (hash ncb bank-conf))) btr
         mtr) (privk "sig" m)) (0 2))
+  (strand-map 0)
   (traces
     ((send
        (enc n cost item merc-conf ncm (hash n (hash ncb bank-conf))
@@ -748,34 +828,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -786,18 +866,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -843,6 +923,12 @@
               mtr) (privk "sig" b)) (pubk "enc" m)))))
   (label 8)
   (unrealized (0 2))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (item item) (cost cost) (n n) (mtr mtr)
+        (btr btr) (merc-conf merc-conf) (ncm ncm) (for-bank for-bank)
+        (bank-conf-commit bank-conf-commit)
+        (bank-conf-decommit bank-conf-decommit))))
   (origs (mtr (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -862,11 +948,24 @@
   (non-orig (privk "sig" c) (privk "sig" b))
   (uniq-orig mtr btr)
   (facts (will-transfer c m b cost n mtr btr))
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (cost amount) (n data)
+        (mtr btr text))
+      (implies
+        (and (p "merc" z 3) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "cost" z cost) (p "merc" "n" z n)
+          (p "merc" "mtr" z mtr) (p "merc" "btr" z btr)
+          (non (privk "sig" b)))
+        (and (fact will-transfer c m b cost n mtr btr)
+          (fact buy-via c m b item cost n)))))
   (rule guar-bank-2)
   (operation encryption-test (added-strand bank 2)
     (sign
       (bconf (hash c m b n cost (hash n (hash ncm item merc-conf))) btr
         mtr) (privk "sig" b)) (0 2))
+  (strand-map 0)
   (traces
     ((recv
        (enc n cost item merc-conf ncm bank-conf-commit
@@ -904,6 +1003,12 @@
   (label 9)
   (parent 8)
   (unrealized (0 0) (1 0))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (item item) (cost cost) (n n) (mtr mtr)
+        (btr btr) (merc-conf merc-conf) (ncm ncm) (for-bank for-bank)
+        (bank-conf-commit bank-conf-commit)
+        (bank-conf-decommit bank-conf-decommit))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton minipay-guar
@@ -932,14 +1037,26 @@
   (facts (neq n-0 ncb-0) (neq n-0 ncm-0) (neq ncm-0 ncb-0)
     (buy-via c m b item-0 cost n-0)
     (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (cost amount) (n data)
+        (mtr btr text))
+      (implies
+        (and (p "merc" z 3) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "cost" z cost) (p "merc" "n" z n)
+          (p "merc" "mtr" z mtr) (p "merc" "btr" z btr)
+          (non (privk "sig" b)))
+        (and (fact will-transfer c m b cost n mtr btr)
+          (fact buy-via c m b item cost n)))))
+  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-cust-1)
   (operation encryption-test (added-strand cust 1)
     (sign
       (order c m b cost
         (enc n-0 cost account-0 bank-conf-0 ncb-0
           (hash n-0 (hash ncm-0 item-0 merc-conf-0)) (pubk "enc" b)))
       (privk "sig" c)) (0 0))
+  (strand-map 0 1)
   (traces
     ((recv
        (enc n cost item merc-conf ncm bank-conf-commit
@@ -995,6 +1112,15 @@
   (label 10)
   (parent 9)
   (unrealized (1 0))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (item item) (cost cost) (n n) (mtr mtr)
+        (btr btr) (merc-conf merc-conf) (ncm ncm)
+        (for-bank
+          (enc n-0 cost account-0 bank-conf-0 ncb-0
+            (hash n-0 (hash ncm-0 item-0 merc-conf-0)) (pubk "enc" b)))
+        (bank-conf-commit bank-conf-commit)
+        (bank-conf-decommit bank-conf-decommit))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton minipay-guar
@@ -1020,14 +1146,25 @@
   (uniq-orig mtr btr)
   (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
     (buy-via c m b item cost n) (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (cost amount) (n data)
+        (mtr btr text))
+      (implies
+        (and (p "merc" z 3) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "cost" z cost) (p "merc" "n" z n)
+          (p "merc" "mtr" z mtr) (p "merc" "btr" z btr)
+          (non (privk "sig" b)))
+        (and (fact will-transfer c m b cost n mtr btr)
+          (fact buy-via c m b item cost n)))))
   (operation encryption-test (displaced 3 2 cust 1)
     (sign
       (order c m b cost
         (enc n-0 cost account-0 bank-conf-0 ncb-0
           (hash n-0 (hash ncm-0 item-0 merc-conf-0)) (pubk "enc" b)))
       (privk "sig" c)) (1 0))
+  (strand-map 0 1 2)
   (traces
     ((recv
        (enc n cost item merc-conf ncm bank-conf-commit
@@ -1121,18 +1258,30 @@
   (precedes ((0 1) (1 0)) ((1 1) (0 2)) ((2 0) (0 0)) ((3 0) (1 0)))
   (non-orig (privk "sig" c) (privk "sig" b))
   (uniq-orig mtr btr)
-  (facts (neq n ncb) (neq n-0 ncb-0) (neq n ncm) (neq n-0 ncm-0)
-    (neq ncm ncb) (neq ncm-0 ncb-0) (buy-via c m b item cost n)
-    (buy-via c m b item-0 cost n-0)
+  (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
+    (buy-via c m b item cost n) (neq n-0 ncb-0) (neq n-0 ncm-0)
+    (neq ncm-0 ncb-0) (buy-via c m b item-0 cost n-0)
     (will-transfer c m b cost n mtr btr))
-  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-bank-2
-    guar-cust-1)
+  (goals
+    (forall
+      ((z strd) (c m b name) (item merchandise) (cost amount) (n data)
+        (mtr btr text))
+      (implies
+        (and (p "merc" z 3) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "cost" z cost) (p "merc" "n" z n)
+          (p "merc" "mtr" z mtr) (p "merc" "btr" z btr)
+          (non (privk "sig" b)))
+        (and (fact will-transfer c m b cost n mtr btr)
+          (fact buy-via c m b item cost n)))))
+  (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-cust-1)
   (operation encryption-test (added-strand cust 1)
     (sign
       (order c m b cost
         (enc n cost account bank-conf ncb
           (hash n (hash ncm item merc-conf)) (pubk "enc" b)))
       (privk "sig" c)) (1 0))
+  (strand-map 0 1 2)
   (traces
     ((recv
        (enc n cost item merc-conf ncm bank-conf-commit
@@ -1287,34 +1436,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -1325,18 +1474,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -1371,6 +1520,11 @@
          (pubk "enc" b)))))
   (label 13)
   (unrealized (0 0))
+  (maps
+    ((0)
+      ((c c) (m m) (b b) (cost cost) (n n) (bank-conf bank-conf)
+        (mtr mtr) (merc-conf-decommit merc-conf-decommit)
+        (account account) (ncb ncb))))
   (origs)
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -1387,6 +1541,14 @@
   (non-orig (privk "sig" c))
   (facts (neq n ncb) (neq n ncm) (neq ncm ncb)
     (buy-via c m b item cost n))
+  (goals
+    (forall ((z strd) (c m b name) (cost amount) (n data))
+      (implies
+        (and (p "bank" z 1) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (non (privk "sig" c)))
+        (exists ((item merchandise))
+          (fact buy-via c m b item cost n)))))
   (rule fact-cust-neq0 fact-cust-neq1 fact-cust-neq2 guar-cust-1)
   (operation encryption-test (added-strand cust 1)
     (sign
@@ -1394,6 +1556,7 @@
         (enc n cost account bank-conf ncb
           (hash n (hash ncm item merc-conf)) (pubk "enc" b)))
       (privk "sig" c)) (0 0))
+  (strand-map 0)
   (traces
     ((recv
        (enc

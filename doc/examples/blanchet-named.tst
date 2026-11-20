@@ -2,7 +2,7 @@
 (herald "Blanchet's Simple Example Protocol"
   (comment "There is a flaw in this protocol by design"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from blanchet-named.scm")
 

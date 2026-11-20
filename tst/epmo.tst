@@ -1,7 +1,9 @@
+
 (herald "Electronic Purchase with Money Order Protocol"
   (comment "Annotated with trust management formulas"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/epmo.scm")
 
 (defprotocol epmo basic
@@ -295,7 +297,7 @@
   (uniq-orig nb nc nm nm-0)
   (operation nonce-test (displaced 4 0 customer 3) nc (2 0)
     (enc nc nm m goods price (pubk c))
-    (enc nc nm-0 m goods price (pubk c))
+    (enc nc nm-0/* m goods price (pubk c))
     (enc c nc goods price (pubk m)))
   (strand-map 0 1 2 3)
   (traces
@@ -316,15 +318,14 @@
       (send (enc nc nm-0 m goods price (pubk c)))))
   (label 6)
   (parent 5)
-  (seen 4)
-  (seen-ops
-    (4 (operation generalization deleted (3 0)) (strand-map 0 1 2)))
   (realized)
+  (seen 4)
+  (seen-ops (4 (homomorphism-check 0 1 2)))
   (maps
     ((0)
       ((b b) (c c) (m m) (hash hash) (nb nb) (nc nc) (nm nm)
         (goods goods) (price price))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (nc (0 0)) (nm-0 (3 1)) (nb (2 1)) (nm (1 1))))
 
 (comment "Nothing left to do")
 
@@ -537,7 +538,7 @@
   (non-orig (invk hash) (privk b) (privk c) (privk m))
   (uniq-orig nc nm nb)
   (operation nonce-test (contracted (m-0 m) (goods-0 goods)) nm (2 1)
-    (enc nc nm m goods price (pubk c)))
+    (enc nc nm m goods/* price (pubk c)))
   (strand-map 0 1 2)
   (traces
     ((recv (enc c nc nm price (pubk b)))
@@ -578,7 +579,7 @@
   (non-orig (invk hash) (privk b) (privk c) (privk m))
   (uniq-orig nc nm nb)
   (operation nonce-test (displaced 3 2 customer 3) nm (0 0)
-    (enc nc nm m goods price (pubk c)))
+    (enc nc nm m goods/* price (pubk c)))
   (strand-map 0 1 2)
   (traces
     ((recv (enc c nc nm price (pubk b)))

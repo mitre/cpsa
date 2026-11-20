@@ -1,9 +1,9 @@
 (herald minipay-guar (try-old-strands) (bound 16))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from minipay-guar.scm")
 
@@ -88,34 +88,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -126,18 +126,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -165,10 +165,10 @@
             (p "bank" "btr" z-0 btr) (p "bank" "mtr" z-0 mtr)
             (p "bank" "c" z-0 c) (p "bank" "m" z-0 m)
             (p "bank" "b" z-0 b) (prec z 0 z-0 0) (prec z-0 1 z 1)
-            (non (privk "sig" c)) (uniq-at btr z-0 1) (fact neq n ncb)
+            (non (privk "sig" c)) (uniq-at btr z-0 1)
+            (fact will-transfer c m b cost n mtr btr) (fact neq n ncb)
             (fact neq n ncm) (fact neq ncm ncb)
-            (fact buy-via c m b item cost n)
-            (fact will-transfer c m b cost n mtr btr)))
+            (fact buy-via c m b item cost n)))
         (exists
           ((account-0 acct) (ncb-0 data) (bank-conf-0 text)
             (z-0 z-1 strd))
@@ -189,10 +189,10 @@
             (p "cust" "bank-conf" z-1 bank-conf-0) (p "cust" "c" z-1 c)
             (p "cust" "m" z-1 m) (p "cust" "b" z-1 b) (prec z-0 1 z 1)
             (prec z-1 0 z-0 0) (non (privk "sig" c)) (uniq-at btr z-0 1)
-            (fact neq n ncb-0) (fact neq n ncb) (fact neq n ncm)
-            (fact neq ncm ncb-0) (fact neq ncm ncb)
-            (fact buy-via c m b item cost n)
-            (fact will-transfer c m b cost n mtr btr)))))))
+            (fact neq n ncb-0) (fact neq ncm ncb-0)
+            (fact will-transfer c m b cost n mtr btr) (fact neq n ncb)
+            (fact neq n ncm) (fact neq ncm ncb)
+            (fact buy-via c m b item cost n)))))))
 
 (defprotocol minipay-guar basic
   (defrole cust
@@ -271,34 +271,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -309,18 +309,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -349,9 +349,9 @@
           (p "merc" "btr" z-0 btr) (p "merc" "mtr" z-0 mtr)
           (p "merc" "c" z-0 c) (p "merc" "m" z-0 m) (p "merc" "b" z-0 b)
           (prec z-0 1 z 1) (prec z-0 4 z 2) (uniq-at mtr z-0 1)
-          (fact neq n ncb) (fact neq n ncm) (fact neq ncm ncb)
-          (fact buy-via c m b item cost n)
-          (fact will-ship c m b item mtr))))))
+          (fact will-ship c m b item mtr) (fact neq n ncb)
+          (fact neq n ncm) (fact neq ncm ncb)
+          (fact buy-via c m b item cost n))))))
 
 (defprotocol minipay-guar basic
   (defrole cust
@@ -430,34 +430,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -468,18 +468,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -563,9 +563,9 @@
             (p "cust" "m" z-2 m) (p "cust" "b" z-2 b) (prec z 1 z-0 0)
             (prec z-0 1 z 2) (prec z-1 0 z 0) (prec z-2 0 z-0 0)
             (non (privk "sig" c)) (uniq-at btr z-0 1) (fact neq n ncb)
-            (fact neq n-0 ncb-0) (fact neq n ncm) (fact neq n-0 ncm-0)
-            (fact neq ncm ncb) (fact neq ncm-0 ncb-0)
-            (fact buy-via c m b item cost n)
+            (fact neq n ncm) (fact neq ncm ncb)
+            (fact buy-via c m b item cost n) (fact neq n-0 ncb-0)
+            (fact neq n-0 ncm-0) (fact neq ncm-0 ncb-0)
             (fact buy-via c m b item-0 cost n-0)
             (fact will-transfer c m b cost n mtr btr)))))))
 
@@ -646,34 +646,34 @@
     (forall
       ((z strd) (n data) (cost amount) (item merchandise) (b m c name))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
-          (p "cust" "cost" z cost) (p "cust" "item" z item)
-          (p "cust" "b" z b) (p "cust" "m" z m) (p "cust" "c" z c))
+        (and (p "cust" z (idx 1)) (p "cust" "c" z c) (p "cust" "m" z m)
+          (p "cust" "b" z b) (p "cust" "item" z item)
+          (p "cust" "cost" z cost) (p "cust" "n" z n))
         (fact buy-via c m b item cost n))))
   (defrule guar-merc-4
     (forall ((z strd) (mtr text) (item merchandise) (b m c name))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "mtr" z mtr)
-          (p "merc" "item" z item) (p "merc" "b" z b) (p "merc" "m" z m)
-          (p "merc" "c" z c))
+        (and (p "merc" z (idx 4)) (p "merc" "c" z c) (p "merc" "m" z m)
+          (p "merc" "b" z b) (p "merc" "item" z item)
+          (p "merc" "mtr" z mtr))
         (fact will-ship c m b item mtr))))
   (defrule guar-bank-2
     (forall
-      ((z strd) (btr mtr text) (n data) (cost amount) (c b m name))
+      ((z strd) (btr mtr text) (n data) (cost amount) (b m c name))
       (implies
-        (and (p "bank" z (idx 2)) (p "bank" "btr" z btr)
-          (p "bank" "mtr" z mtr) (p "bank" "n" z n)
-          (p "bank" "cost" z cost) (p "bank" "c" z c) (p "bank" "b" z b)
-          (p "bank" "m" z m))
+        (and (p "bank" z (idx 2)) (p "bank" "c" z c) (p "bank" "m" z m)
+          (p "bank" "b" z b) (p "bank" "cost" z cost) (p "bank" "n" z n)
+          (p "bank" "mtr" z mtr) (p "bank" "btr" z btr))
         (and (non (privk "sig" c))
           (fact will-transfer c m b cost n mtr btr)))))
   (defrule cheq-merc-4
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -684,18 +684,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))

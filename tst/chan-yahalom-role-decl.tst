@@ -1,7 +1,10 @@
+
 (herald "Yahalom Protocol Without Forwarding" (bound 15))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/chan-yahalom-role-decl.scm")
+
 (comment "Strand count bounded at 15")
 
 (defprotocol yahalom basic
@@ -169,7 +172,7 @@
   (conf ch2 ch3)
   (auth ch2)
   (operation nonce-test (displaced 3 1 serv 3) k (2 0)
-    (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+    (ch-msg ch3/* (cat a b k n-a-0/* n-b-0/*)))
   (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
@@ -268,7 +271,7 @@
   (conf ch2 ch3)
   (auth ch2)
   (operation nonce-test (displaced 3 2 serv 3) k (1 0)
-    (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+    (ch-msg ch3/* (cat a b k n-a-0/* n-b-0/*)))
   (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
@@ -807,7 +810,7 @@
   (conf ch2 ch3-0)
   (auth ch3 ch2)
   (operation nonce-test (displaced 4 2 serv 3) k (3 0)
-    (ch-msg ch3-0 (cat a-0 b-0 k n-a-1 n-b-1)))
+    (ch-msg ch3-0/* (cat a-0 b-0 k n-a-1/* n-b-1/*)))
   (strand-map 0 1 2 3)
   (traces
     ((send (cat a n-a)) (recv ch3 (cat a b k n-a n-b))

@@ -1,6 +1,8 @@
+
 (herald timestamping-service)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/timestamping.scm")
 
 (defprotocol timestamping-service basic
@@ -597,14 +599,13 @@
           (pubk trent)))))
   (label 8)
   (parent 6)
-  (seen 7)
-  (seen-ops
-    (7 (operation generalization deleted (1 0)) (strand-map 0 2 3 4)))
   (realized)
+  (seen 7)
+  (seen-ops (7 (homomorphism-check 0 4 2 3)))
   (maps
     ((0)
       ((trent trent) (alice alice) (alice_1 alice_1) (n n) (h h)
         (h_1 h_1) (t_1 t_1) (l (hash alice_1 h_1 t_1 l_1)))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n-0 (3 1)) (n (2 0))))
 
 (comment "Nothing left to do")

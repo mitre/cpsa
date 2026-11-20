@@ -1,7 +1,10 @@
+
 (herald "Yahalom Protocol Without Forwarding" (bound 15))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from chan-yahalom.scm")
+
 (comment "Strand count bounded at 15")
 
 (defprotocol yahalom basic
@@ -36,6 +39,8 @@
       (recv ch2 (cat a b k)) (recv (enc n-b k))))
   (label 0)
   (unrealized (0 2))
+  (maps
+    ((0) ((a a) (b b) (n-b n-b) (ch1 ch1) (ch2 ch2) (n-a n-a) (k k))))
   (origs (n-b (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -51,6 +56,7 @@
   (auth ch2)
   (operation channel-test (added-strand serv 3) (ch-msg ch2 (cat a b k))
     (0 2))
+  (strand-map 0)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -105,6 +111,10 @@
       (send ch3 (cat a b k n-a-0 n-b-0)) (send ch2 (cat a b k))))
   (label 2)
   (unrealized (0 3))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "2 in cohort - 2 not yet seen"))
 
@@ -122,6 +132,7 @@
   (conf ch2 ch3)
   (auth ch2)
   (operation encryption-test (added-strand init 3) (enc n-b k) (0 3))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -132,6 +143,10 @@
   (label 3)
   (parent 2)
   (unrealized (2 1))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton yahalom
@@ -147,6 +162,7 @@
   (conf ch2 ch3)
   (auth ch2)
   (operation encryption-test (added-listener k) (enc n-b k) (0 3))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -156,6 +172,10 @@
   (label 4)
   (parent 2)
   (unrealized (2 0))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -173,6 +193,7 @@
   (operation nonce-test
     (contracted (n-b-0 n-b) (a-0 a) (b-0 b) (n-a-1 n-a-0) (ch3-0 ch3)) k
     (2 1) (ch-msg ch3 (cat a b k n-a-0 n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -205,6 +226,7 @@
   (auth ch2)
   (operation nonce-test (displaced 3 1 serv 3) k (2 1)
     (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -215,6 +237,10 @@
   (label 6)
   (parent 3)
   (unrealized (2 1))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -231,6 +257,7 @@
   (auth ch2)
   (operation nonce-test (displaced 3 1 serv 3) k (2 0)
     (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -241,6 +268,10 @@
   (parent 4)
   (unrealized (2 0))
   (dead)
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "empty cohort"))
 
 (defskeleton yahalom
@@ -258,6 +289,7 @@
   (operation nonce-test
     (contracted (n-b-0 n-b) (a-0 a) (b-0 b) (n-a-1 n-a-0) (ch3-0 ch3)) k
     (2 1) (ch-msg ch2 (cat a b k)) (ch-msg ch3 (cat a b k n-a-0 n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -267,9 +299,14 @@
       (send (enc n-b k))))
   (label 8)
   (parent 6)
-  (seen 5)
   (realized)
-  (comment "1 in cohort - 0 not yet seen"))
+  (seen 5)
+  (seen-ops (5 (homomorphism-check 0 1 2)))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
+  (origs (k (1 1)) (n-b (0 1))))
 
 (comment "Nothing left to do")
 
@@ -312,6 +349,10 @@
   (label 9)
   (unrealized (0 2) (0 3) (1 0))
   (preskeleton)
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "Not a skeleton"))
 
@@ -334,6 +375,10 @@
   (label 10)
   (parent 9)
   (unrealized (0 2) (0 3) (1 0))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "2 in cohort - 2 not yet seen"))
 
@@ -349,6 +394,7 @@
   (auth ch1 ch2)
   (operation channel-test (displaced 2 0 resp 2)
     (ch-msg ch1-0 (cat a b n-a-0 n-b-0)) (1 0))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -357,6 +403,10 @@
   (label 11)
   (parent 10)
   (unrealized (0 2) (0 3))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -374,6 +424,7 @@
   (auth ch2 ch1-0)
   (operation channel-test (added-strand resp 2)
     (ch-msg ch1-0 (cat a b n-a-0 n-b-0)) (1 0))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -383,6 +434,10 @@
   (label 12)
   (parent 10)
   (unrealized (0 2) (0 3))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -397,6 +452,7 @@
   (auth ch1 ch2)
   (operation channel-test (displaced 2 1 serv 3)
     (ch-msg ch2 (cat a b k)) (0 2))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -405,6 +461,10 @@
   (label 13)
   (parent 11)
   (unrealized (0 3))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "2 in cohort - 2 not yet seen"))
 
@@ -422,6 +482,7 @@
   (auth ch2 ch1-0)
   (operation channel-test (displaced 3 1 serv 3)
     (ch-msg ch2 (cat a b k)) (0 2))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -431,6 +492,10 @@
   (label 14)
   (parent 12)
   (unrealized (0 3))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton yahalom
@@ -447,6 +512,7 @@
   (conf ch2 ch3)
   (auth ch1 ch2)
   (operation encryption-test (added-strand init 3) (enc n-b k) (0 3))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -457,6 +523,10 @@
   (label 15)
   (parent 13)
   (unrealized (2 1))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (comment "2 in cohort - 2 not yet seen"))
 
 (defskeleton yahalom
@@ -471,6 +541,7 @@
   (conf ch2 ch3)
   (auth ch1 ch2)
   (operation encryption-test (added-listener k) (enc n-b k) (0 3))
+  (strand-map 0 1)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -479,6 +550,10 @@
   (label 16)
   (parent 13)
   (unrealized (2 0))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -497,6 +572,7 @@
   (conf ch2 ch3)
   (auth ch2 ch1-0)
   (operation encryption-test (added-strand init 3) (enc n-b k) (0 3))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -508,6 +584,10 @@
   (label 17)
   (parent 14)
   (unrealized (3 1))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -524,6 +604,7 @@
   (conf ch2 ch3)
   (auth ch2 ch1-0)
   (operation encryption-test (added-listener k) (enc n-b k) (0 3))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -534,6 +615,10 @@
   (label 18)
   (parent 14)
   (unrealized (3 0))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -550,6 +635,7 @@
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (n-a-0 n-a) (ch3-0 ch3)) k (2 1)
     (ch-msg ch3 (cat a b k n-a n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -582,6 +668,7 @@
   (auth ch1 ch2)
   (operation nonce-test (displaced 3 1 serv 3) k (2 1)
     (ch-msg ch3 (cat a b k n-a n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -592,6 +679,10 @@
   (label 20)
   (parent 15)
   (unrealized (2 1))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -607,6 +698,7 @@
   (auth ch1 ch2)
   (operation nonce-test (displaced 3 1 serv 3) k (2 0)
     (ch-msg ch3 (cat a b k n-a n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -616,6 +708,10 @@
   (parent 16)
   (unrealized (2 0))
   (dead)
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
   (comment "empty cohort"))
 
 (defskeleton yahalom
@@ -635,6 +731,7 @@
   (auth ch2 ch1-0)
   (operation nonce-test (displaced 4 1 serv 3) k (3 1)
     (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+  (strand-map 0 1 2 3)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -647,6 +744,10 @@
   (parent 17)
   (unrealized (3 1))
   (dead)
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "empty cohort"))
 
 (defskeleton yahalom
@@ -664,6 +765,7 @@
   (auth ch2 ch1-0)
   (operation nonce-test (displaced 4 1 serv 3) k (3 0)
     (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+  (strand-map 0 1 2 3)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -675,6 +777,10 @@
   (parent 18)
   (unrealized (3 0))
   (dead)
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (comment "empty cohort"))
 
 (defskeleton yahalom
@@ -691,6 +797,7 @@
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (n-a-0 n-a) (ch3-0 ch3)) k (2 1)
     (ch-msg ch2 (cat a b k)) (ch-msg ch3 (cat a b k n-a n-b)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -700,9 +807,14 @@
       (send (enc n-b k))))
   (label 24)
   (parent 20)
-  (seen 19)
   (realized)
-  (comment "1 in cohort - 0 not yet seen"))
+  (seen 19)
+  (seen-ops (19 (homomorphism-check 0 1 2)))
+  (maps
+    ((0 1)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
+  (origs (k (1 1)) (n-b (0 1))))
 
 (comment "Nothing left to do")
 
@@ -747,6 +859,10 @@
   (label 25)
   (unrealized (0 2) (0 3) (1 0) (2 0))
   (preskeleton)
+  (maps
+    ((0 1 2)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "Not a skeleton"))
 
@@ -771,6 +887,10 @@
   (label 26)
   (parent 25)
   (unrealized (0 2) (0 3) (1 0) (2 0))
+  (maps
+    ((0 1 2)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -788,6 +908,7 @@
   (auth ch2 ch1-0)
   (operation nonce-test (displaced 3 1 serv 3) k (2 0)
     (ch-msg ch3 (cat a b k n-a-0 n-b-0)))
+  (strand-map 0 1 2)
   (traces
     ((recv (cat a n-a)) (send ch1 (cat a b n-a n-b))
       (recv ch2 (cat a b k)) (recv (enc n-b k)))
@@ -798,6 +919,10 @@
   (parent 26)
   (unrealized (0 2) (0 3) (1 0) (2 0))
   (dead)
+  (maps
+    ((0 1 2)
+      ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b-0) (a a) (b b)
+        (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
   (origs (k (1 1)) (n-b (0 1)))
   (comment "empty cohort"))
 
@@ -834,6 +959,7 @@
       (send (enc n-b k))))
   (label 28)
   (unrealized (0 1))
+  (maps ((0) ((n-a n-a) (ch3 ch3) (a a) (b b) (n-b n-b) (k k))))
   (origs (n-a (0 0)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -847,6 +973,7 @@
   (auth ch3)
   (operation channel-test (added-strand serv 2)
     (ch-msg ch3 (cat a b k n-a n-b)) (0 1))
+  (strand-map 0)
   (traces
     ((send (cat a n-a)) (recv ch3 (cat a b k n-a n-b))
       (send (enc n-b k)))
@@ -896,6 +1023,10 @@
     ((recv ch1 (cat a b n-a n-b)) (send ch3-0 (cat a b k n-a n-b))))
   (label 30)
   (unrealized (0 1) (1 0))
+  (maps
+    ((0 1)
+      ((k k) (n-a n-a) (n-b n-b) (a a) (b b) (ch3 ch3) (ch3-0 ch3-0)
+        (ch1 ch1))))
   (origs (k (1 1)) (n-a (0 0)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -911,6 +1042,7 @@
   (auth ch3 ch1)
   (operation channel-test (added-strand resp 2)
     (ch-msg ch1 (cat a b n-a n-b)) (1 0))
+  (strand-map 0 1)
   (traces
     ((send (cat a n-a)) (recv ch3 (cat a b k n-a n-b))
       (send (enc n-b k)))
@@ -919,6 +1051,10 @@
   (label 31)
   (parent 30)
   (unrealized (0 1))
+  (maps
+    ((0 1)
+      ((k k) (n-a n-a) (n-b n-b) (a a) (b b) (ch3 ch3) (ch3-0 ch3-0)
+        (ch1 ch1))))
   (comment "1 in cohort - 1 not yet seen"))
 
 (defskeleton yahalom
@@ -933,6 +1069,7 @@
   (auth ch3 ch1)
   (operation channel-test (displaced 3 1 serv 2)
     (ch-msg ch3-0 (cat a b k n-a n-b)) (0 1))
+  (strand-map 0 1 2)
   (traces
     ((send (cat a n-a)) (recv ch3 (cat a b k n-a n-b))
       (send (enc n-b k)))
@@ -983,6 +1120,10 @@
       (send ch2 (cat a b k))))
   (label 33)
   (unrealized (0 0))
+  (maps
+    ((0)
+      ((ch1 ch1) (ch2 ch2) (ch3 ch3) (a a) (b b) (n-a n-a) (n-b n-b)
+        (k k))))
   (origs (k (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -997,6 +1138,7 @@
   (auth ch1)
   (operation channel-test (added-strand resp 2)
     (ch-msg ch1 (cat a b n-a n-b)) (0 0))
+  (strand-map 0)
   (traces
     ((recv ch1 (cat a b n-a n-b)) (send ch3 (cat a b k n-a n-b))
       (send ch2 (cat a b k)))
@@ -1048,6 +1190,10 @@
   (label 35)
   (unrealized (0 0) (1 0))
   (preskeleton)
+  (maps
+    ((0 1)
+      ((k k) (ch1 ch1) (ch2 ch2) (ch3 ch3) (a a) (b b) (n-a n-a)
+        (n-b n-b))))
   (origs (k (0 1)))
   (comment "Not a skeleton"))
 
@@ -1066,6 +1212,10 @@
   (label 36)
   (parent 35)
   (unrealized (0 0) (1 0))
+  (maps
+    ((0 1)
+      ((k k) (ch1 ch1) (ch2 ch2) (ch3 ch3) (a a) (b b) (n-a n-a)
+        (n-b n-b))))
   (origs (k (0 1)))
   (comment "1 in cohort - 1 not yet seen"))
 
@@ -1080,6 +1230,7 @@
   (auth ch1)
   (operation nonce-test (displaced 2 0 serv 3) k (1 0)
     (ch-msg ch3 (cat a b k n-a n-b)))
+  (strand-map 0 1)
   (traces
     ((recv ch1 (cat a b n-a n-b)) (send ch3 (cat a b k n-a n-b))
       (send ch2 (cat a b k))) ((recv k) (send k)))
@@ -1087,6 +1238,10 @@
   (parent 36)
   (unrealized (0 0) (1 0))
   (dead)
+  (maps
+    ((0 1)
+      ((k k) (ch1 ch1) (ch2 ch2) (ch3 ch3) (a a) (b b) (n-a n-a)
+        (n-b n-b))))
   (origs (k (0 1)))
   (comment "empty cohort"))
 

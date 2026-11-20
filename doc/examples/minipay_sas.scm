@@ -1,9 +1,9 @@
-(herald minipay (try-old-strands) (bound 16) (limit 5000))
+(herald minipay (check-nonces) (bound 16) (limit 5000))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from minipay.scm")
 
@@ -11,7 +11,7 @@
 
 (comment "Strand count bounded at 16")
 
-(comment "Old strands tried first")
+(comment "Nonces checked first")
 
 (defprotocol minipay basic
   (defrole cust
@@ -90,9 +90,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -103,18 +104,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -232,9 +233,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -245,18 +247,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -371,9 +373,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -384,18 +387,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -513,9 +516,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -526,18 +530,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -657,9 +661,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -670,18 +675,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -859,9 +864,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -872,18 +878,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -1000,9 +1006,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -1013,18 +1020,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -1132,9 +1139,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -1145,18 +1153,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))
@@ -1302,9 +1310,10 @@
     (forall
       ((z strd) (n data) (bank-conf-decommit bank-conf-commit mesg))
       (implies
-        (and (p "merc" z (idx 4)) (p "merc" "n" z n)
+        (and (p "merc" z (idx 4))
+          (p "merc" "bank-conf-commit" z bank-conf-commit)
           (p "merc" "bank-conf-decommit" z bank-conf-decommit)
-          (p "merc" "bank-conf-commit" z bank-conf-commit))
+          (p "merc" "n" z n))
         (= bank-conf-commit (hash n bank-conf-decommit)))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -1315,18 +1324,18 @@
   (defgenrule fact-cust-neq2
     (forall ((z strd) (ncb n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "n" z n)) (fact neq n ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncb" z ncb)) (fact neq n ncb))))
   (defgenrule fact-cust-neq1
     (forall ((z strd) (ncm n data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
-          (p "cust" "n" z n)) (fact neq n ncm))))
+        (and (p "cust" z (idx 1)) (p "cust" "n" z n)
+          (p "cust" "ncm" z ncm)) (fact neq n ncm))))
   (defgenrule fact-cust-neq0
     (forall ((z strd) (ncb ncm data))
       (implies
-        (and (p "cust" z (idx 1)) (p "cust" "ncb" z ncb)
-          (p "cust" "ncm" z ncm)) (fact neq ncm ncb))))
+        (and (p "cust" z (idx 1)) (p "cust" "ncm" z ncm)
+          (p "cust" "ncb" z ncb)) (fact neq ncm ncb))))
   (lang (acct atom) (amount atom) (merchandise atom) (sign sign)
     (order (tuple 5)) (bconf (tuple 3)) (mconf (tuple 3))
     (payreq (tuple 7))))

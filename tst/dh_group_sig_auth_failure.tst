@@ -1,8 +1,11 @@
-(herald "Signed group DH exchange (version with auth failure)"
- (limit 100))
 
-(comment "CPSA 4.4.9")
+(herald "Signed group DH exchange (version with auth failure)"
+  (limit 100))
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/dh_group_sig_auth_failure.scm")
+
 (comment "Step count limited to 100")
 
 (defprotocol dh_sig basic

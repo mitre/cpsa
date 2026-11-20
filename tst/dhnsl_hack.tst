@@ -1,7 +1,8 @@
-(herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol"
-)
 
-(comment "CPSA 4.4.9")
+(herald "Diffie-Hellman enhanced Needham-Schroeder-Lowe Protocol")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/dhnsl_hack.scm")
 
 (defprotocol dhnsl basic
@@ -161,7 +162,7 @@
   (comment "Initiator point-of-view")
   (operation nonce-test (contracted (b-0 b) (a-0 a)) gx (1 0)
     (enc gx a (pubk b))
-    (enc gy-0 (enc "dh" gy-0 gx dhkey-0) gz-1 b (pubk a)))
+    (enc gy-0/* (enc "dh" gy-0/* gx dhkey-0/*) gz-1/* b (pubk a)))
   (strand-map 0 1 2)
   (traces
     ((send (enc gx a (pubk b)))
@@ -202,12 +203,11 @@
       (send (enc gy-0 (enc "dh" gy-0 gx dhkey-0) gz-0 b (pubk a)))))
   (label 6)
   (parent 5)
-  (seen 4)
-  (seen-ops
-    (4 (operation generalization deleted (2 0)) (strand-map 0 1)))
   (realized)
+  (seen 4)
+  (seen-ops (4 (homomorphism-check 0 1)))
   (maps ((0) ((a a) (b b) (gx gx) (gy gy) (gz gz) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (gy-0 (2 1)) (gz-0 (2 1)) (gy (1 1)) (gz (1 1)) (gx (0 0))))
 
 (comment "Nothing left to do")
 
@@ -484,11 +484,10 @@
       (send (enc (enc "dh" gy gx dhkey) (pubk b)))))
   (label 16)
   (parent 14)
-  (seen 13)
-  (seen-ops
-    (13 (operation generalization separated gy-0) (strand-map 0 1)))
   (realized)
+  (seen 13)
+  (seen-ops (13 (homomorphism-check 0 1)))
   (maps ((0) ((a a) (b b) (gx gx) (gy gy) (gz gy) (dhkey dhkey))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (gy (0 1)) (gx (1 0))))
 
 (comment "Nothing left to do")

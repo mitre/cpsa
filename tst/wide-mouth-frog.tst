@@ -1,8 +1,11 @@
+
 (herald "Wide-Mouth Frog Protocol"
   (comment "This protocol has an infinite number of shapes") (bound 8))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/wide-mouth-frog.lsp")
+
 (comment "Strand count bounded at 8")
 
 (defprotocol wide-mouth-frog basic

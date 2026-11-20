@@ -1,7 +1,9 @@
+
 (herald "Encrypted Signed Message Example"
   (comment "Shows examples of key usage of asymmetric keys"))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/encsig.scm")
 
 (defprotocol mult-keys-enc-sig basic
@@ -379,12 +381,11 @@
       (send (enc (enc n2 (pubk "enc" b)) (privk "sig" a)))))
   (label 13)
   (parent 11)
-  (seen 10)
-  (seen-ops
-    (10 (operation generalization deleted (1 0)) (strand-map 0 2)))
   (realized)
+  (seen 10)
+  (seen-ops (10 (homomorphism-check 0 2)))
   (maps ((0) ((a a) (b b) (n2 n2) (n1 n1))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n2 (0 1))))
 
 (defskeleton mult-keys-enc-sig
   (vars (n2 n1 n1-0 text) (a b b-0 name))

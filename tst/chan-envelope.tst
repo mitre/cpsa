@@ -1,7 +1,10 @@
+
 (herald "Envelope Protocol With Channels" (bound 15))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/chan-envelope.scm")
+
 (comment "Strand count bounded at 15")
 
 (defprotocol envelope basic

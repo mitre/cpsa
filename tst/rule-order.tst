@@ -1,6 +1,8 @@
+
 (herald rule-order)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/rule-order.scm")
 
 (defprotocol rule-order basic

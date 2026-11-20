@@ -1,9 +1,9 @@
 (herald "Rules and Facts")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from rules.scm")
 
@@ -64,8 +64,8 @@
   (defrule trust
     (forall ((z strd) (p d akey))
       (implies
-        (and (p "person" z (idx 1)) (p "person" "p" z p)
-          (p "person" "d" z d) (non (invk p)))
+        (and (p "person" z (idx 1)) (p "person" "d" z d)
+          (p "person" "p" z p) (non (invk p)))
         (non (invk d))))
     (comment "The trust rule"))
   (defgenrule neqRl_indx

@@ -1,9 +1,9 @@
 (herald open-closed-alt (bound 40))
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 
 (comment "All input read from open-closed.scm")
 
@@ -83,18 +83,18 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -119,14 +119,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -135,94 +134,94 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-4
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-closed-at-4
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-closed-at-2
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 2)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-dev-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-open" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
+  (defgenrule eff-dev-closed-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-closed" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-closed" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-closed-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 1)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 1)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)
@@ -316,18 +315,18 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -352,14 +351,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -368,94 +366,94 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-4
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-closed-at-4
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-closed-at-2
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 2)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-dev-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-open" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
+  (defgenrule eff-dev-closed-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-closed" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-closed" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-closed-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 1)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 1)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)
@@ -569,18 +567,18 @@
   (defrule power-deliver-once
     (forall ((z1 z2 strd) (k skey))
       (implies
-        (and (p "dev-up" z1 (idx 2)) (p "dev-up" z2 (idx 2))
-          (p "dev-up" "k" z1 k) (p "dev-up" "k" z2 k))
+        (and (p "dev-up" z2 (idx 2)) (p "dev-up" z1 (idx 2))
+          (p "dev-up" "k" z2 k) (p "dev-up" "k" z1 k))
         (= z1 z2))))
   (defrule same-dev-ls-lk
     (forall ((ls lk lk-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls lk-0))
+        (and (fact same-dev ls lk-0) (fact same-dev ls lk))
         (= lk lk-0))))
   (defrule same-dev-lk-ls
     (forall ((lk ls ls-0 locn))
       (implies
-        (and (fact same-dev ls lk) (fact same-dev ls-0 lk))
+        (and (fact same-dev ls-0 lk) (fact same-dev ls lk))
         (= ls ls-0))))
   (defgenrule neqRl_indx
     (forall ((x indx)) (implies (fact neq x x) (false))))
@@ -605,14 +603,13 @@
         (and (leads-to z0 i0 z2 i2) (trans z1 i1)
           (same-locn z0 i0 z1 i1) (prec z0 i0 z1 i1) (prec z1 i1 z2 i2))
         (false))))
-  (defgenrule shearsRule
+  (defgenrule discreteAfter
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
-        (and (trans z0 i0) (trans z1 i1) (trans z2 i2)
-          (leads-to z0 i0 z1 i1) (same-locn z0 i0 z2 i2)
-          (prec z0 i0 z2 i2))
+        (and (trans z0 i0) (trans z2 i2) (leads-to z0 i0 z1 i1)
+          (same-locn z0 i0 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z1 z2) (= i1 i2)) (prec z1 i1 z2 i2)))))
-  (defgenrule invShearsRule
+  (defgenrule discreteBefore
     (forall ((z0 z1 z2 strd) (i0 i1 i2 indx))
       (implies
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
@@ -621,94 +618,94 @@
   (defgenrule fact-dev-up-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-up" z (idx 3)) (p "dev-up" "lk" z lk)
-          (p "dev-up" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-up" z (idx 3)) (p "dev-up" "ls" z ls)
+          (p "dev-up" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-open-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-open" z (idx 3)) (p "dev-open" "lk" z lk)
-          (p "dev-open" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-open" z (idx 3)) (p "dev-open" "ls" z ls)
+          (p "dev-open" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-closed-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "lk" z lk)
-          (p "dev-closed" "ls" z ls)) (fact same-dev ls lk))))
+        (and (p "dev-closed" z (idx 3)) (p "dev-closed" "ls" z ls)
+          (p "dev-closed" "lk" z lk)) (fact same-dev ls lk))))
   (defgenrule fact-dev-pass-same-dev0
     (forall ((z strd) (lk ls locn))
       (implies
-        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "lk" z lk)
-          (p "dev-pass" "ls" z ls)) (fact same-dev ls lk))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 4)) (trans z (idx 1)))))
-  (defgenrule trRl_passer-recv-key-at-4
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_passer-recv-key-at-3
-    (forall ((z strd))
-      (implies (p "passer-recv-key" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-4
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 5)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-closed-at-4
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-closed-at-2
-    (forall ((z strd))
-      (implies (p "dev-closed" z (idx 5)) (trans z (idx 2)))))
+        (and (p "dev-pass" z (idx 2)) (p "dev-pass" "ls" z ls)
+          (p "dev-pass" "lk" z lk)) (fact same-dev ls lk))))
+  (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
         (or (= z z1)
           (and (p "dev-up" z (idx 5)) (prec z (idx 4) z1 i))))))
-  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
-      (implies (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
-        (or (= z z1) (prec z1 i z (idx 1))))))
+  (defgenrule eff-passer-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-open" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-passer-close-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-close" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-close" z (idx 1)) (prec z (idx 0) z1 i))))))
+  (defgenrule eff-dev-open-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-open" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-open-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
+  (defgenrule eff-dev-closed-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-closed" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "dev-closed" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule cau-dev-closed-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-closed" z (idx 4)) (prec z1 i z (idx 3)))
         (or (= z z1) (prec z1 i z (idx 2))))))
   (defgenrule cau-dev-pass-1
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-pass" z (idx 2)) (prec z1 i z (idx 1)))
         (or (= z z1) (prec z1 i z (idx 0))))))
+  (defgenrule eff-dev-pass-2
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "dev-pass" z (idx 3)) (prec z (idx 2) z1 i))
+        (or (= z z1)
+          (and (p "dev-pass" z (idx 2)) (prec z (idx 1) z1 i))))))
+  (defgenrule eff-passer-pass-1
+    (forall ((i indx) (z1 z strd))
+      (implies (and (p "passer-pass" z (idx 2)) (prec z (idx 1) z1 i))
+        (or (= z z1)
+          (and (p "passer-pass" z (idx 1)) (prec z (idx 0) z1 i))))))
   (defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-open" z (idx 1)) (p "dev-open" "k" z k)
           (p "dev-open" "o" z o) (p "dev-open" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-closed-0
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-closed" z (idx 1)) (p "dev-closed" "k" z k)
           (p "dev-closed" "o" z o) (p "dev-closed" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-1
-    (forall ((z strd) (k skey) (o d name))
+    (forall ((z strd) (d o name) (k skey))
       (implies
         (and (p "dev-pass" z (idx 1)) (p "dev-pass" "k" z k)
           (p "dev-pass" "o" z o) (p "dev-pass" "d" z d))
         (gen-st (dev-key-state d o k)))))
   (defgenrule gen-st-dev-pass-0
-    (forall ((z strd) (n nb text) (b d name))
+    (forall ((z strd) (d b name) (nb n text))
       (implies
         (and (p "dev-pass" z (idx 2)) (p "dev-pass" "n" z n)
           (p "dev-pass" "nb" z nb) (p "dev-pass" "b" z b)

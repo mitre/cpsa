@@ -1,7 +1,10 @@
+
 (herald neuman-stubblebine-reauth (bound 8))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/neuman-stubblebine-reauth.lsp")
+
 (comment "Strand count bounded at 8")
 
 (defprotocol neuman-stubblebine-reauth basic
@@ -594,7 +597,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (4 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -637,7 +640,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (4 1)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -682,7 +685,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (4 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -2115,7 +2118,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (5 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -2164,7 +2167,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (5 1)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -2254,7 +2257,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (5 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -4374,7 +4377,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -4418,7 +4421,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -4464,7 +4467,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -5880,7 +5883,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (6 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -5936,7 +5939,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (6 1)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6040,7 +6043,7 @@
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test
     (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-1 tb-0)) k (6 0)
-    (enc a k tb-0 (ltk b ks)) (enc b ra-0 k tb-0 (ltk a ks)))
+    (enc a k tb-0 (ltk b ks)) (enc b ra-0/* k tb-0 (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6138,7 +6141,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6182,7 +6185,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6229,7 +6232,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6522,7 +6525,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6568,7 +6571,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -6617,7 +6620,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (5 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -9721,7 +9724,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -9771,7 +9774,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -9823,7 +9826,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -10186,7 +10189,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -10238,7 +10241,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -10291,7 +10294,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -12806,7 +12809,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -12858,7 +12861,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -12912,7 +12915,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13018,7 +13021,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13071,7 +13074,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13126,7 +13129,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13180,7 +13183,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13233,7 +13236,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13287,7 +13290,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13495,7 +13498,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13550,7 +13553,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))
@@ -13606,7 +13609,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb ra-prime rb-prime)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (6 0) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3 4 5 6)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))

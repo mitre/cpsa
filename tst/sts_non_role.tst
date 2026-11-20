@@ -1,8 +1,10 @@
-(herald "Station-to-station protocol:  Weakened version" (bound 20)
-)
 
-(comment "CPSA 4.4.9")
+(herald "Station-to-station protocol:  Weakened version" (bound 20))
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/sts_non_role.scm")
+
 (comment "Strand count bounded at 20")
 
 (defprotocol station-weak basic

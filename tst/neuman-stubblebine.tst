@@ -1,4 +1,6 @@
-(comment "CPSA 4.4.9")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/neuman-stubblebine.scm")
 
 (defprotocol neuman-stubblebine basic
@@ -358,7 +360,7 @@
   (non-orig (ltk a ks) (ltk b ks))
   (uniq-orig k ra rb)
   (operation nonce-test (contracted (a-0 a) (b-0 b) (ks-0 ks) (tb-0 tb))
-    k (3 1) (enc a k tb (ltk b ks)) (enc b ra-0 k tb (ltk a ks)))
+    k (3 1) (enc a k tb (ltk b ks)) (enc b ra-0/* k tb (ltk a ks)))
   (strand-map 0 1 2 3)
   (traces
     ((recv (cat a ra)) (send (cat b rb (enc a ra tb (ltk b ks))))

@@ -1,7 +1,10 @@
+
 (herald open-closed (bound 44))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/open-closed.scm")
+
 (comment "Strand count bounded at 44")
 
 (defprotocol open-closed basic
@@ -100,30 +103,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule eff-dev-open-1
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
@@ -189,7 +168,7 @@
   (auth start-ch)
   (facts (ha 2 (idx 1) 2 (idx 1)) (ha 2 (idx 1) 2 (idx 2))
     (ha 2 (idx 2) 2 (idx 1)) (ha 2 (idx 2) 2 (idx 2)))
-  (rule same-locn trRl_dev-up-at-1 trRl_dev-up-at-2)
+  (rule same-locn)
   (operation nonce-test (added-strand dev-up 3) k (1 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1)
@@ -302,30 +281,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule eff-dev-open-1
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
@@ -393,7 +348,7 @@
     (ha 1 (idx 3) 1 (idx 3)) (la 1 (idx 3) 0 (idx 2))
     (ha 0 (idx 0) 0 (idx 0)) (ha 0 (idx 2) 0 (idx 2)))
   (leads-to ((1 3) (0 2)))
-  (rule leadsto-la same-locn trRl_dev-open-at-2 trRl_dev-open-at-3)
+  (rule leadsto-la same-locn)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt-0 "st" d o o)) (0 2))
   (strand-map 0)
@@ -508,30 +463,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_dev-up-at-4
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 4)))))
-  (defgenrule trRl_dev-up-at-3
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 5)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-up-at-2
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-up-at-1
-    (forall ((z strd))
-      (implies (p "dev-up" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_dev-open-at-3
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-open-at-2
-    (forall ((z strd))
-      (implies (p "dev-open" z (idx 4)) (trans z (idx 2)))))
-  (defgenrule trRl_dev-close-at-3
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_dev-close-at-2
-    (forall ((z strd))
-      (implies (p "dev-close" z (idx 4)) (trans z (idx 2)))))
   (defgenrule eff-dev-open-1
     (forall ((i indx) (z1 z strd))
       (implies (and (p "dev-open" z (idx 2)) (prec z (idx 1) z1 i))
@@ -636,7 +567,7 @@
   (facts (ha 2 (idx 1) 2 (idx 1)) (ha 2 (idx 1) 2 (idx 2))
     (ha 2 (idx 2) 2 (idx 1)) (ha 2 (idx 2) 2 (idx 2))
     (ha 1 (idx 0) 1 (idx 0)) (ha 1 (idx 2) 1 (idx 2)))
-  (rule same-locn trRl_dev-up-at-1 trRl_dev-up-at-2)
+  (rule same-locn)
   (operation nonce-test (added-strand dev-up 3) k (1 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1)
@@ -795,7 +726,7 @@
     (ha 2 (idx 2) 2 (idx 2)) (ha 1 (idx 0) 1 (idx 0))
     (ha 1 (idx 2) 1 (idx 2)))
   (leads-to ((2 2) (1 0)) ((4 3) (1 2)))
-  (rule leadsto-la same-locn trRl_dev-open-at-2 trRl_dev-open-at-3)
+  (rule leadsto-la same-locn)
   (operation channel-test (added-strand dev-open 4)
     (ch-msg ls (cat pt "st" d o o)) (1 2))
   (strand-map 0 1 2 3)
@@ -836,7 +767,7 @@
     (la 3 (idx 2) 1 (idx 0)) (ha 1 (idx 0) 1 (idx 0))
     (ha 1 (idx 2) 1 (idx 2)))
   (leads-to ((3 2) (1 0)))
-  (rule power-deliver-once same-locn trRl_dev-up-at-1 trRl_dev-up-at-2)
+  (rule power-deliver-once same-locn)
   (operation nonce-test (added-strand dev-up 3) k (3 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1 3 2)
@@ -887,8 +818,7 @@
     (la 4 (idx 2) 1 (idx 0)) (ha 1 (idx 0) 1 (idx 0))
     (ha 1 (idx 2) 1 (idx 2)))
   (leads-to ((3 3) (1 2)) ((4 2) (1 0)))
-  (rule power-deliver-once same-locn trRl_dev-up-at-1 trRl_dev-up-at-2
-    trRl_dev-up-at-3 trRl_dev-up-at-4)
+  (rule power-deliver-once same-locn)
   (operation encryption-test (added-strand dev-up 6) (enc "up" k) (0 1))
   (strand-map 0 1 3 4 2)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
@@ -987,7 +917,7 @@
     (la 5 (idx 2) 1 (idx 0)) (ha 1 (idx 0) 1 (idx 0))
     (ha 1 (idx 2) 1 (idx 2)))
   (leads-to ((3 3) (1 2)) ((5 2) (1 0)))
-  (rule power-deliver-once same-locn trRl_dev-up-at-1 trRl_dev-up-at-2)
+  (rule power-deliver-once same-locn)
   (operation nonce-test (added-strand dev-up 3) k (5 0)
     (ch-msg start-ch (cat "power-up" d o k)))
   (strand-map 0 1 3 4 5 2)

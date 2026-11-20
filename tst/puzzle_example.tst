@@ -1,6 +1,8 @@
+
 (herald puzzle_example)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/puzzle_example.scm")
 
 (defprotocol puzzle basic

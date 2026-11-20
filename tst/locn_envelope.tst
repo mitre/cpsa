@@ -1,9 +1,13 @@
+
 (herald "Envelope Protocol, location-based version" (bound 30)
   (limit 1200))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/locn_envelope.scm")
+
 (comment "Step count limited to 1200")
+
 (comment "Strand count bounded at 30")
 
 (defprotocol envelope basic
@@ -106,18 +110,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -319,8 +311,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (3 2))
   (strand-map 0 1 2 3)
@@ -367,7 +358,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -543,18 +533,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -781,8 +759,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "refuse"))) (3 1))
   (strand-map 0 1 2 3)
@@ -842,7 +819,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -1043,18 +1019,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -1331,8 +1295,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (4 2))
   (strand-map 0 1 2 3 4)
@@ -1391,7 +1354,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (5 1))
   (strand-map 0 1 2 3 4 5)
@@ -1594,7 +1556,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-2 (hash (hash "0" n) "refuse"))) (7 1))
   (strand-map 0 1 2 3 4 5 6 7)
@@ -1674,7 +1635,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)) ((9 2) (8 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-3 (hash "0" n))) (8 1))
   (strand-map 0 1 2 3 4 5 6 7 8)
@@ -1915,18 +1875,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -2128,8 +2076,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (3 2))
   (strand-map 0 1 2 3)
@@ -2176,7 +2123,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -2363,18 +2309,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -2601,8 +2535,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "refuse"))) (3 1))
   (strand-map 0 1 2 3)
@@ -2662,7 +2595,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -2874,18 +2806,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -3162,8 +3082,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (4 2))
   (strand-map 0 1 2 3 4)
@@ -3222,7 +3141,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (5 1))
   (strand-map 0 1 2 3 4 5)
@@ -3425,7 +3343,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-2 (hash (hash "0" n) "refuse"))) (7 1))
   (strand-map 0 1 2 3 4 5 6 7)
@@ -3505,7 +3422,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)) ((9 2) (8 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-3 (hash "0" n))) (8 1))
   (strand-map 0 1 2 3 4 5 6 7 8)
@@ -3745,18 +3661,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -3958,8 +3862,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (3 2))
   (strand-map 0 1 2 3)
@@ -4006,7 +3909,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 2)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -4192,18 +4094,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -4430,8 +4320,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "refuse"))) (3 1))
   (strand-map 0 1 2 3)
@@ -4491,7 +4380,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((4 2) (3 1)) ((5 2) (4 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (4 1))
   (strand-map 0 1 2 3 4)
@@ -4702,18 +4590,6 @@
         (and (trans z0 i0) (trans z1 i1) (same-locn z0 i0 z1 i1)
           (leads-to z1 i1 z2 i2) (prec z0 i0 z2 i2))
         (or (and (= z0 z1) (= i0 i1)) (prec z0 i0 z1 i1)))))
-  (defgenrule trRl_tpm-power-on-at-2
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-power-on-at-1
-    (forall ((z strd))
-      (implies (p "tpm-power-on" z (idx 3)) (trans z (idx 1)))))
-  (defgenrule trRl_tpm-extend-enc-at-2
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 2)))))
-  (defgenrule trRl_tpm-extend-enc-at-1
-    (forall ((z strd))
-      (implies (p "tpm-extend-enc" z (idx 3)) (trans z (idx 1)))))
   (defgenrule eff-tpm-quote-2
     (forall ((i indx) (z1 z strd))
       (implies (and (p "tpm-quote" z (idx 3)) (prec z (idx 2) z1 i))
@@ -4990,8 +4866,7 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)))
-  (rule genStV-if-hashed-tpm-extend-enc trRl_tpm-extend-enc-at-1
-    trRl_tpm-extend-enc-at-2)
+  (rule genStV-if-hashed-tpm-extend-enc)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt (hash (hash "0" n) "obtain"))) (4 2))
   (strand-map 0 1 2 3 4)
@@ -5050,7 +4925,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr (cat pt-0 (hash "0" n))) (5 1))
   (strand-map 0 1 2 3 4 5)
@@ -5253,7 +5127,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-2 (hash (hash "0" n) "refuse"))) (7 1))
   (strand-map 0 1 2 3 4 5 6 7)
@@ -5333,7 +5206,6 @@
   (conf tpm)
   (auth tpm)
   (leads-to ((5 2) (4 2)) ((6 2) (5 1)) ((8 2) (7 1)) ((9 2) (8 1)))
-  (rule trRl_tpm-extend-enc-at-1 trRl_tpm-extend-enc-at-2)
   (operation channel-test (added-strand tpm-extend-enc 3)
     (ch-msg pcr-0 (cat pt-3 (hash "0" n))) (8 1))
   (strand-map 0 1 2 3 4 5 6 7 8)

@@ -1,4 +1,6 @@
-(comment "CPSA 4.4.9")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/missing_contraction.scm")
 
 (defprotocol missing-contraction basic
@@ -233,13 +235,11 @@
     ((recv (enc a n (pubk a)))))
   (label 10)
   (parent 9)
-  (seen 8)
-  (seen-ops
-    (8 (operation generalization separated n-0) (strand-map 0 1)))
   (realized)
+  (seen 8)
+  (seen-ops (8 (homomorphism-check 0 1)))
   (maps ((0 1) ((m n) (a a) (b b) (c a) (n n))))
-  (origs (n (0 0)))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (0 0))))
 
 (defskeleton missing-contraction
   (vars (n text) (a b name))

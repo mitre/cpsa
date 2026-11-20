@@ -1,6 +1,8 @@
+
 (herald auth-hash)
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/auth-hash.scm")
 
 (defprotocol auth-hash basic

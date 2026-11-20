@@ -1,4 +1,4 @@
-(comment "CPSA 4.4.0")
+(comment "CPSA 4.5.0")
 (comment "Coherent logic")
 
 (defprotocol kerb-flawed basic

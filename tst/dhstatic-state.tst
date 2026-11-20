@@ -1,7 +1,10 @@
+
 (herald dhstatic-state (bound 16))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/dhstatic-state.scm")
+
 (comment "Strand count bounded at 16")
 
 (defprotocol dhstatic-state basic
@@ -89,12 +92,6 @@
       (implies
         (and (p "resp" z (idx 2)) (p "resp" "a" z a) (p "resp" "b" z b))
         (fact neq a b))))
-  (defgenrule trRl_get-cert-at-3
-    (forall ((z strd))
-      (implies (p "get-cert" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_get-cert-at-2
-    (forall ((z strd))
-      (implies (p "get-cert" z (idx 4)) (trans z (idx 2)))))
   (defgenrule eff-init-1
     (forall ((i indx) (z1 z strd))
       (implies (and (p "init" z (idx 2)) (prec z (idx 1) z1 i))
@@ -185,7 +182,6 @@
   (gen-st (cat "privkey" a ra serial-a ca))
   (facts (neq a b) (neq b a))
   (leads-to ((1 3) (0 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (added-strand get-cert 4)
     (ch-msg static-key (cat pt "privkey" a ra serial-a ca)) (0 0))
   (strand-map 0)
@@ -485,7 +481,6 @@
     (cat "privkey" a ra serial-a ca))
   (facts (neq a b) (neq b a))
   (leads-to ((1 3) (0 0)) ((5 3) (4 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (displaced 4 6 get-cert 4)
     (ch-msg static-key-0 (cat pt-1 "privkey" b ra-1 serial-b ca)) (5 0))
   (strand-map 0 1 2 3 5 4)
@@ -554,7 +549,6 @@
     (cat "privkey" a ra serial-a ca))
   (facts (neq a b) (neq b a))
   (leads-to ((1 3) (0 0)) ((6 3) (5 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (added-strand get-cert 4)
     (ch-msg static-key-0 (cat pt-1 "privkey" b ra-1 serial-b ca-0))
     (5 0))
@@ -948,7 +942,6 @@
   (gen-st (cat "privkey" a ra serial-a ca))
   (facts (neq a self) (neq self a))
   (leads-to ((1 3) (0 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation nonce-test (displaced 4 7 get-cert 4) ra-0 (6 0))
   (strand-map 0 1 2 3 6 4 5)
   (traces
@@ -1140,7 +1133,6 @@
     (cat "privkey" self ra-0 serial-b ca))
   (facts (neq a self) (neq self a))
   (leads-to ((1 3) (0 0)) ((5 3) (4 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation nonce-test (displaced 4 8 get-cert 4) ra-1 (7 0))
   (strand-map 0 1 2 3 7 4 5 6)
   (traces
@@ -1656,12 +1648,6 @@
       (implies
         (and (p "resp" z (idx 2)) (p "resp" "a" z a) (p "resp" "b" z b))
         (fact neq a b))))
-  (defgenrule trRl_get-cert-at-3
-    (forall ((z strd))
-      (implies (p "get-cert" z (idx 4)) (trans z (idx 3)))))
-  (defgenrule trRl_get-cert-at-2
-    (forall ((z strd))
-      (implies (p "get-cert" z (idx 4)) (trans z (idx 2)))))
   (defgenrule eff-init-1
     (forall ((i indx) (z1 z strd))
       (implies (and (p "init" z (idx 2)) (prec z (idx 1) z1 i))
@@ -1749,7 +1735,6 @@
   (gen-st (cat "privkey" b ra serial-b ca))
   (facts (neq b a) (neq a b))
   (leads-to ((1 3) (0 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (added-strand get-cert 4)
     (ch-msg static-key (cat pt "privkey" b ra serial-b ca)) (0 0))
   (strand-map 0)
@@ -2047,7 +2032,6 @@
     (cat "privkey" b ra serial-b ca))
   (facts (neq b a) (neq a b))
   (leads-to ((1 3) (0 0)) ((5 3) (4 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (displaced 4 6 get-cert 4)
     (ch-msg static-key-0 (cat pt-1 "privkey" a ra-1 serial-a ca)) (5 0))
   (strand-map 0 1 2 3 5 4)
@@ -2115,7 +2099,6 @@
     (cat "privkey" b ra serial-b ca))
   (facts (neq b a) (neq a b))
   (leads-to ((1 3) (0 0)) ((6 3) (5 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation channel-test (added-strand get-cert 4)
     (ch-msg static-key-0 (cat pt-1 "privkey" a ra-1 serial-a ca-0))
     (5 0))
@@ -2505,7 +2488,6 @@
   (gen-st (cat "privkey" b ra serial-b ca))
   (facts (neq b self) (neq self b))
   (leads-to ((1 3) (0 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation nonce-test (displaced 4 7 get-cert 4) ra-0 (6 0))
   (strand-map 0 1 2 3 6 4 5)
   (traces
@@ -2696,7 +2678,6 @@
     (cat "privkey" self ra-0 serial-a ca))
   (facts (neq b self) (neq self b))
   (leads-to ((1 3) (0 0)) ((5 3) (4 0)))
-  (rule trRl_get-cert-at-2 trRl_get-cert-at-3)
   (operation nonce-test (displaced 4 8 get-cert 4) ra-1 (7 0))
   (strand-map 0 1 2 3 7 4 5 6)
   (traces

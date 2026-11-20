@@ -1,7 +1,10 @@
+
 (herald "Yahalom Protocol Without Forwarding" (bound 15))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/chan-yahalom.scm")
+
 (comment "Strand count bounded at 15")
 
 (defprotocol yahalom basic
@@ -296,16 +299,14 @@
       (send (enc n-b k))))
   (label 8)
   (parent 6)
-  (seen 5)
-  (seen-ops
-    (5 (operation generalization weakened ((1 2) (2 1)))
-      (strand-map 0 1 2)))
   (realized)
+  (seen 5)
+  (seen-ops (5 (homomorphism-check 0 1 2)))
   (maps
     ((0 1)
       ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a-0) (n-b-0 n-b) (a a) (b b)
         (ch1 ch1) (ch2 ch2) (ch1-0 ch1-0) (ch3 ch3))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (k (1 1)) (n-b (0 1))))
 
 (comment "Nothing left to do")
 
@@ -806,16 +807,14 @@
       (send (enc n-b k))))
   (label 24)
   (parent 20)
-  (seen 19)
-  (seen-ops
-    (19 (operation generalization weakened ((1 2) (2 1)))
-      (strand-map 0 1 2)))
   (realized)
+  (seen 19)
+  (seen-ops (19 (homomorphism-check 0 1 2)))
   (maps
     ((0 1)
       ((k k) (n-b n-b) (n-a n-a) (n-a-0 n-a) (n-b-0 n-b) (a a) (b b)
         (ch1 ch1) (ch2 ch2) (ch1-0 ch1) (ch3 ch3))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (k (1 1)) (n-b (0 1))))
 
 (comment "Nothing left to do")
 

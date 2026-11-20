@@ -1,4 +1,6 @@
-(comment "CPSA 4.4.9")
+
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/targetterms6.scm")
 
 (defprotocol targetterms6 basic
@@ -214,12 +216,11 @@
       (send (enc n (enc n (pubk a)) (pubk a)))))
   (label 7)
   (parent 6)
-  (seen 5)
-  (seen-ops
-    (5 (operation generalization deleted (1 0)) (strand-map 0 2 3)))
   (realized)
+  (seen 5)
+  (seen-ops (5 (homomorphism-check 0 3 2)))
   (maps ((0) ((a a) (n n))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (0 0))))
 
 (defskeleton targetterms6
   (vars (m mesg) (n text) (a name))
@@ -232,7 +233,7 @@
   (non-orig (privk a))
   (uniq-orig n)
   (operation nonce-test (displaced 4 1 trans 3) n (2 1) (enc n (pubk a))
-    (enc n m (pubk a)))
+    (enc n m/* (pubk a)))
   (strand-map 0 1 2 3)
   (traces
     ((send (enc n (pubk a)))
@@ -246,12 +247,11 @@
     ((recv (enc n (pubk a))) (recv m) (send (enc n m (pubk a)))))
   (label 8)
   (parent 6)
-  (seen 5)
-  (seen-ops
-    (5 (operation generalization deleted (3 0)) (strand-map 0 1 2)))
   (realized)
+  (seen 5)
+  (seen-ops (5 (homomorphism-check 0 1 2)))
   (maps ((0) ((a a) (n n))))
-  (comment "1 in cohort - 0 not yet seen"))
+  (origs (n (0 0))))
 
 (comment "Nothing left to do")
 

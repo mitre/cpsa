@@ -1,7 +1,10 @@
+
 (herald "DH Hack" (bound 15))
 
-(comment "CPSA 4.4.9")
+(comment "CPSA 4.5.0")
+
 (comment "All input read from tst/DH_hack.scm")
+
 (comment "Strand count bounded at 15")
 
 (defprotocol DH_hack basic
