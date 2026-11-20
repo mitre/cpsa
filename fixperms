@@ -10,5 +10,5 @@
 chmod +x cpsatst tst/checktst tst/updatetst tst/cpsagraphtst
 chmod +x mkghci src/ghcmemlimit src/split.py src/lastlabel.py
 chmod +x cinstall dbtst
-chmod +x fixperms coq/Examples/update coq/mkdist coq/mkdoc doc/src/mkdoc
+chmod +x fixperms rocq/Examples/update rocq/mkdist rocq/mkdoc doc/src/mkdoc
 chmod +x src/cpsa2svg src/cpsaops.scm src/cpsaperm.scm src/js2hs src/preskel

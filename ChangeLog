@@ -1,3 +1,8 @@
+2026-11-19 Paul D. Rowe <prowe@mitre.org>
+	* rocq/, cpsa.cabal, fixperms: Rename the proof and example
+	directory to rocq; update source-distribution entries and
+	executable-permission paths.
+
 2026-11-14 Paul D. Rowe <prowe@mitre.org>
 	* doc/examples/, doc/src/cpsa4manual/, cpsa.cabal: Consolidate
 	manual inputs and supporting files under doc/examples, install

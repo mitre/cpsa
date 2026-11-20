@@ -1,0 +1,9 @@
+This directory contains the Rocq sources for proofs about input/output
+pairs produced by the CPSA4 role compiler. The development targets Rocq 9.2. 
+
+To build the proofs and an HTML document, type:
+
+    $ make -C ..
+    $ make
+
+and then view html/toc.html.

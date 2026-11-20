@@ -215,29 +215,29 @@ Extra-Source-Files:
   tst/yahalom-6.3.6.scm tst/yahalom-6.3.6.tst tst/yahalom-forward.scm
   tst/yahalom-forward.tst tst/yahalom.scm tst/yahalom.tst
   tst/yes-or-no.scm tst/yes-or-no.tst
-  coq/Sem_tactics.v coq/Comp.v coq/Alt_sem.v coq/Match.v coq/Alg.v
-  coq/Exec.v coq/Intro.v coq/Nonce.v coq/Preamble.v
-  coq/Unilateral_proof.v coq/Makefile coq/Run.v coq/procdoc.tex
-  coq/Run_sem.v coq/_RocqProject coq/Monad.v coq/procdoc.mk coq/README
-  coq/Sem.v coq/mkdist coq/Unilateral_role.v coq/mkdoc
-  coq/Examples/Bad_unilateral.v coq/Examples/Bad_unilateral_proof.v
-  coq/Examples/Bad_unilateral_role.v coq/Examples/Blanchet.v
-  coq/Examples/Blanchet_akey.v coq/Examples/Blanchet_akey_proof.v
-  coq/Examples/Blanchet_akey_role.v coq/Examples/Blanchet_proof.v
-  coq/Examples/Blanchet_role.v coq/Examples/Invk.v
-  coq/Examples/Invk_proof.v coq/Examples/Invk_role.v
-  coq/Examples/Makefile coq/Examples/Nsl.v coq/Examples/Nsl_proof.v
-  coq/Examples/Nsl_role.v coq/Examples/Otway_rees.v
-  coq/Examples/Otway_rees_proof.v coq/Examples/Otway_rees_role.v
-  coq/Examples/README coq/Examples/Yahalom.v
-  coq/Examples/Yahalom_proof.v coq/Examples/Yahalom_role.v
-  coq/Examples/_RocqProject coq/Examples/bad_unilateral.scm
-  coq/Examples/blanchet.scm coq/Examples/blanchet_akey.scm
-  coq/Examples/invk.scm coq/Examples/nsl.scm
-  coq/Examples/otway_rees.scm coq/Examples/update
-  coq/Examples/yahalom.scm coq/Proc.v
-  coq/Derives.v coq/unilateral.scm coq/Unilateral.v coq/Role.v
-  coq/Subst.v coq/CSem.v coq/CRun.v coq/CRun_csem.v
+  rocq/Sem_tactics.v rocq/Comp.v rocq/Alt_sem.v rocq/Match.v rocq/Alg.v
+  rocq/Exec.v rocq/Intro.v rocq/Nonce.v rocq/Preamble.v
+  rocq/Unilateral_proof.v rocq/Makefile rocq/Run.v rocq/procdoc.tex
+  rocq/Run_sem.v rocq/_RocqProject rocq/Monad.v rocq/procdoc.mk rocq/README
+  rocq/Sem.v rocq/mkdist rocq/Unilateral_role.v rocq/mkdoc
+  rocq/Examples/Bad_unilateral.v rocq/Examples/Bad_unilateral_proof.v
+  rocq/Examples/Bad_unilateral_role.v rocq/Examples/Blanchet.v
+  rocq/Examples/Blanchet_akey.v rocq/Examples/Blanchet_akey_proof.v
+  rocq/Examples/Blanchet_akey_role.v rocq/Examples/Blanchet_proof.v
+  rocq/Examples/Blanchet_role.v rocq/Examples/Invk.v
+  rocq/Examples/Invk_proof.v rocq/Examples/Invk_role.v
+  rocq/Examples/Makefile rocq/Examples/Nsl.v rocq/Examples/Nsl_proof.v
+  rocq/Examples/Nsl_role.v rocq/Examples/Otway_rees.v
+  rocq/Examples/Otway_rees_proof.v rocq/Examples/Otway_rees_role.v
+  rocq/Examples/README rocq/Examples/Yahalom.v
+  rocq/Examples/Yahalom_proof.v rocq/Examples/Yahalom_role.v
+  rocq/Examples/_RocqProject rocq/Examples/bad_unilateral.scm
+  rocq/Examples/blanchet.scm rocq/Examples/blanchet_akey.scm
+  rocq/Examples/invk.scm rocq/Examples/nsl.scm
+  rocq/Examples/otway_rees.scm rocq/Examples/update
+  rocq/Examples/yahalom.scm rocq/Proc.v
+  rocq/Derives.v rocq/unilateral.scm rocq/Unilateral.v rocq/Role.v
+  rocq/Subst.v rocq/CSem.v rocq/CRun.v rocq/CRun_csem.v
   tst/regressions/README.md
   tst/regressions/*.scm
   tst/regressions/*.tst
