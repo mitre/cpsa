@@ -6,21 +6,32 @@ The same collection is installed under examples/ in the documentation data
 directory. Root-level sample inputs remain for compatibility with older
 documentation.
 
-* index.html: Documentation starting point with some useful tips.
+* index.html: Current documentation starting point with some useful tips.
 
-* cpsauser.html: CPSA User Guide, an essential reference document
+* cpsa4manual.pdf: The current CPSA 4 manual and primary reference.
 
-* cpsaprimer.pdf: CPSA Primer, an introduction to using CPSA
+* Historical CPSA documentation
 
-* cpsaoverview.pdf: Another attempt at a gentle introduction to CPSA
+  ** cpsauser.html: Historical CPSA 4.4 User Guide.
 
-* cpsagoals.pdf: CPSA and Formal Security Goals, an introduction
-  to reasoning about security goals using first-order logic.
+  ** cpsaprimer.pdf: CPSA Primer, an introduction to using CPSA.
 
-* cpsaspec.pdf: The CPSA Specification, a formal specification of the
-  algorithm
+  ** cpsaintroslides.pdf: Historical introductory slides.
 
-* cpsadesign.pdf: CPSA Design, a description of implementation choices
+  ** cpsafoundation.pdf: CPSA theory and background on security goals.
+
+  ** cpsagoals.pdf: CPSA and Formal Security Goals, an introduction
+     to reasoning about security goals using first-order logic.
+
+  ** cpsaspec.pdf: The CPSA Specification, a formal specification of the
+     algorithm.
+
+  ** cpsadesign.pdf: CPSA Design, a description of implementation choices.
+
+These documents are retained as historical background. Their commands,
+syntax, examples, algorithm descriptions and completeness discussions
+have not been synchronized with the current release. Use
+cpsa4manual.pdf and each program's --help for current behavior.
 
 To build the documentation, you need Metapost and XY-pic.  On Linux,
 Metapost is supplied via the package texlive-metapost, and XY-pic is
