@@ -4,15 +4,13 @@
 This chapter is designed to be a tutorial for a new user with access
 to the tool, but totally unfamiliar with the ideas behind it.  We will
 explain the basics of the tool while stepping through an example input
-and its output. Input files for the examples are provided in the source
+and its output.  Input files for the examples are provided in the source
 distribution under \texttt{doc/examples/}.
 The same collection is installed in the \texttt{examples/}
 subdirectory of the documentation directory; see Chapter~\ref{ch:setup}.
-Explorations are included for readers to build their understanding of the
-tool through experience.  If you are a new user but do not intend to
-work through the explorations, we recommend that you at least copy the
-input files and run the tool yourself to check that you can produce
-outputs mirroring those in the distribution.
+Explorations are included for readers to build their understanding
+through experience. We recommend running the examples yourself
+and comparing the results with the illustrations in this manual.
 
 \index{Needham-Schroeder}
 \index{examples!Needham-Schroeder}
@@ -36,12 +34,12 @@ The intention is for the following interaction to take place:
 
 The intention is that $a$ and $b$ should have authenticated each
 other (that is, that $a$ is communicating with $b$ and vice versa) and
-that the pair of nonces establish a unique session of such
+that the pair of nonces establishes a unique session of such
 authentication.  The nonces should also be unreadable by the network
 adversary, so that they can be used to create a session key between
 $a$ and $b$.
 
-This protocol has a well known but non-obvious flaw discovered by
+This protocol has a well-known but non-obvious flaw discovered by
 Lowe~\cite{Lowe96a} that {\cpsa} can discover automatically.
 
 \section{Basic CPSA modeling}
@@ -64,7 +62,7 @@ can play during the protocol.  In the case of Needham-Schroeder, there
 are two: the initiator and the responder.  These roles describe the
 sequence of message-related events each party observes during the
 protocol.  The events are described by giving a formula for the format
-of each message, along with an indiciation whether each event is a
+of each message, along with an indication of whether each event is a
 reception of a message or a transmission of one.
 
 Messages in {\cpsa} are represented as formally structured objects,
@@ -72,7 +70,7 @@ specifically as terms in an order-sorted
 algebra~\cite{GoguenMeseguer92}.  Terms are either variables or
 functional outputs of simpler terms.  Variables have types called
 \emph{sorts}, and function symbols have specific signatures that
-specifies the sorts of each input and the sort of the output.  The
+specify the sorts of each input and the sort of the output.  The
 roles of Needham-Schroeder are given in Figure~\ref{fig:ns roles}.
 
 \begin{figure}
@@ -131,7 +129,7 @@ refers to the Scheme programming language, which is a language derived
 from Lisp.  This allows the user to make use of an IDE or text editor
 that knows about Scheme syntax, for ease of editing input files.  The
 {\cpsa} tool itself does not require any particular extension, but
-auxiliary tools may, including the \texttt{Make.hs} program described
+auxiliary tools may, including the \texttt{Make4.hs} program described
 in Section~\ref{sec:running}.
 
 \ttindex{defskeleton} \ttindex{defprotocol} The input file for
@@ -164,12 +162,9 @@ for ease of reference.
 
 \index{Algebra} A \texttt{defprotocol} S-expression starts with a protocol
 name, \texttt{ns} in this case, followed by the name of a message
-algebra.  The \texttt{basic} algebra contains enough elements to
-describe Needham-Schroeder and most simple examples; the only other
-algebra contained in the {\cpsa} distribution is
-\texttt{diffie-hellman}; see Chapter~\ref{ch:algebra}, and
-specifically Section~\ref{sec:dh}, for details of the Diffie-Hellman
-algbera.
+algebra, which must be \texttt{basic}. This algebra includes
+Diffie-Hellman features; see Chapter~\ref{ch:algebra}, and
+specifically Section~\ref{sec:dh}, for details.
 
 \ttindex{defrole} The rest of the \texttt{defprotocol} S-expression is
 a sequence of roles, each defined by a \texttt{defrole} S-expression.
@@ -202,9 +197,9 @@ that all but the last are concatenated together using pairs.
 \centering
 \begin{tabular}{l}
 \verb|(defskeleton ns|\\
-\verb|  (vars (b name) (n1 text))|\\
-\verb|  (defstrand init 3 (b b) (n1 n1))|\\
-\verb|  (non-orig (privk b))|\\
+\verb|  (vars (a b name) (n1 text))|\\
+\verb|  (defstrand init 3 (a a) (b b) (n1 n1))|\\
+\verb|  (non-orig (privk b) (privk a))|\\
 \verb|  (uniq-orig n1))|
 \end{tabular}
 %\end{center}
@@ -217,9 +212,9 @@ that all but the last are concatenated together using pairs.
 \centering
 \begin{tabular}{l}
 \verb|(defskeleton ns|\\
-\verb|  (vars (a name) (n2 text))|\\
-\verb|  (defstrand resp 3 (a a) (n2 n2))|\\
-\verb|  (non-orig (privk a))|\\
+\verb|  (vars (a b name) (n2 text))|\\
+\verb|  (defstrand resp 3 (a a) (b b) (n2 n2))|\\
+\verb|  (non-orig (privk a) (privk b))|\\
 \verb|  (uniq-orig n2))|
 \end{tabular}
 %\end{center}
@@ -260,21 +255,18 @@ A \texttt{non-orig} declaration specifies a value (usually a symmetric
 or private key) as secret and never sent by honest parties in any
 potentially decryptable form.  A \texttt{uniq-orig} declaration
 specifies a value as being randomly and freshly chosen where it first
-occurs in a transmission.  Here, the initiator point of view specifies
-two assumptions: that the initiator picks her own nonce properly
-(i.e. randomly), and that the initiator's intended communication
-partner has an uncompromised private key.  Similarly, the responder's
-point of view assumes that the the responder picks his own nonce
-properly and that his intended partner has an uncompromised private
-key.
+occurs in a transmission.  Here, both queries assume that the private
+keys of the participant and its intended peer are uncompromised. The
+initiator query also assumes that \texttt{n1} uniquely originates,
+while the responder query makes the corresponding assumption about
+\texttt{n2}.
 
 \section{CPSA output}
 
 When we run the {\cpsa} tool on the Needham-Schroeder input file, and
-then run the \texttt{cpsa4graph} graphing tool on the result, we obtain
-a .xhtml file that can be viewed in a web browser.  The
-\texttt{ns.xhtml} file in the examples directory contains these
-results.
+then run the \texttt{cpsa4graph} graphing tool on the result, we
+obtain a .xhtml file that can be viewed in a web browser.  The
+generated \texttt{ns.xhtml} contains these results.
 
 \index{graphing} The graphing output contains some top matter that
 includes the herald from the input file.  Below this is a list of
@@ -300,15 +292,18 @@ and that tree's search graph.
 \label{fig:ns init search tree}
 \end{figure}
 
-The search tree diagrams the steps in the search.  Each skeleton in
-the entire graph file has a \index{label} label, a number starting
-from 0.  The number associated with a tree is the label number of the
-input skeleton.  The left edge of the search graph is the root of the tree:
-in the case of Figure~\ref{fig:ns init search tree}, the graph does
-not look very tree-like because the analysis doesn't branch.  The
-numbers in the graph are the \index{label}labels of the skeletons
-considered by {\cpsa} during its analysis, and clicking on a number
-will direct the browser to display the corresponding skeleton.
+The search tree diagrams the steps in the search. Each skeleton in the
+entire graph file has a \index{label}label, a number starting from
+0. The number associated with a tree is the label of its input
+skeleton, which appears as the root of the tree at the left edge of
+the search graph.
+
+In Figure~\ref{fig:ns init search tree}, item 1 has two children,
+items 2 and 3. Item 2 is the only shape. The other branch continues
+through item 3 to realized skeletons 4 and 5, both covered by shape 2.
+The repeated references to item 2 therefore identify the same shape,
+rather than additional shapes. Clicking a number directs the browser
+to the corresponding skeleton.
 
 The process by which {\cpsa} analyzes a skeleton is the repeated use
 of an operation called the \index{cohort}\emph{cohort}, which takes an
@@ -320,16 +315,22 @@ included in the cohort calculated with the parent as an input.
 \index{search tree}\index{search tree!colors} Numbers are normally
 displayed in black, but may also be displayed in other colors.  Blue
 numbers represent \emph{shapes}, that is, skeletons that represent a
-minimal execution.\footnote{Note that sometimes {\cpsa} encounters a
-  \emph{realized} skeleton representing an actual execution before a
-  shape. It does further analysis once a realized skeleton is reached
-  in order to \emph{generalize} that skeleton as much as possible to
-  obtain a minimal execution (i.e., a shape).  Realized skeletons that
-  are not shapes are displayed in gray. See page
-  \pageref{anchor:generalization} for more detail on generalization.}
-Red numbers represent \emph{dead} skeletons, that is, skeletons that
-represent partial executions that are not part of any actual
-execution---in other words, impossible scenarios.
+minimal execution. When {\cpsa} first encounters a \emph{realized}
+skeleton representing an actual execution, it does not immediately
+know if it is minimal. It will first try to remove listener
+strands. When there are no more permitted listener strands to remove,
+the skeleton is a \emph{shape candidate}. At the end of the search,
+{\cpsa} looks for possible point-of-view preserving homomorphisms
+between the shape candidates that are injective on strands, keeping
+only the minimal ones as shapes. Realized skeletons that are not
+shapes are displayed in gray.\footnote{Note that if the user
+  interrupts the program prematurely, the check for homomorphisms doesn't
+  happen. If the partial output is graphed, shape candidates will be
+  displayed in blue with a question mark to indicate uncertainty about
+  their status as a shape.} Red numbers represent \emph{dead}
+skeletons, that is, skeletons that represent partial executions that
+are not part of any actual execution---in other words, impossible
+scenarios.
 
 \index{skeleton!realized}\index{skeleton!dead} Numbers may occur in
 the tree more than once, because it is possible that {\cpsa} will
@@ -340,9 +341,9 @@ italicized numbers represent dead skeletons present in more than one
 branch.
 
 Each skeleton starts with a line that indicates its label
-(\texttt{item}) and the labels of its parent ((\texttt{parent}), if
-any) and its children ((\texttt{child}), if any) See Fig.~\ref{fig:ns
-  skel1}) The parent and child numbers link to those skeletons, while
+(\texttt{item}), its parent's label (\texttt{parent}), if any, and
+its children's labels (\texttt{child}), if any. See
+Fig.~\ref{fig:ns skel1}. The parent and child numbers link to those skeletons, while
 the ``item'' number links back to the tree this skeleton is part of.
 
 \begin{figure}
@@ -440,7 +441,7 @@ view, however, includes something unusual.  See Figure~\ref{fig:ns
 
 \begin{figure}
 \centering
-\includegraphics[scale=0.9]{ns_skel4}
+\includegraphics[height=7in]{ns_skel4}
 \caption[NS shape for responder point of view]{The only shape in the
   responder point of view search in \texttt{ns.xhtml}}
 \label{fig:ns resp shape}
@@ -481,7 +482,7 @@ with $a$, and that they agree on both nonces.
 
 The responder's point of view leads to less information.  The
 responder $b$ knows that $a$ has taken part in the initiator role, but
-does not know that $a$ intended to initate communication with $b$.
+does not know that $a$ intended to initiate communication with $b$.
 This lets us conclude that the Needham-Schroeder protocol provides
 less than an ideal level of authentication.
 
@@ -553,11 +554,11 @@ Figure~\ref{fig:blanchet defprotocol} for the protocol declaration.
 \ttindex{akey} \ttindex{skey} \ttindex{data} There are several
 elements of this protocol input that are new.  First of all, the
 Needham-Schroeder protocol used only two types: \texttt{name} and
-\texttt{text}, while this protocol uses three new types.  The
-\texttt{data} type is for simple values, much like \texttt{text}.  In
-fact, the two types are interchangeable, but both are available for
-cases where an analyst may wish to describe a protocol in which two
-types of simple values exist that cannot be confused for each other.
+\texttt{text}, while this protocol uses three new types. The
+\texttt{data} type is for simple values, much like \texttt{text}.  The
+two types have the same modeling purpose, but they are distinct sorts.
+An analyst can use them to describe two kinds of simple values that
+cannot be confused with each other.
 
 The \texttt{akey} and \texttt{skey} types are for keys, specifically,
 asymmetric and symmetric keys, respectively.  The \texttt{invk}
@@ -569,7 +570,7 @@ message algebra is represented as an encryption under the signature
 key.
 
 \index{role declarations} A third feature is the presence of a
-delcaration such as \texttt{(uniq-orig s)} within a
+declaration such as \texttt{(uniq-orig s)} within a
 \texttt{defrole}.  Like the \texttt{uniq-orig} declaration that can
 appear in a skeleton, this declaration indicates that the value
 contained inside is freshly chosen.  When this declaration appears in
@@ -600,11 +601,11 @@ What conclusion can you draw about this declaration?  Did we fix the
 protocol?  If not, why does the analysis seem to contain no flaws?
 \end{exercise}
 
-The \texttt{blanchet.scm} file contains four inputs to the analysis.
-The first and second are just the points of view of each participant,
-under typical assumptions.  But the third and fourth contain another
-new element.  See Figure~\ref{fig:blanchet pov3-4} for these two
-inputs.
+The first protocol in \texttt{blanchet.scm} has four inputs to the
+analysis.  The first and second are just the points of view of each
+participant, under typical assumptions.  But the third and fourth
+contain another new element.  See Figure~\ref{fig:blanchet pov3-4} for
+these two inputs.
 
 \begin{figure}
 \centering
@@ -665,7 +666,7 @@ leak.
 
 \begin{figure}
 \centering
-\includegraphics[scale=0.9]{blanchet_skel13}
+\includegraphics[height=7in]{blanchet_skel13}
 \caption[Blanchet shape for responder's point of view]{The only shape
   in the analysis for the responder's point of view with a listener
   for $d$ in \texttt{blanchet.xhtml}.  The second strand, with no role

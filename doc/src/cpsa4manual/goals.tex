@@ -70,6 +70,46 @@ security goals appears in Table~\ref{tab:goal_syntax}.
 \ttindex{defgoal}\ttindex{forall}\ttindex{implies}\ttindex{false}\ttindex{exists}
 \ttindex{and}\ttindex{or}
 
+The length in a role-length predicate must be positive and no greater
+than the role's full length. Literal node positions must be
+non-negative. Strand and index variables must have the \texttt{strd}
+and \texttt{indx} sorts, respectively.
+
+The predicates \texttt{non}, \texttt{pnon}, \texttt{uniq},
+\texttt{uniq-at}, \texttt{ugen}, and \texttt{ugen-at} require an
+atomic-valued term as their value argument. Examples include variables
+of sort \texttt{text} or \texttt{skey}, random-exponent variables, and
+constructed keys such as \texttt{(privk a)} and \texttt{(ltk a
+  b)}. Thus, atomic does not mean that the term must be a bare
+variable.
+
+A variable declared \texttt{mesg} is not accepted in these positions.
+Neither are hashes, concatenations, or compound exponent expressions.
+The restriction is checked when the formula is loaded, even if a
+message variable could later be instantiated with an atomic value.
+
+The formula \texttt{(component t m)} holds when \texttt{t} matches a
+component of \texttt{m}.  Components are obtained by recursively
+separating tuple fields. This does not decrypt encryptions or expose
+hash inputs. Both arguments must be message terms, rather than strand
+or index terms. The second argument is instantiated using the current
+variable bindings before its components are examined. Matching a
+component can bind existential variables in the first
+argument. Component formulas may appear in goal conclusions, but are
+not permitted in rule conclusions.
+
+Equality compares two message terms, two strand variables, or two
+index terms. These categories cannot be mixed: an index cannot be
+equated with a message or a strand. Index constants are written
+\texttt{(idx N)}. Equality may occur in an antecedent. In a defgoal
+antecedent, its operands must already be bound through the
+role-specific premises.  Equality does not itself introduce their
+bindings. When checking a goal conclusion, equality can match an
+operand containing existential variables against an instantiated
+operand.  The case where both operands still contain unbound variables
+is not supported; see the known-limitations
+in~\ref{sec:known-limitations}.
+
 The {\cpsa} distribution contains the input file
 \texttt{goals.scm} in the \texttt{examples/} subdirectory of the
 documentation directory found using \texttt{cpsa4 -h}.  The
@@ -127,7 +167,7 @@ reading this chapter.
 \includegraphics{cpsadiagrams-9.mps}}
 \begin{verbatim}
 (defskeleton ns            ; Shape
-  (vars (n1 n2 text) (a b name))
+  (vars (n1 n2 n2-0 text) (a b name))
   (defstrand init 3 (n1 n1) (n2 n2) (a a) (b b))
   (defstrand resp 2 (n2 n2-0) (n1 n1) (b b) (a a))
   (precedes ((0 0) (1 0)) ((1 1) (0 1)))
@@ -152,15 +192,15 @@ by the point of view skeleton it generates and the shape produced by
 {\cpsa}, are shown in Figure~\ref{fig:ns init}.  The syntax and
 semantics of the goal will be explained later.  Roughly speaking, it
 asserts that if a realized skeleton contains a full length initiator
-strand, its private key is uncompromised, and it uniquely generates
-\texttt{n1}, then the skeleton will contain a responder strand that
-agrees with the initiator on the name \texttt{b}.  The shape produced
-by {\cpsa} contains the annotation \texttt{(satisfies yes)}.  This
-indicates that its structure satisfies the description given by the
-security goal.  It will be explained later why the properties of
-{\cpsa} allows us to conclude that this goal is true in all executions
-of the protocol, and therefore conclude that the Needham-Schroeder
-protocol achieves this authentication goal.
+strand, its peer's private key \texttt{(privk b)} is uncompromised,
+and \texttt{n1} uniquely originates, then the skeleton will contain a
+responder strand that agrees with the initiator on the name
+\texttt{b}.  The shape produced by {\cpsa} contains the annotation
+\texttt{(satisfies yes)}.  This indicates that its structure satisfies
+the description given by the security goal.  It will be explained
+later why the properties of {\cpsa} allow us to conclude that this
+goal is true in all executions of the protocol, and therefore conclude
+that the Needham-Schroeder protocol achieves this authentication goal.
 
 \section{Overview}\label{sec:goalsoverview}
 
@@ -214,14 +254,14 @@ is extracted from
   (p "init" "n1" z0 n1) (p "init" "b" z0 b)).
 \end{verbatim}
 \end{quote}
-Notice that {\cpsa} adds a binding for \texttt{a} and \texttt{n2} just
-as it does had
+Notice that {\cpsa} adds bindings for \texttt{a} and \texttt{n2}, just
+as it would if
 \begin{quote}
 \begin{verbatim}
 (defstrand init 3 (b b) (n1 n1))
 \end{verbatim}
 \end{quote}
-been given as input.
+had been given as input.
 
 Our aim now is to specify how to decide if a security goal is true in
 all possible executions of a protocol.  A skeleton defines a set of
@@ -245,7 +285,7 @@ Consider the shape in Figure~\ref{fig:ns init}.  It satisfies
 
 Atomic formula \texttt{(p "init" "n1" z0 n1)} is called a role
 parameter formula.  A skeleton~$k$ satisfies the formula if
-\texttt{z0} maps to strand~$s$ in~$k$, \texttt{n1} first occurs in at
+\texttt{z0} maps to strand~$s$ in~$k$, \texttt{n1} first occurs at
 position~$i$ in the trace of the init role, and \texttt{n1} maps to a
 message algebra term~$t$ in~$k$ such that
 \begin{enumerate}
@@ -276,10 +316,10 @@ if the skeleton contains the structure specified by
 
 The antecedent in Figure~\ref{fig:ns init} contains two origination
 assertions.  The formula \texttt{(non (privk b))} is extracted as
-\texttt{(non-orig (privk b))}.  A skeleton~$k$ satisfies the formula if
-\texttt{b} maps to a message algebra term~$t$ in~$k$ such that~$k$
-assumes that~$t$ is non-originating.  The unique origination formula for
-\texttt{n1} is similarly extracted.
+\texttt{(non-orig (privk b))}. A skeleton~$k$ satisfies this formula
+under an assignment mapping \texttt{b} to a name~$t$ when $k$ assumes
+that the private key of~$t$ is non-originating. The unique origination
+formula for \texttt{n1} is similarly extracted.
 
 Putting it all together, the mapping
 \[\{\mathtt{n1}\mapsto\mathtt{n1},
@@ -289,8 +329,8 @@ the shape in Figure~\ref{fig:ns init} satisfies the antecedent of the
 security goal.
 
 The \texttt{prec} predicate is used to assert a node precedes another
-node.  The conclusion in Figure~\ref{fig:ns init} with \texttt{(prec
-  z1 2 z0 2)} added is satisfied by the shape using the mapping
+node. The conclusion in Figure~\ref{fig:ns init} with \texttt{(prec z1
+  1 z0 2)} added is satisfied by the shape using the mapping
 $\mbox{\tt z0}\mapsto0$ and $\mbox{\tt z1}\mapsto1$.
 
 The \texttt{uniq-at} predicate is used to assert not only that an atom
@@ -315,7 +355,7 @@ regular role (Section~\ref{sec:channels:state:state}).  The
 creates a state value in a location, and the latter reads it from that
 location with no intervening transitions
 (Section~\ref{sec:channels:state:state}).  The \texttt{comm-pr},
-\texttt{comm-pr}, and \texttt{state-node} predicates are used mainly
+\texttt{same-locn}, and \texttt{state-node} predicates are used mainly
 internally to {\cpsa}.   
 
 \iffalse{
@@ -333,9 +373,9 @@ internally to {\cpsa}.
 
 Recall that our aim in analyzing a protocol is to find out what
 security goals are true in all of its possible executions. When every
-shape of a {\cpsa} run satisfies the goal specified in a
-\texttt{defgoal} query, then that goal is satisfied in every
-execution. 
+shape of a complete run of {\cpsa} satisfies the goal specified in
+a \texttt{defgoal} query, then that goal is satisfied in every
+execution.
 
 When {\cpsa} performs a shape analysis, every shape it generates
 refines the input skeleton.  Skeleton refinement is defined
@@ -396,7 +436,8 @@ to use a listener to state a secrecy goal.
   (precedes ((0 1) (1 1)) ((1 2) (0 2)))
   (non-orig (privk a))
   (uniq-orig n2)
-  (satisfies (no (a a) (b b) (n2 n2) (z0 0))))
+  (satisfies (no (p "init" "b" z1 b)
+      (a a) (b b) (n2 n2) (z0 0))))
 \end{verbatim}
 \caption{Needham-Schroeder Responder Point of View}
 \label{fig:ns resp}
@@ -404,8 +445,8 @@ to use a listener to state a secrecy goal.
 
 Figure~\ref{fig:ns resp} contains an analysis of Needham-Schroeder
 from the point of view of a complete run of the responder under the
-assumption that the responder's private key is uncompromised and the
-nonce it generates uniquely originates.
+assumption that the initiator's private key \texttt{(privk a)} is
+uncompromised and the nonce it generates uniquely originates.
 
 The conclusion of the goal asserts that in an execution compatible
 with the point of view, there must be an initiator strand that agrees
@@ -414,18 +455,24 @@ by {\cpsa} is a counterexample to this assertion.  Because of this,
 {\cpsa} annotates the shape with
 \begin{quote}
 \begin{verbatim}
-(satisfies (no (a a) (b b) (n2 n2) (z0 0))).
+(satisfies (no (p "init" "b" z1 b) (a a) (b b) (n2 n2) (z0 0)))
 \end{verbatim}
 \end{quote}
-The annotation includes a variable mapping for the shape that
-satisfies the antecedent of the goal but does not satisfy its
-conclusion.  The reason the shape does not satisfy the goal is because
-the mapping \texttt{(b b)} maps the initiator's \texttt{b} parameter
-to \texttt{b}, not \texttt{b-0} as is required to model the shape.
+The \texttt{no} entry reports an unsatisfied conclusion predicate,
+followed by an assignment to the universally quantified variables
+that satisfies the antecedent but has no extension satisfying
+the conclusion. More than one unsatisfied predicate may be
+reported.
+
+Here, \texttt{(z0 0)} identifies the responder strand, and
+\texttt{(b b)} fixes the responder identity required by the goal.
+The initiator in the shape instead has peer parameter
+\texttt{b-0}. Consequently, the conclusion predicate
+\texttt{(p "init" "b" z1 b)} cannot be satisfied.
 
 Gavin Lowe identified this authentication failure in
 Needham-Schroeder and provided a fix.  In the Needham-Schroeder-Lowe
-Protocol, the name \texttt{b} is included within the encryption in second
+Protocol, the name \texttt{b} is included within the encryption in the second
 message of both roles.  With this modification, the shape found by
 {\cpsa} satisfies the security goal in Figure~\ref{fig:ns resp}, so
 Needham-Schroeder-Lowe achieves this authentication goal.
@@ -451,7 +498,7 @@ Needham-Schroeder-Lowe achieves this authentication goal.
 
 Figure~\ref{fig:ns secrecy} contains a goal of Needham-Schroeder from
 the point of view of a complete run of the initiator under the
-assumption that the responder's and its peer's private keys are
+assumption that the initiator's and responder's private keys are
 uncompromised and the nonce~\texttt{n1} it generates uniquely
 originates.  Furthermore, the antecedent of the goal assumes that the
 nonce is leaked using a listener (represented by the empty string
@@ -486,7 +533,10 @@ sentence~$\Phi$, it only determines if each shape
 satisfies~$\Phi$.  If the point of view skeleton is not the characteristic
 skeleton of the antecedent of~$\Phi$, the fact that all skeletons
 satisfy~$\Phi$ cannot be used to conclude that~$\Phi$ is true in all
-executions of the protocol.
+executions of the protocol. A similar concern arises if the user
+supplies a goal field directly in a \texttt{defskeleton} that does not
+correspond to the characteristic formula of the goal's antecedent. See
+Section~\ref{sec:known-limitations}.
 
 \begin{figure}
 \begin{quote}\small
@@ -511,7 +561,7 @@ executions of the protocol.
 \caption{Two Initiator Authentication Goals}\label{fig:ns init goals}
 \end{figure}
 
-{\cpsa} performs satisfaction-checking when an input skeleton in annotated
+{\cpsa} performs satisfaction-checking when an input skeleton is annotated
 with one or more security goals.  The annotation uses the
 \texttt{goals} key.
 
@@ -544,7 +594,7 @@ from the following conjunction of facts
 \end{quote}
 
 Using a conjunction of facts to represent a single \texttt{defstrand}
-is convenient for defining and implementing a clear semantics, however
+is convenient for defining and implementing a clear semantics; however,
 it can be quite cumbersome and error prone to specify these
 conjunctions. We therefore also provide support for syntactic sugar in
 the goal language to allow users to represent these conjunctions in a
@@ -608,20 +658,20 @@ below in Section~\ref{sec: rules}).
 
 \section{Shape Analysis Sentences}\label{sec:sas}
 
-A shape analysis sentence expresses all that can be learned from a run
-of {\cpsa} as a security goal.  If a security goal can be derived from
-a shape analysis sentence, then the protocol achieves the security
-goal, that is, the goal is true in all executions of the protocol.
+A shape analysis sentence summarizes the executions extending an
+analyzed point-of-view skeleton as a security goal. A security goal
+derived from it applies to those executions under the protocol and
+point-of-view assumptions.
 
 The program \texttt{cpsa4sas} extracts shape analysis sentences from
 the output of {\cpsa}.  Consider the first example in this paper
 (Figure~\ref{fig:ns init}), which is in the sample file
 \texttt{goals.scm}.  To generate a maximally informative security goal
 from the initiator point of view with \texttt{ghci} and
-\texttt{Make.hs}, type
+\texttt{Make4.hs}, type
 \begin{quote}
 \begin{verbatim}
-$ ghci Make.hs
+$ ghci Make4.hs
 *Make> sas "goals"
 \end{verbatim}
 \end{quote}
@@ -646,18 +696,19 @@ resulting shape analysis sentence is displayed in Figure~\ref{fig:ns
 \caption{Initiator Shape Analysis Sentence}\label{fig:ns sas}
 \end{figure}
 
-A shape analysis sentences asserts that either a realized skeleton
-does not satisfy its antecedent or it satisfies one or more of the
-disjuncts in its conclusion.  {\cpsa} has been designed so that this
-assertion is true.  Therefore, every shape analysis sentence is true
-in all executions.
+A shape analysis sentence asserts that a realized skeleton either does
+not satisfy its antecedent or satisfies at least one disjunct in its
+conclusion. Using such a sentence to establish a security goal
+requires a completed analysis without a search-bound abort or
+unexplored fringe, using search settings that guarantee complete
+coverage. Under these conditions, a security goal derived from the
+sentence holds for executions represented by the point of
+view~\cite{Ramsdell12}.
 
-A security goal is true in all executions if it can be derived from a
-shape analysis sentence~\cite{Ramsdell12}.  In practice,
-theorem-proving using shape analysis sentences is rarely employed.
-It's clumsy and it requires too much expertise.  The main use of
-\texttt{cpsa4sas} is for generating a formula that is edited to become
-a desired security goal.
+In practice, theorem-proving using shape analysis sentences is rarely
+employed.  It's clumsy and it requires too much expertise.  The main
+use of \texttt{cpsa4sas} is for generating a formula that is edited to
+become a desired security goal.
 
 In general, {\cpsa} will not use the syntactic abbreviations of the
 previous section in its output, preferring instead the fully
@@ -685,27 +736,56 @@ produced during a step.  An example of a protocol with a rule is in
 Figure~\ref{fig:doorsep} on page~\pageref{fig:doorsep}.
 
 The trust rule states that when CPSA finds a person strand of length
-at least one, and the inverse of it's \texttt{p} parameter is
-non-originating, CPSA should assume the inverse of it's \texttt{d}
+at least one, and the inverse of its \texttt{p} parameter is
+non-originating, CPSA should assume the inverse of its \texttt{d}
 parameter is non-originating.
+
+A rule that uses an origination predicate cannot quantify its value
+argument as \texttt{mesg}. Use separate rules for the atomic sorts
+relevant to the model. For example:
+
+\begin{verbatim}
+(defrule remember-uniq-skey
+  (forall ((v skey) (z strd) (i indx))
+    (implies
+      (uniq-at v z i)
+      (fact remembered v z))))
+
+(defrule remember-uniq-text
+  (forall ((v text) (z strd) (i indx))
+    (implies
+      (uniq-at v z i)
+      (fact remembered v z))))
+\end{verbatim}
+
+The same restriction applies to \texttt{ugen-at}. These two rules
+cover symmetric keys and text values. More rules would be needed for
+other atomic sorts if the model required them.
 
 \subsection{Facts}\label{sec:facts}
 Each skeleton includes a small database of facts.  A fact is a named
 relation among fact terms.  A fact term\index{fact term} is either a
-strand of the skeleton or an algebra term.  A set of facts is defined
-anywhere after strands are defined using the \sym{facts} form.  The
-syntax of facts follows.
+strand of the skeleton, an index value, or an algebra term.  A set of
+facts is defined anywhere after strands are defined using the
+\sym{facts} form.  The syntax of facts follows.
 
 \begin{center}\scshape
   \begin{tabular}{rcl}
     facts&$\leftarrow$&(\sym{facts} fact$\ast$) \\
     fact&$\leftarrow$&(symbol fterm$\ast$) \\
-    fterm&$\leftarrow$&mesg $\mid$ nat
+    fterm&$\leftarrow$&mesg $\mid$ nat $\mid$ (\sym{idx} integer)
   \end{tabular}
 \end{center}
 
-For example, in a skeleton, a user may want to note that strand 0 owns
-the private key for~\texttt{a} by assuming.
+Fact matching distinguishes message, strand, and index arguments.  A
+message argument cannot match a strand or index argument. In a
+skeleton fact declaration, a bare integer denotes an existing strand,
+numbered from zero. An index value is written \texttt{(idx N)}; for
+example, 0 refers to strand 0, whereas \texttt{(idx 0)} is the index
+value zero.
+
+As an example of using a fact, in a skeleton, a user may want to note
+that strand 0 owns the private key for~\texttt{a} by assuming:
 
 \begin{center}
   \verb|(facts (owns 0 (privk a)))|
@@ -732,6 +812,12 @@ essentially that \texttt{neq} can never apply to two equal terms:
       (false))))
 \end{verbatim}
 \end{quote}
+
+Printed facts may include consequences derived by rules in addition to
+assumptions supplied in the input. When strands are collapsed,
+previously derived facts can be discarded and recomputed by applying
+the rule again, so that derived conclusions reflect the collapsed
+skeleton. 
 
 \subsection{DoorSEP}
 
@@ -805,8 +891,8 @@ door~$C$, the adversary can perform a man-in-the-middle attack,
 decrypting using the compromised key $C^{-1}$ and re-encrypting with
 $D$'s public key, as elided in the $\cdots$ in Fig.~\ref{fig:doorsep
   first shape}.  To verify this result with {\cpsa}, remove the trust
-axiom in the doorsep protocol in \texttt{doc/examples/rules.scm} and run
-{\cpsa}.
+axiom in the doorsep protocol in
+\texttt{doc/examples/rules.scm} and run {\cpsa}.
 %
 \begin{figure}[tb]
   \[\xymatrix@R=2mm@C=7em{
@@ -841,13 +927,15 @@ person requesting entry.
     (trace
      (send (enc (enc k (invk p)) d))
      (recv (enc t k))
-     (send t)))
+     (send t))
+    (uniq-orig k))
   (defrole door
     (vars (d p akey) (k skey) (t text))
     (trace
      (recv (enc (enc k (invk p)) d))
      (send (enc t k))
-     (recv t)))
+     (recv t))
+    (uniq-orig t))
   (defrule trust
     (forall ((z strd) (p d akey))
             (implies
@@ -869,7 +957,7 @@ person requesting entry.
 \end{figure}
 
 But possibly we can trust the person to swipe her badge only in front
-of doors our organization controls.  And we can we ensure that our
+of doors our organization controls.  And we can ensure that our
 doors have uncompromised private keys.  If so, then the adversary
 cannot exercise the flaw.
 
@@ -989,8 +1077,8 @@ pp.~\pageref{state:gen:rules:start}--\pageref{state:gen:rules:end}).
 %
 \index{assume declarations}
 %
-A formula may be provided after the \verb|trace| declaration in a
-\verb|defprotocol| declaration in an \verb|assume| clause.  For
+A formula may be provided after the \verb|trace| declaration within a
+\verb|defrole|, using an \verb|assume| clause.  For
 instance:\footnote{See the file \texttt{dhcr\_um\_expt\_assume.scm} in
   the manual examples directory.}
 %
@@ -1004,7 +1092,7 @@ instance:\footnote{See the file \texttt{dhcr\_um\_expt\_assume.scm} in
 In this case, the {\cpsa} loader checks that all of the free variables
 (just \verb|upsilon| here) appear in the trace.  If $i$ is the first
 height at which all of the variables have occurred, {\cpsa} generates
-a rule stating that any instance of the rule of height $\ge i$
+a rule stating that any instance of the role of height $\ge i$
 satisfies this property of the instances of the role parameters.  In
 this case, $i=4$, so the generated formula states:
 %
@@ -1016,7 +1104,7 @@ this case, $i=4$, so the generated formula states:
 %
 Here, the assumption is the uninterpreted predicate symbol \verb|neq|
 applied to two expressions.  However, the assumption may also involve
-conjunction and existential quantifiers.  {\cpsa} also permits
+conjunctions and existential quantifiers.  {\cpsa} also permits
 disjunctions, but these typically cause unreasonable branching and bad
 performance.
 
@@ -1061,12 +1149,20 @@ within the trace declaration within a role.  These are:
   declare a formula containing only free variables appearing up to and
   including this reception.  Every instance of the role long enough to
   include a successful instance of this reception must satisfy the
-  formula;
+  formula. \texttt{rely} immediately follows a \texttt{recv} or
+  \texttt{load}. 
   \item[guar,] \index{guarantee declarations} used before a
   transmission to declare a formula containing only free variables
   appearing up to and including the following transmission.  Every
   instance of the role long enough to include an instance of the
-  following transmission must satisfy the formula.
+  following transmission must satisfy the formula. \texttt{guar}
+  immediately precedes a \texttt{send} or \texttt{stor}.
+  \item[cheq,] \index{cheq declarations}
+  requires two terms to be equal in every instance of the role
+  that reaches the next event. For example,
+  \texttt{(cheq sealed (hash a b n quote))} checks a previously
+  received commitment against its disclosed contents.
+  The annotation must precede a subsequent event.
 \end{description}
 %
 All of these trace annotations will cause similar rules to be
@@ -1074,7 +1170,9 @@ generated.  % However, when Zappa compiles role definitions to Rust
 % code, they are compiled to have different operational effects.
 Trace annotations do not add to the height of the trace.  They simply
 express constraints on what happens in the ``real'' events around
-them.
+them. See \texttt{commitment.scm} in the
+\texttt{doc/examples} directory for an example using
+\texttt{cheq}.
 
 \iffalse
 {\paragraph{Checking equality.}  Many protocols use \emph{commitments}
@@ -1105,7 +1203,7 @@ may be used in these situations.
 
 For instance, in Fig.~\ref{fig:commit:cheq}, an auctioneer receives a
 sealed bid in its first event.\footnote{See the file
-  \texttt{commitment.scm} in the manual examples directory.}
+  \texttt{commitment.scm} in \texttt{doc/examples}.}
 % 
 \begin{figure}\small
   % 
@@ -1182,7 +1280,7 @@ transmission.  Just as the received message may determine the
 instances of parameters appearing in a rely formula, a guarantee
 formula may dually select instances of parameters that will appear in
 the subsequent transmission.  As a rely formula is interpreted
-operationally as an assert to a database held by the principal, a
+operationally as an assertion to a database held by the principal, a
 guarantee formula is interpreted operationally as a query against that
 database.  Hence, assertions caused by previous rely formulas may
 influence the parameter instances selected by subsequent guarantee
@@ -1207,7 +1305,8 @@ must protect secrets from the outsiders and from the third party.
 Thus, there is no way to avoid having three digital signatures
 generated, along with a similar number of public key encryptions, with
 corresponding verification and decryption actions.  A protocol that
-achieves this goal is found in~\texttt{doc/examples/minipay.scm}.
+achieves this goal is found
+in~\texttt{doc/examples/minipay.scm}.
 
 Each party is making assertions, in effect.  The customer asserts his
 desire to buy the item for the cost.  The bank asserts that it will
@@ -1224,7 +1323,8 @@ bank's rely formula.
 
 This yields the rely and guarantee formulas displayed in
 Fig.~\ref{fig:minipay:rely:guar}; the protocol with these trust
-annotations may be found in~\texttt{doc/examples/minipay-rely-guar.scm}.
+annotations may be found
+in~\texttt{doc/examples/minipay-rely-guar.scm}.
 %
 \begin{figure}\small
 \begin{verbatim}  (defrole cust (vars ...)
@@ -1257,8 +1357,8 @@ annotations may be found in~\texttt{doc/examples/minipay-rely-guar.scm}.
                  (fact will-transfer c m b cost n mtr btr)))
       (send ...))) \end{verbatim}
 
-  \caption[Minipay rely/guarantee formulas]{Rely and gauantee formulas
-    in \texttt{minipay.scm}}
+  \caption[Minipay rely/guarantee formulas]{Rely and guarantee formulas
+    in \texttt{minipay-rely-guar.scm}}
   \label{fig:minipay:rely:guar}
 \end{figure}
 %
@@ -1273,10 +1373,10 @@ execution satisfying some reasonable assumptions about uncompromised
 keys?
 
 We can use goal formulas to check this.  In a separate file,
-\texttt{doc/examples/minipay-guar.scm}, we define the protocol with the
-same message structure and guarantee formulas, but with no rely
-formulas.  We now pose goal statements for {\cpsa} to resolve; these
-are shown in
+\path{doc/examples/minipay-guar.scm}, we define the
+protocol with the same message structure and guarantee formulas, but
+with no rely formulas.  We now pose goal statements for {\cpsa} to
+resolve; these are shown in
 Fig.~\ref{fig:rely:goals:cust}--\ref{fig:rely:goals:others}.  In these
 formulas, the conclusions are the rely statements that must be
 justified.  The hypotheses say that there is a strand $z$
@@ -1291,8 +1391,9 @@ established when the customer opened the account; the customer's
 signing key could be established at that time.
 
 The goals may be constructed from the generated rules {\cpsa} provides
-when processing~\texttt{doc/examples/minipay-rely-guar.scm}, essentially
-adding the non-compromise assumptions.
+when
+processing~\texttt{doc/examples/minipay-rely-guar.scm},
+essentially adding the non-compromise assumptions.
 %
 \begin{figure}\small
 \begin{verbatim}(defgoal minipay-guar
@@ -1332,7 +1433,8 @@ adding the non-compromise assumptions.
 \begin{figure}\small
 \begin{verbatim}(defgoal minipay-guar
   (forall
-   ((z strd) (c m b name) (item merchandise) (cost amount) (n data) (mtr btr text))
+   ((z strd) (c m b name) (item merchandise)
+    (cost amount) (n data) (mtr btr text))
    (implies
     (and (p "merc" z 3)
          (p "merc" "c" z c)
@@ -1393,7 +1495,7 @@ difficult as there was no built-in management to help determine which
 rules had previously been validated as lemmas that hold. 
 
 For this reason, {\cpsa} also includes a \texttt{deflemma} form. It
-must be place outside the protocol at the top level, just as a
+must be placed outside the protocol at the top level, just as a
 \texttt{defgoal} form. However, the syntax for a lemma differs
 slightly from that of a goal in ways that allow {\cpsa} to help manage
 the complexities that arise from sometimes wanting to validate a
@@ -1407,6 +1509,22 @@ order to validate that it is satisfied. There are three valid values:
 \texttt{rule}, \texttt{goal}, and \texttt{both}. The second
 is a name that will be used as the rule name when the lemma is used as
 a rule.
+
+For example, the protocol in \texttt{doc/examples/aik.scm} uses:
+
+\begin{verbatim}
+(deflemma both inferNon aikprot
+  (forall ((z strd) (ek akey))
+    (implies
+      (strand pca z 2 (ek ek))
+      (non (invk ek)))))
+\end{verbatim}
+
+The arguments are the mode \texttt{both}, the lemma name
+\texttt{inferNon}, and the protocol name \texttt{aikprot},
+followed by the formula. The lemma is checked against the
+protocol before its addition as a rule, and subsequent queries
+use the augmented protocol.
 
 When a lemma uses the \texttt{rule} flag, {\cpsa} will update the
 protocol identified in the lemma to include the specified formula as a
@@ -1437,7 +1555,14 @@ an associated query has been added to check its validity. When the
 \texttt{both} flag is used for a lemma that is not satisfied, since a
 query for the formula is generated as a goal, the output will contain
 \texttt{(satisfies (no ...))} as evidence that some goal was not
-satisfied.
+satisfied. Thus a lemma must not be treated as validated merely
+because its query was generated. Check that its analysis completed
+without a search-bound abort or unresolved fringe, and that every
+reported shape satisfies the lemma. A failed or incomplete check does
+not prevent later queries from using the lemma when \texttt{both} is
+selected. For separate validation, first use \texttt{goal}, inspect the
+completed analysis, and only then change the mode to
+\texttt{rule} or \texttt{both}.
 
 
 

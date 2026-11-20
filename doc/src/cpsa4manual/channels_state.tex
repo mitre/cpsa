@@ -36,7 +36,7 @@ of a role of the protocol, rather than by the adversary.
   \item A confidential channel guarantees to the sender that this
   transmission will not be received by the adversary, i.e.~that any
   recipient is an instance of a role of the protocol.  Hence, any
-  disclosure of not-yet-public parts of the message occur only if the
+  disclosure of not-yet-public parts of the message occurs only if the
   message is received and acted on by one or more instances of
   protocol roles.  \index{channel!confidential}
 
@@ -107,7 +107,7 @@ speak.  We call a state value a \emph{generated state value} when the
 second case cannot apply to it, i.e.~it is a value that may have been
 written into the register but was definitely not available simply as
 an initial, power-up value.  We summarize the idea by saying that
-reading a generated state value from a state register is receiving a
+reading a generated state value from a state register is receiving an
 authenticated value from a channel.
 
 Thus, state registers offer a confidentiality property for written
@@ -130,8 +130,9 @@ may be declared to range over channels, for instance:
     (vars ... (ch-name-1 ch-name-2 chan) ...)
 \end{verbatim}
 %
-Second, a transmission event or reception event may have an additional
-component that is a variable of sort \verb|chan|, taking the forms:
+A transmission or reception may specify a channel as an additional
+message term. A variable of sort \texttt{chan} is one possible
+representation, as in:
 %
 \begin{verbatim}
     (send ch-name-1 sent-msg)
@@ -290,10 +291,10 @@ nonce $N_A$, but the responder does not need to.
 %
 \begin{figure}
   \centering
-  \begin{minipage}[c][2.5in][c]{.4\linewidth}
-    \includegraphics[height=2.5in]{yahalom_ch_resp_pov.png}
+  \begin{minipage}[c][3in][c]{.4\linewidth}
+    \includegraphics[height=3in]{yahalom_ch_resp_pov}
   \end{minipage}
-  \begin{minipage}[c][2.5in][c]{.5\linewidth}\small
+  \begin{minipage}[c][3in][c]{.5\linewidth}\small
 \begin{verbatim}(defstrand resp 4 (k k) (n-a n-a)
            (n-b n-b) (b b) (a a) ...)
 
@@ -365,10 +366,10 @@ ask:
 This yields the output in Fig.~\ref{fig:yahalom:q:resp:pov:1}.
 %
 \begin{figure}
-  \begin{minipage}[c][2in][c]{.25\linewidth}
-    \includegraphics[height=2in]{yahalom_q_resp_pov1.png}
+  \begin{minipage}[c][2.5in][c]{.25\linewidth}
+    \includegraphics[height=2.5in]{yahalom_q_resp_pov1}
   \end{minipage}
-  \begin{minipage}[c][2in][c]{.7\linewidth}\small
+  \begin{minipage}[c][2.5in][c]{.7\linewidth}\small
 \begin{verbatim}(defskeleton yahalom
   (vars (k skey) (n-b n-a n-a-0 n-b-0 text)
                  (a b name) ...)
@@ -404,13 +405,34 @@ same pattern.
 \paragraph{Message terms as channels.} The examples include a version of
 the above channel-based description of Yahalom
 (\texttt{doc/examples/chan-mesg.scm}) in which, instead of using arbitrary
-channel variables to name the channels, they are given names such as
-\verb|(cat a b)| to indicate is a channel intended to go from \verb|a|
-to \verb|b|. The user should be aware that if channel \verb|(cat a b)|
-is marked as authentic, then when \verb|b| receives a message on that
-channel, the sending party will necessarily agree with the values
-\verb|a| and \verb|b| whether or not those names appear in the message
-payload.
+channel variables to name the channels, they are given message algebra
+terms such as \verb|(cat a b)| to indicate a channel is intended to go
+from \verb|a| to \verb|b|. The user should be aware that if channel
+\verb|(cat a b)| is marked as authentic, then when \verb|b| receives a
+message on that channel, the sending party will necessarily agree on
+the values \verb|a| and \verb|b| whether or not those names appear in
+the message payload. Strand or index values cannot be used in channel
+names. 
+
+Structured channel names may also occur in declarations and rules.
+For example, the declarations
+
+\begin{verbatim}
+(auth (cat a b))
+(conf (cat a b))
+\end{verbatim}
+
+apply to the channel named by \texttt{(cat a b)}. A rule can
+introduce the same assumptions:
+
+\begin{verbatim}
+(defrule trusted-channel
+  (forall ((a b name))
+    (implies
+      (fact trusted-channel a b)
+      (and (auth (cat a b))
+           (conf (cat a b))))))
+\end{verbatim}
 
 \section{State}
 \label{sec:channels:state:state}
@@ -504,7 +526,7 @@ conclusion:  When $n_0\leadsto n_1$,
 
 The mutating, past-erasing property of transitions is expressed in two
 basic properties of the leads-to relation.  They say in essence that
-leads-to is \emph{discrete} for transitions events on any one
+leads-to is \emph{discrete} for transition events on any one
 location.
 
 We write them diagrammatically in Fig.~\ref{fig:leads:to}, using a
@@ -524,8 +546,8 @@ $n_0=n_1$.
       *+[F]{n}\ar@{~>}[ddl]\ar@{.>}[ddr]^{\prec} & & & &
       *+[F]{n}\ar@{~>}[ddl]\ar@{.>}[ddr]^{\prec} \\
       & & & \Longrightarrow &    \\
-      *+[F]{m_0} & & *+[F]{m_1} & &
-      *+[F]{m_0} & \textcolor{red}{\preceq} & *+[F]{m_1} }
+      m_0 & & *+[F]{m_1} & &
+      m_0 & \textcolor{red}{\preceq} & *+[F]{m_1} }
     %
   \]\vspace{3ex}
   %
@@ -549,13 +571,14 @@ location $\ell$.
 %
 \begin{description}
   \item[Axiom (i)] states that when $n\leadsto m_0$ and $n\prec m_1$,
-  all of these being transition events on $\ell$, then
-  $m_0\preceq m_1$.  Thus, the leads-to relation is a discrete step,
-  and if $m_0\not= m_1$, then the latter comes definitely later.
+  with $n$ and $m_1$ being transition events on $\ell$, then
+  $m_0\preceq m_1$.  The event $m_0$ may be either a transition
+  or a pure observation.  Thus, if $m_0\not= m_1$, then
+  $m_0\prec m_1$.
 
   We call axiom (i) the \textbf{discrete-after} axiom, since it forces
-  $m_1$ to come after a transition that is the target of the
-  $\leadsto$ edge.
+  $m_1$ to occur at or after the target of the $\leadsto$ edge.
+
   \item[Axiom (ii)] states that when $m_0\prec n$ and $m_1\leadsto n$,
   each $m_i$ being a transition on $\ell$, then $m_0\preceq m_1$.
   Again, the leads-to relation is a discrete step, and if
@@ -569,13 +592,13 @@ location $\ell$.
 The symmetry between these two principles is better brought out if we
 omit to state, in (i), that $n$ is a transition.  The source of a
 leads-to edge is always a transition.  The common idea is that a weak
-ordering holds between $m_0$ and $m_1$, whenever one is a connected to
+ordering holds between $m_0$ and $m_1$, whenever one is connected to
 $n$ by $\leadsto$ and the other by $\prec$.  They jointly say:  a
 transition ordered with respect to one end of a leads-to arrow has the
 corresponding weak ordering with respect to the other end.
 
 %   Their concrete form may be found in the output of {\cpsa}
-%   specifications using state, such as~\texttt{doc/examples/open-closed.tst},
+%   specifications using state, such as~\texttt{examples/open-closed.tst},
 %   although {\cpsa} refers to them as the \texttt{shearsRule} and
 %   \texttt{invShearsRule}, resp.
 
@@ -599,7 +622,7 @@ possibilities must each be explored.
     \xymatrix@R=1mm@C=1mm{&
       *+[F]{n_0}\ar@{~>}[ddl]\ar@{.>}[ddr]^{\prec} & \\
       & & & \Longrightarrow &  \textcolor{red}{\mathsf{false}}  \\
-      *+[F]{n_1} &\succ & *+[F]{m}}
+      {n_1} &\succ & *+[F]{m}}
     %
   \]
   \[ \xymatrix@R=1mm@C=4mm{&
@@ -624,8 +647,9 @@ events concern the same location $\ell$, the rules are:
 
   Equivalently, a single node leads to at most one transition node.
   \item[No interruption,] which says that a transition node $m$ is
-  never properly between transition nodes $n_0$ and $n_1$ when
-  $n_0\leadsto n_1$.
+  never properly between state events $n_0$ and $n_1$ when
+  $n_0\leadsto n_1$.  The target $n_1$ may be either a transition
+  or a pure observation.
 
   Thus, a transition node $m$ cannot ``interrupt'' the leads-to edge.
   \item[Cake rule,] which says that if a node $n_0$ leads to two other
@@ -645,7 +669,7 @@ can't eat your cake at $n_1$ and have it too at $m$, at least not if
 $m$ follows $n_1$.
 
 Again, their concrete form may be found in the output produced by
-{\cpsa} for the \texttt{doc/examples/open-closed.scm} example.
+{\cpsa} for the \path{doc/examples/open-closed.scm} example.
 
 \paragraph{Why these rules are consequences.}  Each of these rules is
 easily justified from the discrete-after and discrete-before rules,
@@ -664,11 +688,11 @@ $\preceq$ is a (weak) partial order.
   \item[No interruptions rule:]  For the no interruptions rule, apply
   discrete-after to infer that $n_1\preceq m$.  But since
   $m \prec n_1$ is also assumed, this would yield a cycle.
-  \item[Cake rule:]  For the cake rule, apply discrete-before,
-  instantiating its variable $m_0$ as $m$, its $m_1$ as $n_0$, and its
-  $n$ as $n_1$.  Thus, it follows that $m\preceq n_0$, but the
-  leads-to edge $n_0\leadsto m$ implies $n_0\prec m$, yielding a
-  contradiction.
+  \item[Cake rule:]  Since $n_0\leadsto n_1$, we have
+  $n_0\prec n_1$.  Apply discrete-after to
+  $n_0\leadsto m$ and $n_0\prec n_1$.
+  Because $n_1$ is a transition, this gives $m\preceq n_1$,
+  contradicting the assumed ordering $n_1\prec m$.
 \end{description}
 
 \subsection{Syntax for state}
@@ -692,11 +716,11 @@ Thus, Fig.~\ref{fig:dev:open}, which uses a number of operators from a
   \texttt{dev-key-state}, \texttt{open-req}, \texttt{door-state}, and
   \texttt{opened} are tuple operators, and \texttt{hash-dk} is a hash
   operator, in essence a key derivation function.  This example is
-  found in~\texttt{doc/examples/open-closed.scm}.}
+  found in~\path{doc/examples/open-closed.scm}.}
 %
 shows a role that manipulates two variables \texttt{lk, ls} of sort
 \verb|locn|.  Its intent is to open a door in response to a suitable
-encrypted command, conforming its action.
+encrypted command, confirming its action.
 %
 \ttindex{locn} 
 %
@@ -739,10 +763,15 @@ stateful devices such as the fact that no role will update one
 location on one device and another location on another in the same
 transaction. If the locations can be viewed as fixed addresses on a
 device then one can even use \verb|(cat d "l")| with a constant to
-represent the location. 
+represent the location.
+
+The event keyword determines whether an event communicates on a
+channel or accesses state. Even when substitution makes their channel
+and location names equal, \texttt{send}/\texttt{recv} events do not
+become \texttt{stor}/\texttt{load} events. As a result, a channel and
+a location may share a name, but will remain separate.
 \ttindex{load}
 \ttindex{stor}
-
 
 % Observe that the \verb|stor| event immediately follows a \verb|load|
 % event, and this is in fact always the case.  Since together they
@@ -765,6 +794,14 @@ requirements that:
   % value was \verb|load|ed in this state segment.
 \end{enumerate}
 %
+These restrictions apply to instantiated strands as well as to the
+role as written. Two different location variables may become equal
+through substitution. CPSA rejects instances in which this would make
+two loads or two stores in the same state segment access the same
+location. For example, a segment containing \texttt{(load l1 x)} and
+\texttt{(load l2 y)} cannot be instantiated with \texttt{l1} and
+\texttt{l2} naming the same location.
+
 A particular state segment is a \emph{transition for} a location
 $\ell$ iff there is a \verb|stor| into $\ell$ in this state segment.
 It is a \emph{(pure) observation for} $\ell$ iff there is a
@@ -786,21 +823,20 @@ cases, the state segment is a pure observation for both $\ell_1$ and
 $\ell_2$.
 
 \paragraph{Rules for protocols with
-  state.}  \label{state:gen:rules:start} {\cpsa} generates three types
-of rules for protocols that manipulate state, in addition to the two
-axioms of Section~\ref{sec:channels:state:axioms} and the three
-consequences of Section~\ref{sec:channels:state:consequences}.%
+  state.}  \label{state:gen:rules:start} {\cpsa} evaluates transition
+predicates directly from the instantiated state traces and generates
+rules enforcing the state assumptions described below. These work
+together with the two axioms of
+Section~\ref{sec:channels:state:axioms} and the three consequences of
+Section~\ref{sec:channels:state:consequences}.%
 %
 \footnote{See Section~\ref{sec: rules} for rules in {\cpsa}.}
 
-The first kind are the \emph{transition rules}, and these are
-generated entirely automatically by {\cpsa}.  The axioms and rules of
-Sections~\ref{sec:channels:state:axioms}--\ref{sec:channels:state:consequences}
-depend on which events are transition events, the boxed events in
-Figs~\ref{fig:leads:to}--\ref{fig:derived:state:rules}.  Moreover, the
-syntax of the state segments determines which these are.  Thus,
-{\cpsa} generates rules that imply that an event is a transition event
-if:
+The native predicate \texttt{(trans z i)} holds when event
+\texttt{i} on strand \texttt{z} is a transition event. Its value
+is computed from the instantiated strand trace, including the
+location values and the events present at the strand's current
+height. An event is a transition event if:
 %
 \begin{enumerate}
   \item it is a \verb|stor| event; or
@@ -809,16 +845,15 @@ if:
   location $\ell$.
 \end{enumerate}
 %
-These are the transition rules.
 \ttindex{trans}
 
-The second kind are the \emph{generated state value rules}.  As we
-mentioned at the start, a generated state value is a value $v$ that is
-definitely non-initial.  Thus, if a \verb|load| event reads a
-generated state value $v$ from a location $\ell$, then $\ell$ is
-acting like an authenticated channel for $v$.  In particular {\cpsa}
-will consider which instances of the roles could previously have
-stored $v$ into $\ell$; one of those must be present.
+The \emph{generated state value rules} concern values that are
+definitely non-initial.  As we mentioned at the start, a generated
+state value is a value $v$ that is definitely non-initial.  Thus, if a
+\verb|load| event reads a generated state value $v$ from a location
+$\ell$, then $\ell$ is acting like an authenticated channel for $v$.
+In particular {\cpsa} will consider which instances of the roles could
+previously have stored $v$ into $\ell$; one of those must be present.
 \index{generated state value}
 
 A generated state assumption may be introduced as a per-strand
@@ -847,7 +882,7 @@ state value whenever an instance of the role is long enough to furnish
 values for the variables that appear in it.  Fig.~\ref{fig:dev:open}
 contains a role-level generated state assumption, namely
 \texttt{(dev-key-state d o k)}.  Since the trace of the
-\texttt{dev-open} rule loads a value of this form as its first action,
+\texttt{dev-open} role loads a value of this form as its first action,
 these variables have values in every instance of height $\ge 1$.
 
 {\cpsa} enforces this role-level assumption by generating a rule
@@ -855,11 +890,13 @@ stating:
 %
 {\small
 \begin{verbatim}(defgenrule gen-st-dev-open-0
-    (forall ((z strd) (k skey) (o d name))
-      (implies
-        (and (p "dev-open" z 1) (p "dev-open" "k" z k)
-             (p "dev-open" "o" z o) (p "dev-open" "d" z d))
-        (gen-st (dev-key-state d o k)))))
+  (forall ((z strd) (d o name) (k skey))
+    (implies
+      (and (p "dev-open" z (idx 1))
+           (p "dev-open" "k" z k)
+           (p "dev-open" "o" z o)
+           (p "dev-open" "d" z d))
+      (gen-st (dev-key-state d o k)))))
 \end{verbatim}
 }
 %
@@ -867,8 +904,8 @@ stating:
 rules it has generated automatically from rules that were explicitly
 written by the specifier, as described in Section~\ref{sec: rules}.
 
-Finally, the third kind of rule concerns \emph{critical sections}.
-These are generated automatically for each state segment.  
+Finally, additional rules enforce \emph{critical sections}.
+These are generated automatically for each state segment. 
 %
 \begin{figure}\small
 %
@@ -892,34 +929,73 @@ These are generated automatically for each state segment.
 %
 \begin{figure}\small
   %
-\begin{verbatim}  (defgenrule cau-dev-up-2
-    (forall ((z z1 strd) (i indx))
+\begin{verbatim}   (defgenrule cau-dev-up-2
+    (forall ((i indx) (z1 z strd))
       (implies
-        (and (p "dev-up" z 3) (prec z1 i z 2))
-        (or (= z z1) (prec z1 i z 1)))))
+        (and (p "dev-up" z (idx 3)) (prec z1 i z (idx 2)))
+        (or (= z z1) (prec z1 i z (idx 1))))))
 
   (defgenrule eff-dev-up-3
-    (forall ((z z1 strd) (i indx))
+    (forall ((i indx) (z1 z strd))
       (implies
-        (and (p "dev-up" z 4) (prec z 3 z1 i))
-        (or (= z z1) (and (p "dev-up" z 5) (prec z 4 z1 i))))))\end{verbatim}
+        (and (p "dev-up" z (idx 4)) (prec z (idx 3) z1 i))
+        (or (= z z1)
+            (and (p "dev-up" z (idx 5))
+                 (prec z (idx 4) z1 i))))))\end{verbatim}
 %
   \caption{Critical section:  Generated rules}
   \label{fig:critical:section:rules}
 \end{figure}
 %
-These generated rules imply that any node that precedes one of the
-events in a state segments must precede all of them.  Any node that
-follows one of the store events must follow all of them.  Thus for
-instance in Fig.~\ref{fig:critical:section}, the load events at
-indices 1, 2 and the store events at indices 3, 4 occur with
-transaction-like atomicity.  {\cpsa} generates the rules in
-Fig.~\ref{fig:critical:section:rules}.  They are of value only when
-the state segment has multiple loads or multiple stores.  In this
-particular example, the critical section declaration does not in fact
-make a difference to the analysis.
+For nodes on other strands, these rules constrain orderings around
+the loads and stores of a state segment.  In
+Fig.~\ref{fig:critical:section}, the cause rule requires any node
+preceding the load at index 2 to precede the first load, at index 1.
+The effect rule requires any node following the store at index 3
+to follow the last store, at index 4.  It also requires the strand
+to extend through that last store if necessary.
+
+The equality disjunct in each rule exempts nodes on the same strand.
+Thus, these rules propagate incoming orderings to the beginning of
+the load sequence and outgoing orderings from the end of the store
+sequence.  They are useful when a state segment has multiple loads
+or multiple stores.
 %
 \label{state:gen:rules:end}
+
+\subsection{Visualizing state}
+\label{sec:visualizing:state}
+
+State events have distinct node colors in the graphical output.
+An explained \texttt{load} event is light steel blue, while an
+explained \texttt{stor} event is gray. State events marked
+unrealized are orange. The printed trace identifies each event
+as a \texttt{load} or \texttt{stor}, independently of its color.
+
+Blue arrows represent \texttt{leads-to} relations: a stored state
+value supplies the state read by a load. Black cross-strand arrows
+represent other precedence relations. A precedence relation need not
+imply a leads-to relation. The critical-section rules can imply
+additional precedence relations around a state segment.
+
+Figure~\ref{fig:state:visual:elements} illustrates these conventions
+using item 6 from the analysis of \path{doc/examples/open-closed.scm}.
+Strands are numbered from left to right, starting at zero; event
+positions also start at zero. The blue arrow from \texttt{(1 3)} to
+\texttt{(0 0)} supplies the device-key state. The black dashed arrow
+from \texttt{(1 4)} to \texttt{(0 0)} records additional ordering
+required by the critical-section rules. The orange load at
+\texttt{(0 1)} remains unexplained, so this is an intermediate
+skeleton rather than a shape.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{state_visual_elements}
+  \caption[Visualizing state]{State events and orderings in item 6
+    of the \texttt{open-closed.scm} analysis.}
+  \label{fig:state:visual:elements}
+\end{figure}
+\clearpage
 
 \subsection{Channels and state:  Summary}
 \label{sec:channels:state:summary}
@@ -943,7 +1019,7 @@ values with the \texttt{gen-st} property satisfy the
 
 Besides these properties, mutable state also requires modeling the
 fact that an old state value can no longer be observed in a location
-after that location has undergone a transition.  We express these in
+after that location has undergone a transition.  We express this restriction in
 the two axioms of Fig.~\ref{fig:leads:to}; {\cpsa} also uses their
 three consequences as shown in Fig.~\ref{fig:derived:state:rules} for
 efficiency.
@@ -952,10 +1028,10 @@ The modeling distinguishes between \emph{transitions} on a location,
 which are expressed in state segments that contain a \verb|stor| to
 it, and \emph{observations}, expressed in state segments that contain
 a \verb|load| but no \verb|stor| to it.  {\cpsa} determines which
-events are transitions on a location automatically, and generates
-rules to keep track of this information.  Rules are also available to
-determine which state values are \emph{stored} state values, and these
-are generated from \texttt{gen-st} declarations.
+events are transitions on a location directly from the instantiated
+traces. Rules are also available to determine which state values are
+\emph{stored} state values, and these are generated from
+\texttt{gen-st} declarations.
 
 {\cpsa}'s job is to enumerate shapes.  When a specification
 distinguishes a kind of value that can only appear in an initial

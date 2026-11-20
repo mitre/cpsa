@@ -3,15 +3,12 @@
 
 \section{Basic Installation}
 
-The use of {\cpsa} requires Haskell, the programming language in which
-{\cpsa} is coded.  Our recommendation is to use the Haskell Platform,
-which is available for Windows, Mac, and Linux.  The ``Core'' platform
-is sufficient, but the ``Full'' platform is also fine.  On Linux,
-install the \texttt{haskell-platform} package.  Otherwise, follow the
-download and installation instructions at:
+Building {\cpsa} requires the Glasgow Haskell Compiler (GHC) and the
+Cabal build tool. These can be installed using GHCup. Follow
+instructions at
 
 \begin{center}
-\url{http://www.haskell.org/platform/}
+\url{https://www.haskell.org/ghcup/install/}
 \end{center}
 
 To install {\cpsa}, run in a terminal or command prompt:
@@ -20,41 +17,87 @@ To install {\cpsa}, run in a terminal or command prompt:
 \texttt{\$ cabal install cpsa}
 
 Note that if you are behind a proxy, you may have to set the http
-proxy for your shell if you haven't already. For example, on a mac:\\
+proxy for your shell if you haven't already. For example, on a Mac:\\
 \texttt{\$ export http\_proxy=http://proxy.myorg:port}\\
 On Windows:\\
 \texttt{\$ set HTTP\_PROXY=http://proxy.myorg:port}
 
-Cabal will install {\cpsa} in a directory specified in its config file
-(usually in ~/.cabal/config, unless you've installed Haskell in a
-different directory). Instructions for changing your path are included
-in the config file. The final step in the cabal install process should
-print the location that {\cpsa} has been installed in.
+Ensure that Cabal's executable installation directory is on your
+\texttt{PATH}. If the shell cannot find \texttt{cpsa4} after
+installation, check the installation location reported by Cabal.
+% Cabal will install {\cpsa} in a directory specified in its config file
+% (usually in ~/.cabal/config, unless you've installed Haskell in a
+% different directory). Instructions for changing your path are included
+% in the config file. The final step in the cabal install process should
+% print the location that {\cpsa} has been installed in.
 
 \subsection{Getting the Source}
-If you have trouble with \texttt{cabal}, or if you'd like extra
-features such as the {\cpsa} test suite of example protocols, you can
-download the current source distribution directly~at:
+The source repository, including the test suite and additional
+examples, is available at:
 
 \begin{center}
-  \url{http://github.com/mitre/cpsa}
+  \url{https://github.com/mitre/cpsa}
 \end{center}
 
-There is a directory named \texttt{cpsa4} at the top-level of the
-repository.  It contains a copy of the {\cpsa} sources downloaded and
-compiled using \texttt{cabal}.  On all platforms, to install from this
-source, change into the \texttt{cpsa4} directory and type:
+Download and extract the release source archive, or obtain a checkout
+of the repository. Change into the directory containing
+\texttt{cpsa.cabal}, then run:
+
+% There is a directory named \texttt{cpsa4} at the top-level of the
+% repository.  It contains a copy of the {\cpsa} sources downloaded and
+% compiled using \texttt{cabal}.  On all platforms, to install from this
+% source, change into the \texttt{cpsa4} directory and type:
 
 \begin{verbatim}
 $ cabal update
-$ cabal install parallel
-$ cabal configure
-$ cabal build
-$ cabal install
+$ cabal build all
+$ cabal install all:exes
+\end{verbatim}
+
+To replace executables from an existing installation, use:
+
+\begin{verbatim}
+$ cabal install all:exes --overwrite-policy=always
 \end{verbatim}
 
 Alternatively, there are other install options described in
-\texttt{README.txt} in the \texttt{cpsa4} directory.
+\texttt{README} in the top-level directory.
+
+\subsection{Running the test suites}
+\label{sec:test-suites}
+
+The source distribution includes the \texttt{cpsatst} test runner,
+which requires Bash 3.2 or newer and ordinary Unix tools.
+From the source directory, run:
+
+\begin{verbatim}
+$ ./cpsatst
+\end{verbatim}
+
+This runs both the legacy protocol examples and the behavior
+regressions. Use \texttt{--legacy-only} or
+\texttt{--regressions-only} to select one suite, or
+\texttt{--group NAME} to select a regression group.
+The default timeout is 90 seconds per command; some examples
+require longer. Results and diagnostic logs are written under
+\texttt{dist/cpsatst}.
+
+Legacy inputs ending in \texttt{.scm} must succeed.
+Inputs ending in \texttt{.prot} are converted before analysis.
+For \texttt{.lsp} inputs, the saved expectation determines whether
+success or a search-limit abort is expected.
+Files ending in \texttt{.lisp} are excluded.
+Negative regression inputs ending in \texttt{.bad} must be rejected
+with the expected diagnostic.
+
+The legacy suite compares shape sets using \texttt{cpsa4cmp};
+behavior regressions compare complete saved outputs or rejection
+diagnostics. Before updating an expectation, review the complete
+output and distinguish changes in shapes from changes in labels,
+search order, or presentation.
+
+See \texttt{tst/README} and
+\texttt{tst/regressions/README.md} for further instructions.
 
 \section{Finding Documentation}
 {\cpsa} comes with documentation, but it can be difficult to locate by
@@ -112,12 +155,12 @@ $ mkdir project
 $ cd project
 $ cpsa4init
 Created Makefile
-Created cpsa.mk
-Created Make.hs
+Created cpsa4.mk
+Created Make4.hs
 Created cpsa4prolog.pl
 \end{verbatim}
 
-The \texttt{cpsa4init} will not overwrite a file if it is already
+The \texttt{cpsa4init} command will not overwrite a file if it is already
 present in the current directory.  The distribution provides two ways
 to relieve users of the tedium of issuing individual commands.
 
@@ -153,10 +196,9 @@ to relieve users of the tedium of issuing individual commands.
 The easiest way to orchestrate {\cpsa} programs is to use GNU make.  A
 {\cpsa} project contains the files \texttt{Makefile} and
 \texttt{cpsa4.mk}.  To analyze the problems in your project, type
-\texttt{make}.  Edit the file \texttt{Makefile} to adjust program
-flags to suit your needs.  For example, you many want to enable the
-use of multiple processors during protocol analysis as described in
-Section~\ref{sec:parallelism}.
+\texttt{make}.  Edit \texttt{Makefile} to adjust program
+flags to suit your needs. By default, it sets a 512 MiB heap limit and
+enables parallel execution. See Section~\ref{sec:parallelism}.
 
 The {\cpsa} program is Emacs friendly. If you run the above makefile
 via \texttt{M-x compile}, the results will be displayed in a buffer in
@@ -169,11 +211,13 @@ file.
 This approach is designed to be easy for Windows users, who do not want
 to bother installing Cygwin or MSYS.
 
-Locate \texttt{Make.hs} in your project directory. If using Windows,
-double-click on the file and it will open up a new window with a
-prompt. On a Mac or Linux machine, run \texttt{\$ ghci Make.hs}
+In your project directory, start GHCi with:
 
-From the \texttt{Make.hs} prompt, you can use the following commands:
+\begin{verbatim}
+$ ghci Make4.hs
+\end{verbatim}
+
+At the GHCi prompt, you can use the following commands:
 
 \begin{itemize}
 \item \texttt{build}: Run {\cpsa} on all protocols (.scm files) in the
@@ -206,8 +250,8 @@ options by default.
 
 \subsection{Parallelism}\label{sec:parallelism}
 
-CPSA is built so it can make use of multiple processors.  To make use
-of more than one processor, start CPSA with a runtime flag that
-specifies the number of processors to be used, such as
-\verb|+RTS -N4 -RTS|.  The GHC documentation describes the \texttt{-N}
-option in detail.
+CPSA is built so it can make use of multiple processors. The generated
+GNU Makefile already enables parallel execution with \texttt{+RTS -N
+  -RTS}. To request a particular number of capabilities, use a flag
+such as \texttt{+RTS -N4 -RTS}. The Haskell helper (\texttt{Make4.hs})
+does not enable parallel execution by default.

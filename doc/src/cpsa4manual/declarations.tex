@@ -61,7 +61,7 @@ bundles in which that nonce appears in a ``create'' instance.
 
 There are four declarations that may be used in {\cpsa} to represent
 a secrecy assumption, but these assumptions are distinct from each other
-and each have a particular semantic and syntactic meaning.
+and each has a particular semantic and syntactic meaning.
 
 \index{carried subterm}
 To describe these assumptions, we first need some terminology.  We
@@ -111,10 +111,13 @@ bundles in which the declared value generates on only one strand.
 Note that if a value that generates uniquely generates on a regular
 strand, it cannot be produced in a ``create'' instance.
 
-The \texttt{uniq-orig} (resp. \texttt{uniq-gen}) declaration can only
-be used in {\cpsa} input for values that do originate (resp. generate)
-on the role or in the skeleton in which the declaration appears.  This
-forces the use of such declarations to create a secrecy assumption.
+Within a role, a \texttt{uniq-orig} declaration requires the value to
+originate on that role, and a \texttt{uniq-gen} declaration requires
+it to generate on that role. These requirements are checked when the
+role is loaded. A skeleton query may instead assume unique origination
+or generation without already containing the corresponding origin or
+generation node.
+
 
 Because ``generation'' covers a wider set of occurrences than
 ``origination,'' a value that originates uniquely on one strand may
@@ -153,25 +156,44 @@ Note: these four declarations (\texttt{uniq-orig, non-orig,
   pen-non-orig,} and \texttt{uniq-gen}) may only be applied to basic
 values.  One of the main purposes of such declarations is to restrict
 the use of the ``create'' role in bundles, so such declarations on
-values that cannot be produced in the ``create'' role is undesirable.
+values that cannot be produced in the ``create'' role are undesirable.
 
 \section{Diffie-Hellman declarations}
 A declaration arises as a part of the algorithm {\cpsa} uses for
-Diffie-Hellman protocols.  Like other declarations, these may be
-provided as part of a protocol or skeleton input.
+Diffie-Hellman protocols. Like other declarations, this may be
+provided as part of a role or skeleton declaration.
 
 \begin{itemize}
 
-  \item \ttindex{absent} The \texttt{absent} declaration specifies
-    that a particular \scap{rndx} variable does not occur in an % base or
-    exponent expression.  This declaration is automatically added to
-    specify $x$ is absent within $y$ whenever $y$ is an %  base or
-    exponent expression that occurs in a strand in which $x$ is
-    declared \texttt{uniq-gen} before the point where $x$ is
-    generated.  This declaration is also added by the algorithm in
-    rare circumstances.
-%z
+\item \ttindex{absent} The \texttt{absent} declaration states that a
+  particular \texttt{rndx} variable has coefficient zero in an
+  exponent expression after algebraic normalization. % It is added
+  % automatically in certain circumstances to ensure that a freshly
+  % chosen \texttt{rndx} has no (known) algebraic relation to earlier
+  % exponents. 
+  Its syntax is given in Table~\ref{tab:decl_syntax}.
+
+  For example, \texttt{(absent (x (rec x)))} cannot hold:
+  an inverse occurrence still counts as an occurrence.
+  In contrast, \texttt{(absent (x (mul x (rec x))))} holds
+  algebraically because the product normalizes to \texttt{(one)}. 
+  %z
 \end{itemize}
+
+An absence assertion can constrain the values assigned to exponent
+variables. For example, \texttt{(absent (x (mul alpha x)))},
+where \texttt{alpha} has sort \texttt{expt}, requires
+\texttt{alpha} to cancel the occurrence of \texttt{x}.
+One possibility is \texttt{alpha = (rec x)}.
+Thus, absence is not merely a textual check on the expression
+as originally written.
+
+{\cpsa} also introduces absence assertions automatically. If a role
+declares \texttt{x} uniquely generated, exponent expressions occurring
+before its generation must not depend on \texttt{x}.  Additional
+assertions can arise during analysis. Absence assertions may remain in
+the output after constraints have been solved. They continue to
+restrict subsequent instantiations and mappings.
 
 \section{Declaring skeletons}
 \label{sec:defskeleton}
@@ -194,7 +216,7 @@ Figs.~\ref{fig:ns init pov}--\ref{fig:ns resp pov} has the form
 \end{center}
 %
 \texttt{prot-name} is the name of the protocol.  The \texttt{(vars
-  ...)} give the names and sorts of the values appearing in the
+  ...)} form gives the names and sorts of the values appearing in the
 resulting skeleton, for instance values that may be parameters of one
 or more role instances in the skeleton, and may appear in the
 assumptions.  The assumptions include unique origination and
@@ -215,11 +237,12 @@ specifier.  The \texttt{strand-decls} consist of one or more forms
 Generally, a \texttt{defskeleton} $q$ containing a
 \texttt{(deflistener t)} declaration is used to see whether the term
 \texttt{t} remains confidential in the situation described by the
-remainder $q'$ of the \texttt{defskeleton}.  If {\cpsa} determines that
-there are no shapes for this query, then there is no extension of $q'$
-in which the participants emit messages allowing the adversary to
-extract \texttt{t}.  Typically, this is what the specifier intends to
-find:  These are non-disclosure queries.  
+remainder $q'$ of the \texttt{defskeleton}.  If {\cpsa} determines
+that there are no shapes for this query after a complete analysis,
+then there is no extension of $q'$ in which the participants emit
+messages allowing the adversary to extract \texttt{t}.  Typically,
+this is what the specifier intends to find: These are non-disclosure
+queries.
 
 A \texttt{defskeleton} form most frequently contains a single
 \texttt{defstrand} or \texttt{defstrandmax}, in which case {\cpsa}
@@ -252,7 +275,7 @@ those two bindings appear because the skeleton variable \texttt{n1} is
 assumed uniquely originating, and \texttt{b} appears because
 \texttt{(privk b)} is assumed non-originating.  Any other parameters
 may be omitted, in which case {\cpsa} supplies an unconstrained value
-for it.    
+for each.    
 
 \iffalse
 
@@ -516,11 +539,13 @@ skeleton query declarations.  For instance, the {\cpsa} tool creates
 associations in its \texttt{defskeleton} outputs specifying things
 like the algorithmic method used to produce this skeleton, or the
 label of the parent, etc.  {\cpsa} handles comments in the same way.
-Any association list entry \verb|(header| \dots
-\emph{stuff}\dots\verb|)| in which the header is unrecognized is
-treated as a comment, and preserved in the output.  This is convenient
-not just for documenting your specifications, but also for defining
-material to be used not by {\cpsa} itself but by downstream tools.
+An association-list entry \verb|(header| \dots
+\emph{stuff}\dots\verb|)| whose header is unrecognized does not impose
+a constraint on the analysis. Unrecognized entries in protocol and
+role declarations are retained when those declarations are
+printed. Unrecognized entries in skeleton queries are generally
+discarded. Use explicit \texttt{comment} entries for explanatory
+notes. Other association-list headers can be used by downstream tools.
 
 Be careful when using declarations that you do not mis-spell the
 keywords!  If you do, they will typically be treated just like a

@@ -1,12 +1,13 @@
 \chapter{The CPSA Search Algorithm}
 \label{ch:algorithm}
 
-The result of running the \texttt{cpsa4shape} tool is a file that
-contains only ``shapes'', which include all essential structures
-possible in executions of the protocol under the conditions input to
-the analysis.  Although this output contains the most important
-elements of the results of an analysis, it can be useful to an analyst
-to examine the full result.
+The result of running the \texttt{cpsa4shapes} tool (when the analysis
+completes without bounds or errors) is a file that contains only
+``shapes'', which include all essential structures possible in
+executions of the protocol under the conditions input to the analysis.
+Although this output contains the most important elements of the
+results of an analysis, it can be useful to an analyst to examine the
+full result.
 
 Consider analyzing a protocol that has a secrecy property you wish to
 guarantee.  After modeling the protocol, you model a set of conditions
@@ -23,8 +24,8 @@ however, can be used to understand the space of attacks that were
 explored, which gives a much clearer sense of \emph{why} the analysis
 resulted in no shapes.
 
-It is a complicated and somewhat unnatural process modeling a protocol
-and setting up the conditions for an analysis.  Human error is
+Modeling a protocol and setting up the conditions for an analysis is
+a complicated and somewhat unnatural process.  Human error is
 possible, and when a human error occurs, it is difficult for the
 analyst---most likely, the human that made the error in the first
 place---to distinguish a human error from a correct analysis result.
@@ -93,6 +94,22 @@ The notion of a carried sub-term can be defined recursively: a term
 carries itself, a pair carries either of its components, and an
 encryption carries its plaintext.
 
+Authentication tests track an escape set of message contexts
+protecting the critical term in earlier transmissions. By default,
+escape-set checking also allows fresh renaming of variables outside
+the image of the input point of view, while keeping variables in that
+image fixed. Thus, a change in only these additional variables need
+not count as an escape from the protecting contexts.
+
+With this expanded check, {\cpsa} disables the thinning pass otherwise
+performed at the end of a test-solving step. Thinning removes
+redundant strands, and was previously required for the analysis of
+many protocols (including even \texttt{ns.scm}) to complete
+successfully. The expanded escape sets serve a similar purpose,
+obviating the need for thinning. The old behavior with smaller escape
+sets and thinning enabled can be restored using the
+\texttt{--small-escape-sets} option. 
+
 The four strategies are:
 
 \begin{itemize}
@@ -117,6 +134,14 @@ The four strategies are:
   not known to be derivable is in fact derivable.
 
 \end{itemize}
+
+A proposed augmentation or contraction may cause a uniquely
+originating value to appear to originate on an additional
+strand. Sometimes a refinement can avoid this conflict by making an
+earlier reception on that strand carry the value. The later
+transmission then forwards a previously received value rather than
+originating it. CPSA searches for these receive-before-transmit
+alternatives by default; this process is called deorigination.
 
 When examining a skeleton and one of its children in a full {\cpsa}
 analysis it is often simple to determine which sort of strategy was
@@ -149,11 +174,10 @@ able to check the internal format of the ticket.
 \subsection{The operation field}
 \label{sec:operation}
 \index{operation field} Examining the full {\cpsa} analysis is
-essential to detecting the mistake.  Each skeleton has an
-\texttt{operation} field describing how it was derived from its
-parent, with one exception: when the input skeleton does not meet all
-the requirements for a skeleton, the first child will be the minimal
-skeleton incorporating the input.
+essential to detecting the mistake.  The skeletons resulting from
+search steps contain an \texttt{operation} field describing how each
+was derived from its parent. Initial conversion of the input into one
+or more skeletons may produce results without an operation field.
 
 In \texttt{kerb.xhtml}, tree 0 is the flawed model.  Item 0 is the input
 point of view and Item 1 is the completion of that input into a
@@ -183,18 +207,50 @@ four possibilities:
 \item \texttt{channel-test} indicates that the critical term at the test
   node was an authenticated channel message.
 \item \texttt{generalization} indicates that the skeleton was realized
-  and the tool is trying to make it more general without making it
-  unrealized.
+  and the tool has removed a listener that is no longer needed.
 \end{itemize}
+
+Other operations include \texttt{collapsed}, which identifies strands,
+and \texttt{applied-rules}, which records rule processing. A
+test-solving operation may also report \texttt{added-absence},
+introducing an absence constraint on an exponent.
 
 The second argument describes the operation; here, the operation is
 \texttt{added-strand} (regular augmentation), where the new instance
 is an instance of \texttt{keyserv} and is of length 2.  The third
-argument is the criticial term; here it was \texttt{(enc k n (ltk a s))},
+argument is the critical term; here it was \texttt{(enc k n (ltk a s))},
 the portion of the server's message intended for the initiator.  The
-last argument is a node, normally the test node, so in this case, the
+fourth argument is a node, normally the test node, so in this case, the
 \texttt{(0 1)} refers to strand 0, node 1---the second node of the
 initiator strand in Item 1.
+
+The operation field may include an escape set consisting of message
+contexts protecting the critical term. Expanded escape sets are
+typically infinite. That infinite collection is represented finitely
+by annotating the variables that can be renamed with the suffix
+\texttt{/*} to indicate they can be substituted with other values
+outside the image of the point of view.
+
+The \texttt{strand-map} field records how strands are mapped during
+the derivation step from the parent to the child. In contrast, the
+\texttt{maps} field records homomorphisms from the original point of
+view into the current skeleton, including both strand mappings and
+term bindings. These point-of-view mappings allow isomorphism checking
+and final shape comparison to preserve the circumstances specified by
+the query. The \texttt{origs} and \texttt{ugens} fields record
+origination and generation nodes for values declared
+\texttt{uniq-orig} and \texttt{uniq-gen}, respectively.
+
+Since the parent-to-child derivation information is placed on the
+\emph{child} skeleton, and since {\cpsa} only displays the first
+occurrence of the child, there needs to be a way to record the
+derivation information from secondary paths. Thus when the search
+produces a seen child, the information that would have been contained
+in the \texttt{operation} and \texttt{strand-map} fields of the child
+is included in a \texttt{seen-ops} field. When the seen child results
+from the final homomorphism check, this field records a
+\texttt{homomorphism-check} with the corresponding strand map of the
+homomorphism \emph{from} the seen child to the parent.
 
 Returning to our example, Item 2's critical term is the encryption
 $\enc{k,n}{SK(a,s)}$.  The regular augmentation creates a new
@@ -207,13 +263,15 @@ this step at which the analyst should notice there was a mistake of
 some sort.  If the analyst is trying to understand why it should be
 impossible for the secret $m$ to leak, thus far the reasoning is that
 if the initiator proceeds to its third event, there is a key server
-that agreed with the initiator on $a, s$, and $n$.  But since the
-second initiator node is red, this indicates there is still something
-unexplained in the execution.
+that agreed with the initiator on $a, s$, and $n$. In Item 2, the
+initiator's second node \texttt{(0 1)} is still unrealized. In Item 3,
+that reception has been explained; the red node is now the listener
+reception \texttt{(1 0)} for $m$.  Thus, disclosure of $m$ remains
+unexplained.
 
 \begin{figure}
 \begin{center}
-\includegraphics[scale=0.8]{kerb_skel3_operation_circled}
+\includegraphics[height=7in]{kerb_skel3_operation_circled}
 \end{center}
 \caption{Flawed Kerberos key moment in analysis}
 \label{fig:kerb-skel3}
@@ -228,12 +286,13 @@ The operation field of Item 3 is telling:
 
 The critical term here is the encryption $\enc{k,a,b0}{K(b0,s)}$.
 Thus, the ticket portion of the initiator's reception is driving this
-step in the analysis.\footnote{Note that the specific encryption
-  $\enc{k,a,b0}{K(b0,s)}$ is not actually present in Item 2 or in Item
-  3, it is a side effect of the internal way {\cpsa} represents
-  variables and determines how to display them.  Still, only the
-  ticket portion of the node \texttt{(0 1)} is of this kind of format,
-  so the conclusion in the text is correct.}  After the displacement
+step in the analysis.\footnote{The operation records the critical term
+  from the parent skeleton, while its variables are displayed in the
+  child's naming context. Variables no longer present in the child may
+  therefore acquire names such as \texttt{b-0}. The test-node
+  reference \texttt{(0 1)} identifies the initiator's reception in
+  Item 2; its ticket component is \texttt{(enc k a b (ltk b
+    s))}.} After the displacement
 (which, you may notice, adds no new nodes), the key server agrees with
 the initiator on $b$.
 
@@ -252,6 +311,88 @@ Items 5, 6, and 7 follow a very similar path.  Item 6 makes Item 5 into
 a skeleton, while Item 7 adds a key server instance in which the key
 server agrees with the initiator on $a$ but not on $b$.  But Item 7 is
 a realized skeleton, while Item 2 is not realized.
+
+\subsection{Generalization and shape comparison}
+\label{sec:listener-deletion}
+\label{anchor:generalization}
+\index{deletion}\index{generalization}
+\index{minimality of {\cpsa} output}
+
+A realized skeleton explains all its receptions, but it may still
+contain unnecessary structure. Two parts of the default search
+address this: generalization removes added listeners, while final
+shape comparison determines whether a realized candidate is
+covered by a more general candidate.
+
+The example \texttt{door-disclosure.scm} illustrates both.
+A person sends a freshly chosen symmetric key $k$, signed with
+their private key and encrypted under a door's public key.
+The door returns a fresh challenge $t$ encrypted under $k$,
+and the person returns $t$ in the clear. A separate role,
+\texttt{squealer}, accepts the same initial message but discloses
+$k$ instead of issuing a challenge.
+
+The point of view contains a complete person strand and assumes
+that the person's and door's private keys are uncompromised.
+The analysis completes with two shapes: item 3 contains an
+ordinary door, while item 6 contains a squealer.
+
+\paragraph{Generalization.}
+One branch explains the person's encrypted reception by adding
+a listener for $k$. Item 5 realizes this branch by adding a
+squealer that discloses the key. The listener has served its
+purpose in the search: the squealer's transmission already makes
+$k$ available to the adversary.
+
+Item 6 therefore removes the listener, retaining the person and
+squealer strands; see Figure~\ref{fig:door-listener-deletion}.
+Its operation field records:
+\begin{quote}
+\verb|(operation generalization deleted (1 0))|
+\end{quote}
+The accompanying \texttt{(strand-map 0 2)} identifies the strands
+retained from item 5. Both items are realized, but item 6 is more
+general and is a shape. Listeners belonging to the input point
+of view cannot be deleted.
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{door_listener_deletion}
+\caption{Generalization removes an added key listener.}
+\label{fig:door-listener-deletion}
+\end{figure}
+
+\paragraph{Shape comparison.}
+Another branch produces realized item 4, containing a person,
+an ordinary door, and a squealer; see
+Figure~\ref{fig:door-shape-comparison}. Here the ordinary door
+supplies the encrypted challenge. But once the squealer has
+disclosed $k$, the adversary can construct that encryption
+without an ordinary door. Item 6 already describes this more
+general possibility.
+
+At the end of the search, {\cpsa} compares realized candidates
+using point-of-view preserving, strand-injective homomorphisms.
+There is such a homomorphism from item 6 into item 4: strand 0
+maps to strand 0, and strand 1 maps to strand 2. Thus item 4 is
+covered by item 6 and is excluded from the final shapes.
+Item 4 records:
+\begin{quote}
+\verb|(seen 6)|\\
+\verb|(seen-ops (6 (homomorphism-check 0 2)))|
+\end{quote}
+The seen-child link points from item 4 to item 6, while the
+homomorphism goes from item 6 into item 4. Unlike listener
+deletion, this comparison does not derive a child by removing
+a strand: it relates candidates reached along different
+search branches.
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{door_shape_comparison}
+\caption{Final shape comparison finds item 4 covered by item 6.}
+\label{fig:door-shape-comparison}
+\end{figure}
 
 %%% Local Variables:
 %%% mode: latex

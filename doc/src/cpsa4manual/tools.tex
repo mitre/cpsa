@@ -10,12 +10,15 @@ of the tool.
 \item[\texttt{cpsa4init}:] Populates a directory with files used to
   create a {\cpsa} project.  See Section~\ref{sec:cpsainit}.
 
-\item[\texttt{cpsa4shape}:] Cuts down {\cpsa}'s output to only show
-  final results---the shapes.
+\item[\texttt{cpsa4shapes}:] Cuts down {\cpsa}'s output to only show
+  final results---the shapes. It also retains shape candidates if the
+  input still contains them.
 
-\item[\texttt{cpsa4graph}:] Constructs an \textsc{xhtml} document that
-  visualizes the output of a {\cpsa} run or the output of
-  \texttt{cpsa4shape}.
+\item[\texttt{cpsa4graph}:] Visualizes an analysis or its extracted
+  shapes. The default output is an XHTML document containing SVG
+  diagrams. Other formats include compact SVG
+  (\texttt{--compact}), XHTML without search trees
+  (\texttt{--treeless}), and LaTeX (\texttt{--latex}).
 
 \item[\texttt{cpsa4goalsat}:]  Prints the labels of skeletons that do
   not satisfy a \texttt{defgoal}.  See
@@ -35,13 +38,55 @@ of the tool.
   description of things that happen in the intended execution of the
   protocol.  The s-expression \texttt{(msg A B M)} is used to indicate
   that role \texttt{A} sends \texttt{M}, while role \texttt{B}
-  receives it.  Other features of \texttt{cpsa4prot} are given in Table~\ref{tab:defprot_commands}.
+  receives it.  Other features of \texttt{cpsa4prot} are given in
+  Table~\ref{tab:defprot_commands}.
 
   See Figure~\ref{fig:defprot} for an
   example.
 
 \item[\texttt{cpsa4sas}:]  Generates Shape Analysis Sentences from the
   output of {\cpsa}.  See Section~\ref{sec:sas}.
+
+\item[\texttt{cpsa4hom}:] Searches for point-of-view preserving
+  strand-injective homomorphisms among shape candidates. It preserves
+  the analysis, marks surviving candidates as shapes, and marks
+  covered candidates as realized skeletons with the (more general)
+  source of the covering homomorphism as a seen child.
+
+  When \texttt{cpsa4} writes its output to \texttt{stdout}, it leaves
+  candidate markers in place and records the comparison results in
+  summary comments. Use \texttt{cpsa4hom} before extracting shapes.
+
+  \texttt{\$ cpsa4 protocol.scm | cpsa4hom | cpsa4shapes >
+    protocol\_shapes.txt}
+
+  With file output, \texttt{cpsa4} rewrites the candidate markers
+  automatically, so a separate call to \texttt{cpsa4hom} is
+  unnecessary. 
+
+  \texttt{\$ cpsa4 -o protocol.txt protocol.scm}\\
+  \texttt{\$ cpsa4shapes -o protocol\_shapes.txt protocol.txt}
+
+  If a user interrupts analysis before finalization, \texttt{cpsa4hom}
+  can compare the candidates already written. If, instead, {\cpsa} reaches
+  a strand bound or step limit, the comparison is performed
+  automatically, although \texttt{stdout} still retains the candidate
+  markers. In every incomplete search, a surviving candidate may be
+  covered by a more general result that the search has not yet
+  found. In such cases, the comparison can definitively rule out some
+  candidates as non-shapes, but it cannot guarantee that the surviving
+  candidates are truly shapes.
+
+\item[\texttt{cpsa4cmp}:]  Compares corresponding shape sets from two
+  analyses, problem by problem, up to point-of-view preserving
+  isomorphism. It reports any isomorphisms between the two
+  results, and identifies shapes that exist in one analysis but not
+  the other. This is useful for verifying that a new version of
+  {\cpsa} returns the same set of shapes even if the structure of the
+  search leads to different labels.
+
+  The program assumes the two files have corresponding analyses for
+  the same protocol. The outputs are not meaningful otherwise.
 
 \item[\texttt{cpsa4pp}:] Pretty prints {\cpsa} input.  It can also be
   used to translate S-expression syntax into \textsc{json} for use
@@ -57,9 +102,30 @@ of the tool.
 \item[\texttt{cpsa4json}:]  Translates {\cpsa} input in \textsc{json}
   syntax into S-expression syntax.
 
-\item[\texttt{cpsa4diff}:]  Compares the skeletons in two files.  If a
-  difference is detected, it prints the first difference and exits.
+\item[\texttt{cpsa4diff}:] Compares skeleton listings in order and
+  prints the first difference, ignoring some irrelevant skeleton
+  fields. Unlike \texttt{cpsa4cmp}, it compares their S-expression
+  representation rather than testing shape sets for isomorphism.
 
+\item[\texttt{cpsa4query}:] Searches analysis trees using queries
+  over skeleton fields and reports matching skeleton labels.
+
+\item[\texttt{cpsa4db}, \texttt{cpsa4dbprolog}:]
+  Convert analysis output into a database of facts and translate
+  that database into Prolog syntax, respectively.
+
+\item[\texttt{cpsa4dl}:] Translates dynamic-logic queries into Prolog.
+
+\item[\texttt{cpsa4debranch}:] Expands branching role descriptions
+  into separate roles.
+
+\item[\texttt{cpsa4roletran}:] Compiles annotated protocol roles
+  into language-independent procedures. See the accompanying
+  \texttt{cpsa4roletran.md} documentation.
+
+\item[\texttt{cpsa4rocq}, \texttt{cpsa4rolerocq}:]
+  Generate Rocq representations of compiled procedures and
+  protocol roles, respectively.
 \end{description}
 
 \begin{table}
@@ -73,7 +139,7 @@ prot&$\leftarrow$&(\sym{defprot} id alg vars form$\ast$ rule$\ast$ prot-alist)
 \\ &$\mid$&(\sym{to} role chmsg)
 \\ &$\mid$&(\sym{assume} role role-alist)
 \\ &$\mid$&(\sym{clone} role role)
-\\ chmmsg&$\leftarrow$&(\sym{chmsg} id term) $\mid$ (\sym{chmsg} term)
+\\ chmsg&$\leftarrow$&(\sym{chmsg} id term) $\mid$ (\sym{chmsg} term)
 $\mid$ term
 \end{tabular}
 \end{center}
@@ -82,7 +148,7 @@ $\mid$ term
 
 \begin{table}
   \begin{center}
-    \begin{tabular}{c|c}
+    \begin{tabular}{l|p{0.65\linewidth}}
       Form & Meaning \\
       \hline
       (\texttt{msg A B M}) & \texttt{A} sends \texttt{M} to \texttt{B} \\

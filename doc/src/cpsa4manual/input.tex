@@ -9,13 +9,23 @@ pre-processing: macros and file inclusion.
 
 \paragraph{File inclusion.}
 \ttindex{include} {\cpsa} input files that become large enough become
-unweildy, and the user may wish to break them down into logical
+unwieldy, and the user may wish to break them down into logical
 components and include one file in another.  For instance, one might
-wish to separate protocol definitions out so they can be reused, or
-a user might wish to put together a file of macros they find useful.
-To include one file in another, add \texttt{(include "filename")}
-as a top-level S-expression where you wish that file to be included.
-Inclusion recognizes only relative paths.
+wish to separate protocol definitions out so they can be reused, or a
+user might wish to put together a file of macros they find useful.  To
+include one file in another, add \texttt{(include "filename")} as a
+top-level S-expression where you wish that file to be included.
+Include filenames may be absolute or relative paths.  Relative paths
+are resolved from the directory in which \texttt{cpsa4} is run, not
+from the directory containing the including file. This also applies to
+nested includes.
+
+For example, when running \texttt{cpsa4 models/main.scm} from the
+project directory, an inclusion of \texttt{(include
+  "models/common.scm")} opens \texttt{models/common.scm} relative to
+that project directory.  Writing \texttt{(include "common.scm")}
+instead would look for \texttt{common.scm} directly in the project
+directory.
 
 \paragraph{Macros.}
 \ttindex{defmacro} \index{macros} The {\cpsa} pre-processor interprets
@@ -33,7 +43,7 @@ examples directory uses the following macro:
 \end{verbatim}
 
 The first input to the defmacro defines the format that will trigger
-the macro.  In this case, the first macros are defined for an
+the macro.  In this case, the macro is defined for an
 S-expression with keyword \texttt{refuse} and five additional inputs.
 The second input to the defmacro describes what the macro should be
 replaced with.  Symbols that exactly match the subsequent symbols in
@@ -51,7 +61,7 @@ can call on other macros, but there is a depth limit to the amount of
 recursion that this can entail.  In the example, \texttt{extend} is
 actually another macro.
 
-\ttindexalt{\^}{(macro splicing)}
+\index{^@\texttt{\textasciicircum} (macro splicing)}
 \index{macros!splicing} Normally a \texttt{defmacro} will
 replace a symbol with a single S-expression, but the \texttt{\^}
 (splice) keyword can be used to indicate that a macro should be
@@ -72,17 +82,19 @@ use of \texttt{\^} outside of macros can produce unanticipated behavior.
 \section{CPSA input syntax}
 \label{sec:input}
 
-The complete syntax for the analyzer using the Basic Crypto Algebra is
-shown in Table~\ref{tab:syntax}.  The start grammar symbol is
+
+The syntax accepted by the analyzer after preprocessing is shown
+in Table~\ref{tab:syntax}.  The start grammar symbol is
 \textsc{file}, and the terminal grammar symbols are: \textsc{(, ),
   symbol, string, integer,} and the constants set in typewriter font.
 
-The \textsc{alist}, \textsc{prot-alist}, \textsc{role-alist},
-and \textsc{skel-alist} productions are Lisp style association lists,
-that is, lists of key-value pairs, where every key is a symbol.
-Key-value pairs with unrecognized keys are ignored, and are available
-for use by other tools.  On output, unrecognized key-value pairs are
-preserved when printing protocols, but elided when printing skeletons.
+The \textsc{alist}, \textsc{prot-alist}, \textsc{role-alist}, and
+\textsc{skel-alist} productions are Lisp style association lists, that
+is, lists of key-value pairs, where every key is a symbol.  Key-value
+pairs with unrecognized keys are ignored by the analyzer.  They are
+preserved when printing protocol and role declarations for use by
+other tools, but discarded when loading skeleton queries. Explicit
+skeleton \texttt{comment} entries are retained.
 
 \begin{table}
 \begin{center}\scshape
@@ -90,35 +102,45 @@ preserved when printing protocols, but elided when printing skeletons.
 file&$\leftarrow$&herald?~form+
 \\herald&$\leftarrow$&
 (\sym{herald}~$[\mbox{symbol}\mid\mbox{string}]$~alist)
-\\form&$\leftarrow$&(\sym{comment}~$\ldots)\mid\mbox{protocol}\mid\mbox{skeleton}\mid\mbox{goal}$
+\\form&$\leftarrow$&(\sym{comment}~$\ldots)\mid\mbox{protocol}\mid\mbox{skeleton}
+                       \mid\mbox{goal}\mid\mbox{lemma}$
 \\ protocol&$\leftarrow$&
 (\sym{defprotocol} id alg role+ rule$\ast$ prot-alist)
 \\ id&$\leftarrow$&symbol
-\\ alg&$\leftarrow$&\sym{basic}~$\mid$~\sym{diffie-hellman}
+\\ alg&$\leftarrow$&\sym{basic}
 \\ role&$\leftarrow$&
 (\sym{defrole} id vars trace role-alist)
 \\ vars&$\leftarrow$&
 (\sym{vars} vdecl$\ast$)
 \\ vdecl&$\leftarrow$&(id+ sort)
 \\ trace&$\leftarrow$&(\sym{trace} \{event $\mid$ annot\}+)
-\\ event&$\leftarrow$&({dir term? term})
-\\ dir&$\leftarrow$&$\sym{send}\mid\sym{recv}\mid\sym{load}\mid\sym{stor}$
-\\ annot&$\leftarrow$&(\sym{cheq} id term) $\mid$
-                       (\sym{rely} conclusion) $\mid$ (\sym{guarantee} conclusion)
+%\\ event&$\leftarrow$&({dir term? term})
+%\\ dir&$\leftarrow$&$\sym{send}\mid\sym{recv}\mid\sym{load}\mid\sym{stor}$
+\\ event&$\leftarrow$&(\sym{send} term? term)
+\\ &$\mid$&(\sym{recv} term? term)
+\\ &$\mid$&(\sym{load} term term)
+\\ &$\mid$&(\sym{stor} term term)
+\\ annot&$\leftarrow$&(\sym{cheq} term term) $\mid$
+                       (\sym{rely} conclusion) $\mid$
+                       (\sym{guar} conclusion)
 \\ rule&$\leftarrow$&(\sym{defrule} id sentence alist)
 \\ role-alist&$\leftarrow$&role-decl\mbox{ role-alist }$\mid$~\mbox{alist role-alist}
+\\ &$\mid$&$\epsilon$
 \\ alist&$\leftarrow$&(symbol~$\ldots$)?\mbox{ alist?}
 \\ skeleton&$\leftarrow$&
 (\sym{defskeleton} id vars strand+ skel-alist)
 \\ strand&$\leftarrow$& (\sym{defstrand} id integer maplet$\ast$)
-\\ &$\mid$&(\sym{defstrandmax} id integer? maplet$\ast$)
+\\ &$\mid$&(\sym{defstrandmax} id maplet$\ast$)              
 \\ &$\mid$&(\sym{deflistener} term)
 \\ maplet&$\leftarrow$&
 (term term)
 \\ skel-alist&$\leftarrow$&\mbox{skel-decl skel-alist }$\mid$~\mbox{alist skel-alist}
 \\ &$\mid$&$(\sym{precedes}\mbox{ node-pair}\ast)\mbox{ skel-alist}$
-\\ &$\mid$&$(\sym{leadsto}\mbox{ node-pair}\ast)\mbox{ skel-alist}$
-\\ &$\mid$&(\sym{goal} sentence+)$\mid$~$(\sym{facts} (\mbox{id term*}))$
+\\ &$\mid$&$(\sym{leads-to}\mbox{ node-pair}\ast)\mbox{ skel-alist}$
+%\\ &$\mid$&(\sym{goal} sentence+)$\mid$~$(\sym{facts} (\mbox{id
+%            term*}))$
+\\ &$\mid$&(\sym{goals} sentence+)~skel-alist            
+\\ &$\mid$&$\epsilon$
 \\ node-pair&$\leftarrow$&(node node)
 \\ node&$\leftarrow$&(integer integer)
 \\ goal&$\leftarrow$&(\sym{defgoal} id sentence+ alist)
@@ -135,6 +157,16 @@ file&$\leftarrow$&herald?~form+
   $\scap{sentence}$ and $\scap{conclusion}$ symbols).}
 \label{tab:syntax}
 \end{table}
+
+A defstrand height must be positive and cannot exceed the number
+of events in the named role. The defstrandmax form takes no height
+argument and uses the entire role trace.
+
+In a node \texttt{(s i)}, \texttt{s} is the zero-based strand
+number and \texttt{i} is the zero-based event position within that
+strand. Both must refer to existing parts of the skeleton. Trace
+annotations do not count as events. The position in a role priority
+declaration is likewise a zero-based event position.
 
 The contents of a file can be interpreted as a sequence of
 S-expressions.  The S-expressions used are restricted so that most
@@ -220,7 +252,7 @@ $\mathrm{inv}$ is defined as follows (with $\bot$ indicating
 %
 a^{-1} & \mbox{if $a : \scap{akey}$}\\
 %
-a & \mbox{if $a$ is not a variable of sort $\scap{mesg}$} \\
+a & \mbox{if $a$ is neither a tag constant nor a variable of sort $\scap{mesg}$} \\
 %
 \bot & \mbox{otherwise}.
 %
@@ -229,24 +261,31 @@ a & \mbox{if $a$ is not a variable of sort $\scap{mesg}$} \\
 \right.  %}
 \end{equation}
 
-Because $\mathrm{inv}$ is undefined on variables of sort
-$\scap{mesg}$, {\cpsa} cannot handle protocols or skeletons in which a
-value is encrypted with such a variable.  This is a consequence of the
-choice we made in the design of {\cpsa} to use only one encryption
-function symbol, despite there being two forms of encryption
-(symmetric and asymmetric).  When encrypting with a variable of sort
-$\scap{mesg}$, the type of encryption is ambiguous.
+The input loader permits a \texttt{mesg} variable in encryption-key
+position. However, $\mathrm{inv}$ is undefined while that variable
+remains unresolved. If analysis requires its inverse before the
+variable has been instantiated with a supported key expression,
+analysis fails. The loader does accept such variables in key positions
+because some analyses can guarantee the value will have a concrete
+instantiation by the time {\cpsa} needs to compute $\mathrm{inv}$. 
 
-Table~\ref{tab:basic_term} describes the grammar for basic crypto
-algbera messages in the input syntax.
+Table~\ref{tab:basic_term} describes message syntax for the
+\texttt{basic} algebra, including its Diffie-Hellman operators.
+
+The \texttt{pval} sort is used internally for state tokens and may
+appear in generated output. Ordinary state models use
+\texttt{load} and \texttt{stor} events; users should not
+declare \texttt{pval} variables themselves.
 
 \begin{table}
 \centering{\scshape
 \begin{tabular}{rcl}
 \\ alg&$\leftarrow$&$\sym{basic}$
 \\
-  sort&$\leftarrow$&$\sym{text}\mid\sym{data}\mid\sym{name}\mid\sym{tag}\mid\sym{skey}\mid\sym{akey}$\\
-  &$\mid$&$\sym{dev}\mid\sym{chan}\mid\sym{locn}\mid\sym{mesg}\mid$ id
+  sort&$\leftarrow$&$\sym{text}\mid\sym{data}\mid\sym{name}\mid\sym{skey}\mid\sym{akey}$\\
+%      &$\mid$&$\sym{dev}\mid\sym{chan}\mid\sym{locn}\mid\sym{mesg}\mid$ id
+   &$\mid$&$\sym{rndx}\mid\sym{expt}\mid\sym{dev}\mid\sym{chan}\mid\sym{locn}$\\
+   &$\mid$&$\sym{pval}\mid\sym{mesg}\mid$ id
 \\ id&$\leftarrow$&symbol
 \\ term&$\leftarrow$&
 $\mbox{id}\mid(\sym{pubk}\mbox{ id})
@@ -254,9 +293,13 @@ $\mbox{id}\mid(\sym{pubk}\mbox{ id})
 \mid(\sym{invk}\mbox{ id})$
 \\ &$\mid$&$(\sym{pubk}\mbox{ string}\mbox{ id})
 \mid(\sym{privk}\mbox{ string}\mbox{ id})$
-\\ &$\mid$&$(\sym{ltk}\mbox{ id id})\mid\mbox{string}\mid(\sym{cat}\mbox{ term+})$
+%\\ &$\mid$&$(\sym{ltk}\mbox{ id
+%            id})\mid\mbox{string}\mid(\sym{cat}\mbox{ term+})$
+\\ &$\mid$&$(\sym{ltk}\mbox{ id id})\mid(\sym{bltk}\mbox{ id id})$
+\\ &$\mid$&$\mbox{string}\mid(\sym{cat}\mbox{ term+})$            
 \\ &$\mid$&$(\sym{enc}\mbox{ term+ term})\mid(\sym{hash}\mbox{ term+})$
-\\ &$\mid$&$(\mbox{id term+})$
+\\ &$\mid$&$(\sym{exp}\mbox{ term term})\mid(\sym{gen})\mid(\sym{mul}\mbox{ term}\ast)$
+\\ &$\mid$&$(\sym{rec}\mbox{ term})\mid(\sym{one})\mid(\mbox{id term+})$
 \end{tabular}}
 \caption{{\cpsa} Basic Algebra Syntax; {sorts}, operators \textsc{id}
   from \textsc{Lang} field}\label{tab:basic_term}
@@ -345,15 +388,35 @@ $h, x \vDash h^x$ & $h \colon \scap{base}, x \colon \scap{expt}$ & Exponentiatio
 \ttindex{expt} In Section~\ref{sec:dh} we discussed modeling
 Diffie-Hellman in {\cpsa}, but we said almost nothing about the
 $\scap{expt}$ sort that features prominently in the algebra signature.
-Our message model for Diffie-Hellman has two sorts of exponents.  The
-$\scap{rndx}$ sort is for exponents that are to be thought of as
-atomic values.  Randomly chosen exponents should always be of this
-sort, which is why \texttt{rndx} appears exclusively in our examples,
-while \texttt{expt} does not.  The $\scap{expt}$ sort is for compound
-expressions involving exponents, or values \texttt{(exp (gen) alpha)}
-that are received with unconstrained exponent.  There may also be
-variables of this sort, but they should not first occur in
-transmissions in protocol roles.
+Our message model for Diffie-Hellman has two sorts of exponents.
+Variables of sort \texttt{rndx} represent atomic exponent values; use
+this sort for independently chosen random exponents, with
+\texttt{uniq-gen} when the model requires freshness.  Variables of
+sort \texttt{expt} represent arbitrary exponents, which may be
+products or inverses of other exponent values.  Use sort \texttt{expt}
+for an unconstrained exponent supplied by a peer.  Receiving
+\texttt{(exp (gen) y)} does not give the recipient knowledge of
+\texttt{y}.
+
+An \texttt{expt} variable must first occur in an inbound event.
+The loader also accepts \texttt{rndx} variables first occurring
+in inbound events, although the sort alone does not imply
+freshness or secrecy.
+
+A \emph{bare exponent} is an exponent value carried as message
+content, rather than used only within an exponentiation.  Inbound
+events may receive bare \texttt{expt} values and compound exponent
+expressions. In outbound message content, exponent values must be
+represented by \texttt{rndx} variables. Bare \texttt{expt} variables
+and explicit \texttt{mul}, \texttt{rec}, or \texttt{one} expressions
+are rejected. These restrictions do not prohibit compound exponent
+expressions inside \texttt{exp}.
+
+A further role restriction prevents an exponent variable (either
+\texttt{rndx} or \texttt{expt}) first received only in a non-carried
+position from subsequently originating in a transmission. For example,
+receiving \texttt{(exp (gen) x)} and later sending \texttt{x} does not
+model a permitted computation of its discrete logarithm.
 %   ,
 %   and even using them in a \texttt{defskeleton} is unusual.
 %   However, they do appear in the output with some frequency, due to one
@@ -368,7 +431,7 @@ transmissions in protocol roles.
 %   relationship between the two.
 
 Table~\ref{tab:dh_term} describes the grammar for Diffie-Hellman
-crypto algbera messages in the input syntax.  Symbols in the grammar
+crypto algebra messages in the input syntax.  Symbols in the grammar
 appearing in the grammar for the basic crypto algebra retain their
 same interpretation.  Additionally, the \texttt{gen} and \texttt{one}
 symbols, used as 0-ary function symbols, specify the $g$ and $1$
@@ -377,11 +440,13 @@ constants, respectively.
 \begin{table}
 \centering{\scshape
 \begin{tabular}{rcl}
-\\ alg&$\leftarrow$&$\sym{diffie-hellman}$
+\\ alg&$\leftarrow$&$\sym{basic}$
 \\
-  sort&$\leftarrow$&$\sym{text}\mid\sym{data}\mid\sym{name}\mid\sym{tag}\mid\sym{skey}\mid\sym{akey}$
-  \\ &$\mid$ & $\sym{rndx}~\mid\sym{expt}\mid\sym{dev}\mid
-               \sym{chan}\mid\sym{locn}\mid\sym{mesg}\mid$ id
+  sort&$\leftarrow$&$\sym{text}\mid\sym{data}\mid\sym{name}\mid\sym{skey}\mid\sym{akey}$
+%  \\ &$\mid$ & $\sym{rndx}~\mid\sym{expt}\mid\sym{dev}\mid
+%               \sym{chan}\mid\sym{locn}\mid\sym{mesg}\mid$ id
+  \\ &$\mid$ & $\sym{rndx}\mid\sym{expt}\mid\sym{dev}\mid\sym{chan}\mid\sym{locn}$
+  \\ &$\mid$ & $\sym{pval}\mid\sym{mesg}\mid$ id     
 \\ id&$\leftarrow$&symbol
 \\ term&$\leftarrow$&
 $\mbox{id}\mid(\sym{pubk}\mbox{ id})
@@ -389,13 +454,22 @@ $\mbox{id}\mid(\sym{pubk}\mbox{ id})
 \mid(\sym{invk}\mbox{ id})$
 \\ &$\mid$&$(\sym{pubk}\mbox{ string}\mbox{ id})
 \mid(\sym{privk}\mbox{ string}\mbox{ id})$
-\\ &$\mid$&$(\sym{ltk}\mbox{ id id})\mid\mbox{string}\mid(\sym{cat}\mbox{ term+})$
+%\\ &$\mid$&$(\sym{ltk}\mbox{ id
+%id})\mid\mbox{string}\mid(\sym{cat}\mbox{ term+})$
+\\ &$\mid$&$(\sym{ltk}\mbox{ id id})\mid(\sym{bltk}\mbox{ id id})$
+\\ &$\mid$&$\mbox{string}\mid(\sym{cat}\mbox{ term+})$
 \\ &$\mid$&$(\sym{enc}\mbox{ term+ term})\mid(\sym{hash}\mbox{ term+})$
-\\ &$\mid$&$(\sym{exp}\mbox{ term term })\mid(\sym{gen})\mid(\sym{mul}\mbox{ term term})$
+\\ &$\mid$&$(\sym{exp}\mbox{ term term})\mid(\sym{gen})\mid(\sym{mul}\mbox{ term}\ast)$
 \\ &$\mid$&$(\sym{rec}\mbox{ term})\mid(\sym{one})\mid (\mbox{id term+})$
 \end{tabular}}
 \caption{{\cpsa} Diffie-Hellman Algebra Syntax}\label{tab:dh_term}
 \end{table}
+
+The \texttt{mul} operator accepts zero or more exponent arguments.
+The empty product \texttt{(mul)} is equivalent to \texttt{(one)}.
+These exponent operations are also available under the
+\texttt{basic} algebra name.
+
 \section{Declaration syntax}
 \label{sec:decl_syntax}
 
@@ -403,37 +477,76 @@ Table~\ref{tab:decl_syntax} gives a grammar for the syntax of native
 and user-defined declarations.  For the purposes of this table, there
 are two top-level symbols: \textsc{role-decl} and \textsc{skel-decl}.
 
+Within a role, non-orig and pen-non-orig declarations may delay
+inheritance until a specified event position. Write the position
+first, followed by the term. For example:
+
+\begin{verbatim}
+(non-orig (2 k1) k2 k3)
+\end{verbatim}
+
+The assumption about k1 is inherited by instances containing event
+position 2, that is, instances of height at least 3. Positions are
+zero-based; annotations do not count as events. The specified position
+must lie within the role's trace, and the declared term must have
+been used by that position.
+
+This position-first form applies only to non-orig and pen-non-orig
+role declarations. Other declarations use their own syntax.
+
+The absent declaration is available in both roles and skeletons.
+Each entry is a pair whose first term is a variable of sort rndx
+and whose second term is an exponent expression. For example:
+
+\begin{verbatim}
+(absent (x (mul y z)))
+\end{verbatim}
+
+Here x must be declared rndx; y and z must have exponent sorts.
+Several pairs may appear in one absent declaration.
+
 \begin{table}
 \begin{center}\scshape
   \begin{tabular}{rcl}
-\\ role-decl&$\leftarrow$&(one-term-decl ht-term+)
-%   \\ &$\mid$&(two-term-decl ht-termpair+)
+% \\ role-decl&$\leftarrow$&(one-term-decl ht-term+)
+\\ role-decl&$\leftarrow$&(\sym{non-orig} non-orig-term+)
+\\ &$\mid$&(\sym{pen-non-orig} non-orig-term+)                              
+\\ &$\mid$&(one-term-decl term+)
+\\ &$\mid$&(two-term-decl (term term)+)
+% \\ &$\mid$&(two-term-decl ht-termpair+)
 %   \\ &$\mid$&(\sym{neqlist} ht-termlist+)
 %   \\ &$\mid$&(\sym{subsort} ht-subsort+)
 %   \\ &$\mid$&(\sym{fn-of} ht-function+)
 %   \\ &$\mid$&(\sym{decl} symbol ht-general+)
 %\\ &$\mid$&(\sym{critical-sections} (integer integer)+)
-\\ &$\mid$&(\sym{priority} (height integer)+)
+\\ &$\mid$&(\sym{priority} (position integer)+)
 \\ &$\mid$&(\sym{facts} (id term*)*)~$\mid$~(\sym{assume} conclusion*)
-\\ one-term-decl&$\leftarrow$&\sym{non-orig}~$\mid$~\sym{pen-non-orig}~$\mid$~\sym{uniq-orig}~$\mid$~\sym{uniq-gen}
+%\\ one-term-decl&$\leftarrow$&\sym{non-orig}~$\mid$~\sym{pen-non-orig}~$\mid$~\sym{uniq-orig}~$\mid$~\sym{uniq-gen}
+\\ one-term-decl&$\leftarrow$&\sym{uniq-orig}~$\mid$~\sym{uniq-gen}
 \\ &$\mid$&\sym{conf}~$\mid$~\sym{auth}~$\mid$~\sym{gen-st}
-%\\ two-term-decl&$\leftarrow$&\sym{absent}  % \sym{neq}~$\mid$~\sym{lt}
-\\ height&$\leftarrow$&integer
-\\ ht-term&$\leftarrow$&term~$\mid$~(term height)
-%   \\ ht-termpair&$\leftarrow$&(term term)~$\mid$~(term term height)
+\\ two-term-decl&$\leftarrow$&\sym{absent}
+%\\ height&$\leftarrow$&integer
+%\\ ht-term&$\leftarrow$&term~$\mid$~(term height)
+\\ position&$\leftarrow$&integer
+\\ non-orig-term&$\leftarrow$&term~$\mid$~(position term)                              
+% \\ ht-termpair&$\leftarrow$&(term term)~$\mid$~(term term height)
 %   \\ ht-termlist&$\leftarrow$&(term+)~$\mid$~(term+ height)
 %   \\ ht-subsort&$\leftarrow$&(aux ht-term+)
 %   \\ ht-function&$\leftarrow$&(aux ht-termpair+)
 %   \\ ht-general&$\leftarrow$&((term$\ast$) (height$\ast$))
 %   \\ aux&$\leftarrow$&string~$\mid$~symbol~$\mid$~integer
-\\ skel-decl&$\leftarrow$&(one-term-decl term+)
+%\\ skel-decl&$\leftarrow$&(one-term-decl term+)
+\\ skel-decl&$\leftarrow$&(\sym{non-orig} term+)
+\\ &$\mid$&(\sym{pen-non-orig} term+)
+\\ &$\mid$&(one-term-decl term+)                
 \\ &$\mid$&(two-term-decl (term term)+)
 %   \\ &$\mid$&(\sym{neqlist} (term+)+)
 %   \\ &$\mid$&(\sym{subsort} subsort+)
 %   \\ &$\mid$&(\sym{fn-of} function+)
 %   \\ &$\mid$&(\sym{decl} symbol general+)
-\\ &$\mid$&(\sym{facts} (id term*)*)
+\\ &$\mid$&(\sym{facts} (id fact-term*)*)                
 \\ &$\mid$&(\sym{priority} (node integer)+)
+\\ fact-term&$\leftarrow$&term~$\mid$~integer~$\mid$~(\sym{idx} integer)                
 %   \\ subsort&$\leftarrow$&(aux term+)
 %   \\ function&$\leftarrow$&(aux (term term)+)
 %   \\ general&$\leftarrow$&((term$\ast$) (node$\ast$))
@@ -446,6 +559,15 @@ are two top-level symbols: \textsc{role-decl} and \textsc{skel-decl}.
   Table~\ref{tab:goal_syntax} for formulas \textsc{conclusion}.  }
 \label{tab:decl_syntax}
 \end{table}
+
+The table describes the ordinary declaration forms. Advanced fields
+outside this grammar include the role search-control flag
+(reverse-search) and the skeleton field (precur ...), which is used by
+the Diffie-Hellman precursor search.
+
+State critical sections are determined automatically from role traces,
+and explicit critical-sections declarations from users are no longer
+accepted.
 
 \section{Command-line options}
 \label{sec:options}
@@ -476,23 +598,15 @@ The following command-line options are defined for the {\cpsa} program:
 \item `e' (``expand'') -- expands macros only.  For use in debugging
   macros; when run with this option, the tool does not analyze its
   input.
-\index{options!noanalyze}
-\item `z' (``noanalyze'') -- loads the input but does not analyze.
-    This could be used for checking whether any errors are present in
-    the input.
+% \index{options!noanalyze}
+% \item `z' (``noanalyze'') -- loads the input but does not analyze.
+%     This could be used for checking whether any errors are present in
+%     the input.
 \index{options!noisochk}
-\item `n' (``noisochk'') -- disable isomorphism checks.  {\bf Not
-  recommended except in rare circumstances.}  When the tool produces a
-  new skeleton, it only gets a number in the output if no isomorphic
-  skeleton has already been found.  With isomorphism checking
-  disabled, many analyses that otherwise terminate will not terminate.
-  However, there is one advantage.  \index{seen child} Normally, when
-  a skeleton is found more than once in an analysis, its operation
-  field (see Section~\ref{sec:kerberos2}) is displayed only for the
-  first time that skeleton is found.  Other instances are not
-  annotated with an operation field but instead simply link to the
-  isomorphic skeleton. This usage is largely unnecessary due to the
-  presence of the seen-ops field. 
+\item `n' (``noisochk'') -- disable duplicate elimination by
+  isomorphism during the search and bypass the final global shape
+  comparison. Many analyses that otherwise terminate will not
+  terminate with this option. 
 \index{options!check-nonces} \index{check-nonces option}
 \item `c' (``check-nonces'') -- check nonces first.  Normally, the
   tool will consider the largest possible critical term when attempting
@@ -519,25 +633,25 @@ The following command-line options are defined for the {\cpsa} program:
   shapes are compared to the goals.  With this option enabled, the
   goals are checked against every intermediate skeleton, and branches
   of the analysis in which the goals are satisfied are not further
-  pursued.  The output analysis will show the skeletons in which the
-  goals were first satisfied, and any shapes in which the goals were
-  not satisfied.  In a sense, running {\cpsa} with this option asks
-  the question: what are all the ways in which this goal may not be
-  satisfied?
-\index{options!algebra} \index{algebra} \index{Diffie-Hellman!algebra}
-\item `a' (``algebra'') -- sets the algebra to use for the
-  input. Since the basic and diffie-hellman algebras have now been
-  joined into a single algebra, this option should be considered
-  deprecated. 
-  % The analysis tool expects to run with a single algebra for an
-  % entire session.  By default the tool uses the \texttt{basic}
-  % algebra; an input file using the Diffie-Hellman algebra will cause
-  % an error unless you specify the \texttt{diffie-hellman} algebra
-  % via this option.
-  Usage: \texttt{-a STRING} or \texttt{--algebra=STRING}.
-\index{options!show-algebras}
-\item `s' (``show-algebras'') -- causes the tool to print a list of the
-  allowed algebras, instead of performing any analysis.
+  pursued. Skeletons at which all goals are satisfied are marked
+  \texttt{satisfies-all}, and those branches are not pursued further.
+  Such a skeleton need not yet be realized. Branches on which goals
+  remain unsatisfied continue under the usual search limits.
+\index{options!small-escape-sets}
+\item \texttt{--small-escape-sets} -- use the earlier, narrower
+  escape-set check and re-enable end-of-step thinning during
+  test solving. See Section~\ref{sec:tests}.
+\index{options!no-deorig}
+\item \texttt{--no-deorig} -- disable the deorigination alternatives
+  considered during augmentation and contraction.
+  These alternatives are enabled by default. Disabling them can
+  omit valid executions, so a completed search with this option
+  does not in general establish a security property.
+  See Section~\ref{sec:tests}.
+\index{options!generalize}
+\item \texttt{--generalize} -- use the earlier local generalization
+  method instead of the default global shape comparison.
+  See page~\pageref{anchor:generalization}.  
 \index{options!help}
 \item `h' (``help'') -- causes the tool to print a list of
   command-line options, and also to print the directory in which the
@@ -547,6 +661,8 @@ The following command-line options are defined for the {\cpsa} program:
 \item `v' (``version'') -- causes the tool to simply print its version
   number rather than performing any analysis.
 
+
+
 \end{itemize}
 
 Additionally,
@@ -555,7 +671,7 @@ Additionally,
   \item To protect {\cpsa} against memory exhaustion, run {\cpsa} with
     the command-line options \verb|+RTS -M512m -RTS|.
 
-  \item To make use use of parallelism on an $n$-processor machine,
+  \item To make use of parallelism on an $n$-processor machine,
     start {\cpsa} with the command-line options \verb|+RTS -N|$n$\verb| -RTS|.
 \end{itemize}
 
@@ -579,7 +695,13 @@ every run of the analysis without having to add the flag manually.
 
 Command-line options override the herald.  Also, certain command-line
 options are not allowed in the herald, specifically, ``output'',
-``help'', ``version'', and ``show-algebras''.
+``help'' and ``version''.
+
+Algebra selection is no longer supported. To migrate an older input or
+saved analysis, remove any \texttt{algebra} field from its herald and
+use \texttt{basic} as the algebra name in every \texttt{defprotocol}.
+Diffie-Hellman features remain available. The retired
+\texttt{--algebra} and \texttt{--show-algebras} options are rejected.
 
 %%% Local Variables:
 %%% mode: latex

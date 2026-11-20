@@ -9,35 +9,41 @@ to the most complex, and offer suggestions as to how to resolve them.
 \label{sec:bounds}
 
 The {\cpsa} tool is not guaranteed to complete its search on all
-well-formed inputs.  The problem space {\cpsa} attempts to perform
-includes some Turing-undecidable problems.
+well-formed inputs.  The problems {\cpsa} attempts to solve
+include some Turing-undecidable problems.
 
-Because of this, the tool has two bail-out conditions that users should be
+Because of this, the tool has three search limits that users should be
 aware of:
 
 \begin{itemize}
 
 \index{strand bound}
-\item The {\bf strand bound} causes the tool to abort its analysis if any
-skeleton it analyzes has more strands than the bound.  By default, the strand
-bound is 12.
+\item The {\bf strand bound} restricts further analysis of skeletons
+  with at least the specified number of strands. If this prevents
+  completion, the run aborts with a strand-bound diagnostic. By
+  default, the strand bound is 12.
 
 \index{step limit}
-\item The {\bf step limit} causes the tool to abort its analysis if during
-the analysis of a single input \texttt{defskeleton} or \texttt{defgoal}, the
-number of skeletons it processes exceeds the limit.  By default, the step limit
-is 2000.
+\item The {\bf step limit} limits the search for a single input
+  \texttt{defskeleton} or \texttt{defgoal}. Its counter tracks
+  skeleton labels allocated during the search, rather than skeletons
+  already processed. The limit is checked between search steps, so
+  generating a cohort can take the counter past the limit before the
+  run aborts.  By default, the step limit is 2000.
 
 \index{depth limit}
-\item The {\bf depth limit} causes the tool to not analyze skeletons
-  more steps away from the initial point of view than the bound.
-  There is no depth limit by default.  Skeletons that are unrealized and not
-  analyzed due to the depth limit are marked with ``\texttt{(fringe)}''.
+\item The {\bf depth limit} restricts how far the search follows
+  derivations from the initial skeleton, which has depth zero.  At the
+  specified depth, skeletons that would require further expansion are
+  marked with ``\texttt{(fringe)}'' instead of pursuing their
+  children. Realized skeletons and dead ends can still be recognized
+  at that depth. There is no depth limit by default; a depth setting
+  of zero also means no limit.
 
 \end{itemize}
 
 If you execute an analysis and the tool says ``Strand bound exceeded''
-or ``Step limit reached,'' then that bail-out condition has come into play.
+or ``Step limit exceeded,'' then that bail-out condition has come into play.
 This may indicate an analysis that would never terminate, but it may also be
 the case that the strand bound or step limit is too small, and a larger one will
 enable the analysis to complete.
@@ -49,17 +55,24 @@ non-terminating analysis.
 
 The step limit, depth limit, and strand bound can be adjusted through the
 \texttt{limit}, \texttt{depth}, and \texttt{bound} options, respectively.  See
-Section~\ref{sec:options}.
+Section~\ref{sec:options}. In addition to these options, the user may
+choose to set a search priority of 0 for a given node. This can also
+result in an incomplete search with a skeleton containing an unsolved
+node at the fringe. (See below for details on setting priorities.)
 
 \index{interrupting}
-Note that sometimes, a user may become impatient waiting for an
-analysis to either complete or bail out.  When this happens, the user should
-not hesitate to interrupt the tool; the tool will output a partial result that can
-be graphed so the user can examing the analysis done so far.
+A user may interrupt a long-running analysis and inspect the
+partial output already written. Interruption can leave
+\texttt{(shape candidate)} markers without the final global
+shape check. The \texttt{cpsa4hom} tool can compare the candidates
+already written; see Chapter~\ref{ch:tools}.
 
 An analysis that doesn't terminate does not necessarily represent an
-insecure protocol, it may just indicate a protocol where a more clever
-analysis is required than {\cpsa}'s automated one.
+insecure protocol; it may just indicate a protocol where a more clever
+analysis is required than {\cpsa}'s automated one. If analysis is
+interrupted, reaches a search bound, or leaves unresolved fringe
+skeletons, the absence of counterexamples does not establish that a
+security property holds. 
 
 \subsection{Configuring the search}
 There are cases in which the default {\cpsa} analysis does not
@@ -113,13 +126,55 @@ configured:
   determination that a skeleton is dead.
 \end{itemize}
 
+\section{Known limitations}
+\label{sec:known-limitations}
+
+\paragraph{Goal scope.}
+A user-supplied goal attached to a \texttt{defskeleton} may have an
+antecedent that does not correspond to the input point of view. Goal
+checking assumes the antecedent corresponds to the point of view, so
+resulting claims of goal satisfaction after an analysis may not hold.
+The user should prefer a \texttt{defgoal} query whose antecedent
+determines the intended point of view. When a \texttt{defgoal}
+contains several sentences, use matching antecedents, since the first
+sentence determines the point of view.
+
+\paragraph{Equality with unbound existential operands.}
+Checking an equality conclusion can fail with
+\texttt{Strand.geq: Both terms have unbound variables}
+when both operands still contain unbound existential variables.
+Equality can match an operand containing existential variables
+against an instantiated operand, but it does not solve arbitrary
+equations between two uninstantiated expressions. Reformulate
+the conclusion so that another predicate supplies the needed
+bindings before the equality is checked.
+
+\paragraph{Deorigination through message variables.} Deorigination
+supports repairs in which an earlier reception can be refined to carry
+the value directly. It does not support the general case in which that
+value must be carried inside a variable of sort message. The default
+analysis therefore does not provide complete coverage of such
+cases. However, such cases can require an instance to distinguish
+values hidden inside a message variable, although the role models that
+message as an opaque blob. Counterexamples that depend on this ability
+typically will not represent reliable adversary strategies under that
+operational interpretation.
+
+\paragraph{Variable separation with \texttt{--generalize}.}
+The earlier local generalization method does not separate
+name-variable occurrences inside long-term keys such as \texttt{(ltk a
+  a)}, and skips exponent variables. These limitations concern the
+variable-separation steps selected by \texttt{--generalize}; the
+default listener-deletion and global-comparison path does not use
+those steps.
+
 \section{Error messages}
 \label{sec:errors}
 
-In this section, we provide an alphabetical listing of error messages
-/ failures that may arise during {\cpsa} execution.  If you get an error
-message not included here, it likely represents a bug and should be reported
-to the tool maintainers.
+This section describes selected diagnostics and common causes.  For an
+input-validation error, check the indicated source location and the
+relevant syntax description. Internal assertion failures and
+unexpected crashes should be reported to the maintainers.
 
 \begin{itemize}
 \item \textbf{``[ASSERT FAILED] [...]''}.  This kind of error should
@@ -129,24 +184,12 @@ to the tool maintainers.
 \item \textbf{``Aborting after applying 500 rules and more are
   applicable''}.  This most likely indicates a circular use of rules.
 
-\item \textbf{``Algebra.absenceSubst: bad absence assertion''} or
-  \textbf{``Algebra.nullifyOne: unexpected pattern''} The
-  \texttt{absent} declaration must be declared on a pair where the
-  first element is an \scap{rndx} variable and the second element is 
-  an exponent.
-  % or a \scap{base} term.
-  %
-  These errors should not occur if you did not give {\cpsa} an input
-  with an absent declaration.
-
 \item \textbf{``Algebra.inv: Cannot invert a variable of sort mesg''}.
-  Variables of the \texttt{mesg} sort should never be used as the key
-  in an encryption.  {\cpsa} uses a single function symbol to represent
-  both symmetric and asymmetric encryption, and when the key is a variable
-  of sort \texttt{mesg}, it is ambiguous which is meant.  As a result,
-  it is unclear what the decryption key would be for such a message.  When
-  {\cpsa} tries to calculate the decryption key when the encryption key
-  is a variable of sort \texttt{mesg}, this error is produced.
+  Analysis tried to determine the decryption key corresponding to an
+  unresolved \texttt{mesg} variable. Declare a known symmetric or
+  asymmetric key using the appropriate sort, or revise the model so
+  that the opaque key is refined to a supported key expression before
+  its inverse is required.
 
 \item \textbf{``Atom not unique at node''}.  This occurs when a
   formula has been specified including a \texttt{uniq-at} predicate in
@@ -162,36 +205,62 @@ to the tool maintainers.
   allowed in symbols include all alphanumeric characters and the following
   punctuation marks: \verb|+, -, *, /, <, =, >, !, ?, :, $,|  \verb|%, _, &, ~, ^|.
 
-\item \textbf{``Bad height'' / ``Bad position in role'' / ``Negative
-  position in role''}.  A \texttt{defstrand} includes a specification
-  of a height (the length of the instance) but that height must be
-  positive and must not exceed the length of the role.
+% \item \textbf{``Bad height'' / ``Bad position in role'' / ``Negative
+%   position in role''}.  A \texttt{defstrand} includes a specification
+%   of a height (the length of the instance) but that height must be
+%   positive and must not exceed the length of the role.
 
-\item \textbf{``Bad str-prec''}.  Your goal included a
-  \texttt{str-prec} predicate among node variables associated with
-  different roles.  In other words, your formula has attempted to make
-  a single strand that includes events from distinct roles.
+\item \textbf{``Bad height''}. A \texttt{defstrand} height must
+  be positive and cannot exceed the named role's length.
 
+\item \textbf{``Bad length''}. A role-length predicate in a
+  formula specifies a length outside the role's valid range.
+  The length must be positive and cannot exceed the role's length.
+
+\item \textbf{``Bad position in node'' / ``Negative position in
+    node''}. An event position in a skeleton node reference must be
+  non-negative and less than the referenced strand's height. Positions
+  are numbered from zero.
+% \item \textbf{``Bad str-prec''}.  Your goal included a
+%   \texttt{str-prec} predicate among node variables associated with
+%   different roles.  In other words, your formula has attempted to make
+%   a single strand that includes events from distinct roles.
+
+\item \textbf{``Bad strand in node''}.  A skeleton node reference
+  names a strand that does not exist. Strands are numbered from zero
+  in their declaration order.
+  
+\item \textbf{``checkForDivergenceInStoreSegments: Roles ...  agree up
+    to step ... but diverge in a store segment''}.  The roles have
+  compatible initial behavior but become distinguishable within a
+  sequence of stores. The loader requires them to be distinguished
+  before the second store in that sequence. Revise the role
+  descriptions so that the choice between those behaviors is
+  established earlier.
+  
 \item \textbf{``Close of unopened list''}.  Your input has an erroneous
   close-paren.
 
-\item \textbf{``Disallowed bare exponent''}.  See
-  Section~\ref{sec:dh}.  The tool requires that within roles and
-  skeletons, any exponent occurring outside an exponentiation
-  function must be of sort \texttt{rndx}.
+\item \textbf{``component not allowed in rule conclusion''}.  A
+  \texttt{defrule} conclusion contains a \texttt{component}
+  formula. Component formulas are permitted in goal conclusions, but
+  not in rule conclusions.
 
-\item \textbf{``Domain does not match range''}.  This error message
-  occurs when {\cpsa} is trying to understand the variable assignment
-  you have specified in a \texttt{defstrand}.  You may have defined
-  the value of a parameter more than once, or your definition may have
-  a type mismatch.  For instance if $a$ is a parameter role expected
-  to be of the name type, and you declare $t$ to be a text variable,
-  then including \texttt{(a t)} in a defstrand will produce this
-  error.
+\item \textbf{``Disallowed bare expt''}. An outbound message contains
+  an explicit \texttt{expt} expression outside an exponentiation. Bare
+  \texttt{mul}, \texttt{rec}, \texttt{one}, and \texttt{expt}
+  variables are not permitted there.  See Section~\ref{sec:input:dh}.
 
-\item \textbf{``Duplicate role [...] in protocol [...]''}.  The roles
-  in a protocol must have distinct names.  This error occurs if you
-  have two protocols with the same name.
+\item \textbf{``Domain does not match range''}.  A strand parameter
+  binding cannot be matched consistently.  For example, binding a role
+  parameter of sort \texttt{name} to a skeleton variable of sort
+  \texttt{text} produces this error. Conflicting bindings for the same
+  parameter can also cause it.
+
+\item \textbf{``Duplicate role [...] in protocol [...]''}.  Role names
+  must be distinct within a protocol. This error occurs when two
+  \texttt{defrole} declarations in the same protocol use the same
+  name.
 
 \item \textbf{``Duplicate variable declaration for [...]''}.  Within
   any \texttt{vars} statement, any symbol may be used for a variable
@@ -200,8 +269,9 @@ to the tool maintainers.
 \item \textbf{``End of input in string''}.  You included a quote-delimited
   string but didn't close it before the end of the input file.
 
-\item \textbf{``Equals not allowed in antecedent''}.  The \texttt{equals}
-  predicate may only be used on the conclusion side of a \texttt{defgoal}.
+\item \textbf{``Sort mismatch in equality''}. The equality mixes
+  message, strand, or index terms. Both operands must belong to the
+  same category.
 
 \item \textbf{``Expansion limit exceeded''}.  This most likely indicates
   a circular use of macros.  The limit of expansion of a macro within a macro is
@@ -213,33 +283,52 @@ to the tool maintainers.
   declaration scope, the $a$ variable should be of the $\scap{name}$
   sort.
 
-\item \textbf{``Expecting a node variable'' / ``Expecting an algebra
-  term''}.  Certain predicates within a \texttt{defgoal} expect one of
-  their inputs to be a declared node variable (or to be a non-node
-  variable).  If a variable used in such an input is declared
-  otherwise, this error message is produced.
+\item \textbf{``Expecting an atom''}. This declaration or predicate
+  requires an atomic-valued term.  A variable declared \texttt{mesg},
+  a hash, a concatenation, or a compound exponent does not satisfy
+  this requirement. Constructed keys such as \texttt{(privk a)} and
+  \texttt{(ltk a b)} are atomic-valued and are permitted.
 
-\item \textbf{``Expecting an atom''}.  Certain declarations, in particular
-  the \texttt{uniq-orig}, \texttt{uniq-gen}, and \texttt{non-orig} ones,
-  are expected to be used on atomic terms rather than compound ones.
+\item \textbf{``Expecting an algebra term'' / ``Expecting an algebra
+    term or a channel''}.  A formula uses a strand or index term where
+  a message-valued term is required. Check the declared sorts of the
+  arguments.
 
-\item \textbf{``Expecting terms in algebra [...]''}. This is a
-  historical artifact resulting from the fact that the algebra has two
-  names. If you specify one name as a runtime parameter (or in the
-  herald) that is different from the name used in the
-  \texttt{defprotocol} form, this error will result.
+\item \textbf{``Expecting a strand variable''}. A formula uses a term
+  where a variable of sort \texttt{strd} is required.  Declare the
+  strand variable with that sort and use a separate index argument to
+  identify an event on the strand.
+  
+\item \textbf{``Expecting a rndx variable as absence subject''}. The
+  \texttt{absent} declaration must be declared on a pair where the
+  first element is an \scap{rndx} variable and the second element is 
+  an exponent.
+  % or a \scap{base} term.
+  %
+  %These errors should not occur if you did not give {\cpsa} an input
+  %with an absent declaration.
 
-\item \textbf{``Expts must first be received, rndxs first
-    sent''}. If the first occurrence of a variables of the
-  \texttt{expt} sort is in a transmission, it could resolve to any
-  multiplication of exponents and so is underspecified. When receiving
-  an exponent, there is no way to ensure it was not chosen to be some
-  multiplication of other exponents, so we can assume its sort is
-  \texttt{rndx}. Hence the rule described by the error. 
-% \item \textbf{``Role not well formed: variable [...] not
-%     obtained''}.  Variables of the %$\scap{base}$ or
-%   $\scap{expr}$ sort must be ``obtained'' when used in roles, meaning
-%   that the first occurrence must be in a reception.
+\item \textbf{``Expecting terms in algebra basic''}. A
+  \texttt{defprotocol} uses an unsupported algebra name. Replace
+  that name with \texttt{basic}, including in older Diffie-Hellman
+  inputs. Diffie-Hellman operators remain available.
+
+\item \textbf{``Exponent variables first occurring in an outbound
+    event must have sort rndx''}. An \texttt{expt} variable first
+  occurs in an outbound event.  Use \texttt{rndx} for a locally chosen
+  exponent, or ensure that a peer-supplied \texttt{expt} variable
+  occurs inbound first.
+
+  % If the first occurrence of a variables of the
+  % \texttt{expt} sort is in a transmission, it could resolve to any
+  % multiplication of exponents and so is underspecified. When receiving
+  % an exponent, there is no way to ensure it was not chosen to be some
+  % multiplication of other exponents, so we can assume its sort is
+  % \texttt{rndx}. Hence the rule described by the error. 
+
+  % \item \textbf{``Role not well formed: variable [...] not
+  %   obtained''}.  Variables of
+  %   the %$\scap{base}$ or $\scap{expr}$ sort must be ``obtained'' when used in roles, meaning that the first occurrence must be in a reception.
   
 \item \textbf{``Identifier [...] unknown''}.  This is a relatively common
   user-caused error that occurs when you try to use a variable not declared
@@ -263,22 +352,21 @@ to the tool maintainers.
   ``ltk'' or ``pubk''.
 
 \item \textbf{``In a rule equality check, cannot find a binding for
-  some variable''}.  An equality in a rule is receiving a variable
-  that has not been bound by a length or parameter predicate.  Try
-  moving the equality to the end of the conjunction in which it
-  occurs.
-
-\item \textbf{``In rule [...], parameter predicate for [...] did not
-  get a strand''}.  This message occurs when a strand variable is not
-  bound by a length predicate.
+    some variable''}. An equality check uses a variable for which
+  matching the rule's antecedent has supplied no binding.  Ensure that
+  the variable is bound by an appropriate predicate, such as a
+  role-parameter or fact predicate. Merely declaring the variable does
+  not bind it to a value.
 
 \item \textbf{``In rule [...], [...] did not get a strand''}.
-  This message occurs when a strand variable is not bound by a length
-  predicate.
+  A rule operation needs a strand variable that has not been
+  bound to a strand. Ensure that the rule supplies the necessary
+  role-length predicate or another predicate that binds the strand.
 
-\item \textbf{``In rule [...], [...] did not get a term}.  This
-  message occurs when an algebra variable is not bound by a parameter
-  predicate.
+\item \textbf{``In rule [...], [...] did not get a term''}.
+  A rule operation needs a term whose variables have not received
+  bindings. Ensure that appropriate antecedent predicates supply
+  those bindings.
 
 \item \textbf{``Malformed [...]''}.  Generally speaking, this indicates
   a syntax error.  Consult the grammar in Chapter~\ref{ch:input} for the
@@ -295,32 +383,39 @@ to the tool maintainers.
   for instance, a symbol or a number, or an S-expression starting with
   a number as an input to a \texttt{defrole} or \texttt{defskeleton}.
 
-\item \textbf{``Malformed input''}.  Top level S-expressions in your
-  input file must be one of the following: \texttt{defprotocol,
-    defskeleton, defgoal, comment,} or \texttt{herald}.  The tool also
-  recognizes \texttt{defpreskeleton} as a synonym for
-  \texttt{defskeleton}.  If you have an S-expression at the top level
-  that is other than one of these, this is the error message you will
-  see.
+\item \textbf{``Malformed input''}. After preprocessing, top-level
+  forms must use \texttt{defprotocol}, \texttt{defskeleton},
+  \texttt{defgoal}, \texttt{deflemma}, \texttt{comment}, or
+  \texttt{herald}. This error can indicate an unrecognized top-level
+  form or a malformed recognized form.
 
-\item \textbf{``Malformed pair -- nodes in same strand''}.  In a
-  \texttt{defskeleton} you are prohibited from specifying orderings
-  between nodes in the same strand.
+% \item \textbf{``Malformed pair -- nodes in same strand''}.  In a
+%   \texttt{defskeleton} you are prohibited from specifying orderings
+%   between nodes in the same strand.
 
-  This is not the case for \texttt{leadsto} relationships.
+%   This is not the case for \texttt{leadsto} relationships.
 
+\item \textbf{``Malformed pair -- nodes in same strand''}.
+  A \texttt{prec} formula uses the same strand term for both
+  endpoints. This formula requires different strand terms.
+  Ordering within a strand is already determined by event position.
+
+  This restriction does not apply to the syntax of skeleton
+  \texttt{precedes} declarations, which can include valid
+  same-strand orderings.  %PDR Why the difference? Why not allow it formulas?
+  
 \item \textbf{``No strands''}.  Your \texttt{defskeleton} did not include
   any strands at all; it must include at least one.
 
-\item \textbf{``Node occurs in more than one role predicate''}.  Node
-  variables in a goal must occur within a role position predicate, but
-  should not occur within more than one within their defined scope.
+% \item \textbf{``Node occurs in more than one role predicate''}.  Node
+%   variables in a goal must occur within a role position predicate, but
+%   should not occur within more than one within their defined scope.
 
-\item \textbf{``Priority declaration disallowed on [...]''}.
-  Prioritization has no effect except on events that need an
-  explanation.  If you try to change the default priority of a
-  \texttt{send} or \texttt{stor} event, this is assumed to be a
-  mistake and the tool produces this error.
+% \item \textbf{``Priority declaration disallowed on [...]''}.
+%   Prioritization has no effect except on events that need an
+%   explanation.  If you try to change the default priority of a
+%   \texttt{send} or \texttt{stor} event, this is assumed to be a
+%   mistake and the tool produces this error.
 
 \item \textbf{``Protocol [...] unknown''}.  This error occurs when you
   have a \texttt{defskeleton} or \texttt{defgoal} with a protocol name
@@ -331,11 +426,9 @@ to the tool maintainers.
   protocol definition.
 
 \item \textbf{``Role in parameter pred differs from role position
-  pred''}.  A node variable in a formula should occur in a role
-  position predicate but may also occur in node parameter predicates.
-  However, node parameter predicates for a given node variable should
-  match the role of the role position predicate the variable occurs
-  in.
+    pred''}. A role-parameter predicate names a different role from
+  the role-length predicate for the same strand variable. Both
+  predicates must name the same role.
 
 \item \textbf{``Role not well formed: role trace is a prefix of a
     listener''}.  {\cpsa} disallows the use of roles that begin with
@@ -353,8 +446,8 @@ to the tool maintainers.
   have made such a declaration but a plain (full-height) instance of
   your role violates the rule.
 
-\item \textbf{``Role not well formed: uniq-orig/uniq-gen [...] doesn't
-    originate/generate''}. The \texttt{uniq-orig} declaration in a
+\item \textbf{``Role not well formed: uniq-orig/\allowbreak uniq-gen [...] doesn't
+    originate/\allowbreak generate''}. The \texttt{uniq-orig} declaration in a
   role requires the declared value to originate, i.e., its first
   carried occurrence is in a transmission. The role probably has an
   earlier carried reception of the value. Similarly \texttt{uniq-gen}
@@ -379,18 +472,18 @@ Section~\ref{sec:secrecy_assumptions} for an explanation of
 ``carried.''
 
 
-\item \textbf{``[Role / Skeleton] not well formed: inequality
-    conditions violated''}.  A \texttt{neq} declaration is false where
-  it is first declared: in a role or skeleton definition.
+% \item \textbf{``[Role / Skeleton] not well formed: inequality
+%     conditions violated''}.  A \texttt{neq} declaration is false where
+%   it is first declared: in a role or skeleton definition.
 
-\item \textbf{``[Role / Skeleton] not well formed: lt declarations
-    form a cycle''}.  The \texttt{lt} declarations present in a role
-  or in a skeleton are already violated in the role or skeleton
-  definition.
+% \item \textbf{``[Role / Skeleton] not well formed: lt declarations
+%     form a cycle''}.  The \texttt{lt} declarations present in a role
+%   or in a skeleton are already violated in the role or skeleton
+%   definition.
 
-\item \textbf{``[Role / Skeleton] not well formed: subsort
-    requirements violated''}.  The \texttt{subsort} declarations
-  present in the role or skeleton being defined are already violated.
+% \item \textbf{``[Role / Skeleton] not well formed: subsort
+%     requirements violated''}.  The \texttt{subsort} declarations
+%   present in the role or skeleton being defined are already violated.
 
 \item \textbf{``Skeleton not well formed: a variable in [...] is not in some trace''}.
   A \texttt{defskeleton} causes this error when a variable used in a declaration
@@ -406,10 +499,10 @@ Section~\ref{sec:secrecy_assumptions} for an explanation of
   (see Section~\ref{sec:secrecy_assumptions}).  You have made such a declaration but your
   \texttt{defskeleton} violates the rule.
 
-\item \textbf{``Skeleton not well formed: ordered pairs not well formed''}.
-  This error occurs when an ordering is specified between the wrong types of events.
-  In {\cpsa}, an ordering must be such that the earlier node has an outgoing type, so
-  for instance an ordering directly between two reception events is disallowed.
+\item \textbf{``Skeleton not well formed: ordered pairs not well
+    formed''}. An explicit ordering must run from an outbound event
+  (\texttt{send} or \texttt{stor}) to an inbound event (\texttt{recv}
+  or \texttt{load}).
 
 % \item \textbf{``Skeleton not well formed: uniq-orig [...] doesn't
 %     originate''}.  The \texttt{uniq-orig} declaration states not only
@@ -443,21 +536,23 @@ Section~\ref{sec:secrecy_assumptions} for an explanation of
   % This may also occur if you use the \texttt{node} sort in a role or skeleton; that
   % sort should only be used in a goal declaration.
 
-\item \textbf{``Too many locations in declaration''}.  You have a
-  native declaration that appears to include two or more
-  locations in it.  All native declarations allow at most one
-  location.
+% \item \textbf{``Too many locations in declaration''}.  You have a
+%   native declaration that appears to include two or more
+%   locations in it.  All native declarations allow at most one
+%   location.
 
-\item \textbf{``Type mismatch in equals''}.  The \texttt{equals} predicate
-  in a \texttt{defgoal} can be used to compare node variables or to compare
-  algebra variables, but cannot be used to compare node variables to algebra
-  variables.
+% \item \textbf{``Type mismatch in equals''}.  The \texttt{equals} predicate
+%   in a \texttt{defgoal} can be used to compare node variables or to compare
+%   algebra variables, but cannot be used to compare node variables to algebra
+%   variables.
 
-\item \textbf{``Unbound variable in [...]''}.  In a \texttt{defgoal},
-  variables must meet specific binding requirements.  See Chapter~\ref{ch:goals}
-  for details.  This error indicates that you have provided a formula that the
-  tool rejects for this reason.
-
+\item \textbf{``Unbound variable in [...]''}.  A predicate in a goal
+  antecedent uses a variable that has not been bound by the
+  role-specific premises. Check the role-length and parameter
+  predicates that identify the relevant strand and its parameter
+  values. Declaring a variable does not by itself supply such a
+  binding.
+  
 \item \textbf{``Unexpected end of input in list''}.  One of the most frequent
   user errors---you didn't include close parens for all your S-expressions.
 
