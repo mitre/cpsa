@@ -26,3 +26,15 @@ check-support:
 
 clean:
 	$(RM) -- *.txt *.xhtml *.svg *_sas.text *_converted.scm
+
+# Repository-only maintenance tools are excluded from release packages.
+ifneq ($(wildcard check-examples.py cases.json),)
+.PHONY: check-examples
+PYTHON ?= python3
+EXAMPLE_BIN_DIR ?=
+EXAMPLE_EXPECTATIONS_DIR ?= $(CURDIR)
+EXAMPLE_RESULTS_DIR ?=
+check-examples:
+	$(PYTHON) check-examples.py --bin-dir "$(EXAMPLE_BIN_DIR)" \
+	  --expectations-dir "$(EXAMPLE_EXPECTATIONS_DIR)" --results-dir "$(EXAMPLE_RESULTS_DIR)"
+endif

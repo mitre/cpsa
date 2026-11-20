@@ -72,6 +72,55 @@ wrapper. Validated bounded runs use `+RTS -M1g -N2 -RTS`.
 in `doc/`. Update these snapshots when changing the originals. In a source
 checkout, `make check-support` checks that they agree.
 
+## Maintainer checks (Git checkout only)
+
+The repository's `check-examples.py` and `cases.json` help maintainers keep the
+manual examples and saved results consistent. Both files are excluded from the
+release source archive and installed package. They use Python 3's standard
+library only; building CPSA and running examples normally do not require them.
+From a Git checkout, run:
+
+```sh
+python3 doc/examples/check-examples.py --bin-dir /absolute/path/to/bin \
+  --results-dir /tmp/cpsa-example-check
+```
+
+Choose a new results directory outside the examples and expectations. The
+validator checks the 34 primary inputs listed in `cases.json`, complete saved
+outputs and shape sets, and the sixteen saved SAS inputs and their fresh
+readbacks. It also checks file inclusion, distinct-name protocol conversion,
+and the generated state-rule reference fragment. It preserves the input heralds,
+uses a 1 GiB solver heap and two capabilities, and allows 120 seconds per command.
+Use `--timeout`, `--memory`, or repeatable `--case NAME` to select a targeted run.
+A wall timeout, unexpected search fringe/abort, unsatisfied SAS sentence, or
+changed reference fails the check. Successful `goals-sat` branch stops are
+recorded separately from incomplete search fringe. The first `priority_test`
+query intentionally retains one priority-zero fringe skeleton; its manifest
+entry requires that outcome, rather than treating it as a completed shape.
+
+SAS queries are aligned explicitly with their primary queries: Plain DH emits
+no sentence; the first `bltk_test` query and seventh role-level channel-Yahalom
+query are already terminal and also emit no sentence. These omissions do not
+count as successful readback tests. All remaining emitted goals must have the
+reviewed shape sets and satisfy their sentences.
+
+Installed examples omit the development `.tst` expectations. To validate them,
+run the checker from the matching Git checkout, use `--examples-dir` to select
+a copy of installed examples, and point `--expectations-dir` at `doc/examples/`
+from the matching source distribution. The manifest stays beside the checker.
+In a Git checkout, `make check-examples` provides the same check with
+`EXAMPLE_BIN_DIR`, `EXAMPLE_RESULTS_DIR` and `EXAMPLE_EXPECTATIONS_DIR`; that
+target is unavailable when the maintenance files are absent.
+
+Check mode never changes sources or expectations. Maintainers can use
+`--refresh` to update generated version/provenance and add new baselines after
+review. Existing structural output changes are rejected for separate review.
+Refresh writes references only after every selected check passes, preserves
+previous files beside the report, and rejects concurrent edits to expectations.
+Complete outputs, command logs and the case summary are kept in the results
+directory. New shape counts must be reviewed and recorded in `cases.json` before
+check mode can certify a newly added case.
+
 ## Saved results and pending review
 
 Graph and analysis outputs (`.xhtml`, `.txt`, `.svg`, and `_sas.text`) are
