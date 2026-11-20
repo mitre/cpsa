@@ -52,10 +52,15 @@ its active command and timer.
 
 Actual regression `.txt` outputs, stdout, stderr, and unified diffs go to
 `dist/cpsatst/regressions/`. Legacy outputs and per-tool diagnostic logs go to
-`dist/cpsatst/legacy/`; output names retain the input extension to distinguish
-inputs such as `example.scm` and `example.lsp`. Source directories are not used
-for generated results. Set `--results-dir PATH` to choose another results root
-outside the selected input directories.
+`dist/cpsatst/legacy/`. Legacy output names omit the input suffix: `ns.txt`,
+`ns.xhtml`, `ns_shapes.txt`, `ns_shapes.xhtml`, and `ns_sas.text`, matching the
+Makefile convention. If sources share a basename, the runner selects `.scm`
+before `.prot` before `.lsp` and explicitly names every duplicate source not
+run, together with the selected source. Matching `.lisp` sources are reported
+as excluded; `.lisp` files never run. The same selection and skip reporting
+apply to `--list`. Source directories are not used for generated results.
+Set `--results-dir PATH` to choose another results root outside the selected
+input directories.
 
 Legacy `.scm` and `.prot` inputs must succeed. `.prot` inputs are converted before
 analysis. Historical `.lsp` inputs must exit 1 if their saved `.tst` contains a

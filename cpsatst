@@ -43,6 +43,8 @@ suite was explicitly selected. With no options, run both suites from tst/.
 Legacy tests compare shape sets and generate graphs, extracted shapes, and SAS.
 Regressions compare complete .tst outputs or .stderr rejection diagnostics.
 Deferred regressions and .lisp inputs are excluded. Expected files never change.
+For duplicate legacy basenames, prefer .scm, then .prot, then .lsp;
+report the source files not run. Legacy output names omit the input suffix.
 Exit status: 0 all passed, 1 test failures, 2 setup or command-line errors.
 EOF
 }
@@ -110,8 +112,30 @@ fi
 if [[ $suite != regressions ]]; then
     [[ -d $legacy_dir ]] || error "Legacy directory does not exist: $legacy_dir"
     legacy_dir=$(CDPATH= cd -- "$legacy_dir" && pwd -P) || exit 2
-    legacy_inputs=("$legacy_dir"/*.scm "$legacy_dir"/*.prot "$legacy_dir"/*.lsp)
+    # Process suffixes in preference order and keep one source per basename.
+    for input in "$legacy_dir"/*.scm "$legacy_dir"/*.prot "$legacy_dir"/*.lsp; do
+        preferred=
+        for chosen in "${legacy_inputs[@]}"; do
+            if [[ ${input%.*} == "${chosen%.*}" ]]; then
+                preferred=$chosen
+                break
+            fi
+        done
+        if [[ -n $preferred ]]; then
+            printf 'SKIP legacy: %s (not run; selected %s)\n' "$input" "$preferred"
+        else
+            legacy_inputs+=("$input")
+        fi
+    done
     ((${#legacy_inputs[@]})) || error "No legacy inputs found in $legacy_dir"
+    for input in "$legacy_dir"/*.lisp; do
+        for chosen in "${legacy_inputs[@]}"; do
+            if [[ ${input%.*} == "${chosen%.*}" ]]; then
+                printf 'SKIP legacy: %s (.lisp inputs are excluded; selected %s)\n' "$input" "$chosen"
+                break
+            fi
+        done
+    done
 fi
 
 selected() {
@@ -320,16 +344,15 @@ legacy_stage() {
 
 run_legacy_case() {
     local input=$1 filename=${1##*/} base expected=${1%.*}.tst ok=true
-    # Retain the extension in output names to avoid .scm/.lsp collisions.
-    base=$legacy_results/$filename
+    base=$legacy_results/${filename%.*}
     local expected_status=0
     # Some historical .lsp baselines abort at search limits, while others now
     # finish. Follow the saved baseline rather than accepting arbitrary errors.
     if [[ $input == *.lsp ]] && grep -Eq '^\(comment "(Step limit|Strand bound) exceeded--aborting run"\)' "$expected"; then
         expected_status=1
     fi
-    rm -f -- "$base.txt" "$base.xhtml" "$base.shapes.txt" \
-        "$base.shapes.xhtml" "$base.sas.text" "$base.converted.scm" || return 2
+    rm -f -- "$base.txt" "$base.xhtml" "${base}_shapes.txt" \
+        "${base}_shapes.xhtml" "${base}_sas.text" "$base.converted.scm" || return 2
     if [[ $input == *.prot ]]; then
         if ! legacy_stage "$base.convert" 0 "$prot" -o "$base.converted.scm" "$input"; then
             ok=false
@@ -351,13 +374,13 @@ run_legacy_case() {
     if $ok; then
         legacy_stage "$base.compare" 0 "$cmp" "$expected" "$base.txt" || ok=false
         legacy_stage "$base.graph" 0 "$graph" -o "$base.xhtml" "$base.txt" || ok=false
-        if legacy_stage "$base.shapes" 0 "$shapes" -o "$base.shapes.txt" "$base.txt"; then
-            legacy_stage "$base.shapes-graph" 0 "$graph" -o "$base.shapes.xhtml" \
-                "$base.shapes.txt" || ok=false
+        if legacy_stage "$base.shapes" 0 "$shapes" -o "${base}_shapes.txt" "$base.txt"; then
+            legacy_stage "$base.shapes-graph" 0 "$graph" -o "${base}_shapes.xhtml" \
+                "${base}_shapes.txt" || ok=false
         else
             ok=false
         fi
-        legacy_stage "$base.sas" 0 "$sas" -o "$base.sas.text" "$base.txt" || ok=false
+        legacy_stage "$base.sas" 0 "$sas" -o "${base}_sas.text" "$base.txt" || ok=false
     fi
     if $ok; then
         printf 'PASS legacy: %s\n' "$filename"

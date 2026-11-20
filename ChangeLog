@@ -1,3 +1,8 @@
+2026-11-20 Paul D. Rowe <prowe@mitre.org>
+	* cpsatst, tst/README, tst/regressions/README.md: Select duplicate
+	basenames in .scm, .prot, .lsp preference order and explicitly
+	report skipped sources. Keep .lisp inputs excluded.
+
 2026-11-19 Paul D. Rowe <prowe@mitre.org>
 	* rocq/, cpsa.cabal, fixperms: Rename the proof and example
 	directory to rocq; update source-distribution entries and

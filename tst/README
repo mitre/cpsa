@@ -15,15 +15,19 @@ Some EPMO examples take longer than other legacy inputs. The runner allows
 The epmo_acctnum.lsp case records the default 2,000-step search-limit abort.
 
 Generated graphs and analysis outputs go to ../dist/cpsatst/legacy/.
-Full graphs use names such as ns.scm.xhtml; extracted shape graphs use
-ns.scm.shapes.xhtml. These XHTML/SVG documents can be viewed in browsers
-such as Firefox and Safari.
+Full graphs use names such as ns.xhtml; extracted shape graphs use
+ns_shapes.xhtml. These XHTML/SVG documents can be viewed in browsers
+such as Firefox and Safari. Output names omit the source suffix. If
+sources share a basename, the runner prefers .scm, then .prot, then .lsp
+and explicitly reports each source not run. Matching .lisp files are
+reported as excluded.
 
 New users should study CPSA's analysis of the following protocols in
 order, Needham-Schroeder (ns.xhtml), Woo-Lam (woolam.xhtml), Yahalom
-(yahalom.xhtml), ffgg (ffgg.xhtml), and finally Otway-Rees (or.xhtml).
+(yahalom.xhtml), ffgg (ffgg.xhtml), and finally Otway-Rees (or.xhtml),
+in ../dist/cpsatst/legacy/.
 When studying the full output, simultaneously display the extracted
-shapes. The shapes file has an extension of .shapes.xhtml.
+shapes. The shapes file has a suffix of _shapes.xhtml.
 
 On the first pass, just look at the first two problems in the analysis
 of the Needham-Schroeder Protocol, and return to this test case when
