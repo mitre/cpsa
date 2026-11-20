@@ -1,5 +1,7 @@
+;; Check nonces first to keep these queries practical while using the
+;; default expanded escape sets and solving policy.
 (herald minipay-rely-guar
-	(try-old-strands)
+	(check-nonces)
 	(bound 16)
 	;; (limit 5000)
 	)

@@ -4,6 +4,9 @@
 	report skipped sources. Keep .lisp inputs excluded.
 
 2026-11-19 Paul D. Rowe <prowe@mitre.org>
+	* doc/examples/review/, cpsa.cabal: Remove historical
+	diagnostic-only files from the release collection.
+
 	* rocq/, cpsa.cabal, fixperms: Rename the proof and example
 	directory to rocq; update source-distribution entries and
 	executable-permission paths.

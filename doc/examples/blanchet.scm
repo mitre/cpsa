@@ -1,3 +1,9 @@
+;;; Two protocol versions, each with four queries: participant POVs and
+;;; data-listener checks. Queries 1-4 concern the flawed protocol; queries
+;;; 5-8 concern blanchet-corrected. Expected shape counts are 1,1,0,1 / 1,0,1,0.
+;;; The flawed responder's data can leak when the initiator intended a different
+;;; encryption key. Both corrected-protocol listener queries have no shapes.
+
 (herald "Blanchet's Simple Example Protocol"
   (comment "There is a flaw in this protocol by design"))
 

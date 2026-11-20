@@ -1,3 +1,14 @@
+;;; Commitment/checking-equality example.
+;;; The cheq annotation does not add an event: it is enforced when the
+;;; auctioneer reaches the following send, at height 4.
+;;; Query 1: at height 4, the received commitment must have the proper hash
+;;; structure; one bidder-prefix shape remains. Freshness of n is not assumed,
+;;; so this alone does not require the bidder to have sent the opening.
+;;; Query 2: at height 2, before the opening/check, either bidder or bid-trash
+;;; can supply the commitment; there are two shapes.
+;;; Query 3: a bidder prefix and unique generation of n require the bidder to
+;;; continue through the opening, yielding one shape with a height-3 bidder.
+
 (herald commitment)
 
 (defprotocol commit basic
@@ -32,7 +43,7 @@
 
 (defskeleton commit
   (vars (a b name) (n data) (quote outcome text) (sealed mesg))
-  (defstrand auctioneer 2 (a a))	; up to last recv
+  (defstrand auctioneer 2 (a a))	; through the receipt send; before cheq
   (non-orig (privk "sig" a)))
 
 (defskeleton commit

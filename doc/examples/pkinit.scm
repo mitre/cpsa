@@ -21,17 +21,17 @@
 ;;; goal against each of those shapes. The guarantee CPSA provides is
 ;;; that a goal is achieved iff each of the shapes satisfies the goal.
 
-;;; We can look at the output in pkinit.xhtml to determine what CPSA
-;;; discovered. Notice that the shape associated with the first
-;;; analysis (of the flawed version) contains an annotation that says
-;;; (satisfies (no (c c) (as as) (k k) (z (0 1)))). This means that
-;;; the goal is not satisfied. The pairs of terms represent a variable
-;;; assignment for the logical variables of the goal into elements of
-;;; the shape. This is the variable assignment of the antecendant
-;;; which has no extension for which the conclusion is also
-;;; satisfied. The shapes for the other analyses contain the
-;;; annotation (satisfies yes) indicating that the goal is satisfied
-;;; in the shape (and hence in any realized skeleton).
+;;; In the generated pkinit.xhtml, the flawed protocol has a shape
+;;; annotated with:
+;;; (satisfies
+;;;   (no (p "auth" "c" z-0 c)
+;;;       (c c) (as as) (k k) (z 0)))
+;;; The predicate identifies the unsatisfied client-agreement
+;;; requirement. The remaining pairs give an assignment satisfying
+;;; the antecedent with no extension satisfying the conclusion.
+;;; The annotation (satisfies yes) reports satisfaction in a shape.
+;;; A conclusion about all executions additionally requires a complete
+;;; analysis with the appropriate goal scope.
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;                       ;;
@@ -112,7 +112,7 @@
                 (non (privk as))
                 (non (privk c)))
            (exists ((z-0 strd))
-                   (and (p "auth" z-0 1)
+                   (and (p "auth" z-0 2)
                         (p "auth" "as" z-0 as)
                         (p "auth" "k" z-0 k)
                         (p "auth" "c" z-0 c))))))
@@ -130,7 +130,7 @@
                 (non (privk as))
                 (non (privk c)))
            (exists ((z-0 strd))
-                   (and (p "auth" z-0 1)
+                   (and (p "auth" z-0 2)
                         (p "auth" "as" z-0 as)
                         (p "auth" "k" z-0 k)
                         (p "auth" "c" z-0 c))))))
@@ -146,58 +146,7 @@
                 (non (privk as))
                 (non (privk c)))
            (exists ((z-0 strd))
-                   (and (p "auth" z-0 1)
+                   (and (p "auth" z-0 2)
                         (p "auth" "as" z-0 as)
                         (p "auth" "k" z-0 k)
                         (p "auth" "c" z-0 c))))))
-
-;;;;;;;;
-
-(defgoal pkinit-flawed
-  (forall ((c c-0 as name) (k skey) (z z-0 strd))
-          (implies
-           (and (p "client" z 2)
-                (p "client" "c" z c)
-                (p "client" "as" z as)
-                (p "client" "k" z k)
-                (p "auth" z-0 1)
-                (p "auth" "k" z-0 k)
-                (p "auth" "c" z-0 c-0)
-                (non (privk as))
-                (non (privk c)))
-           ;(exists ((z-1 strd))
-           ;        (p "client" 1 z-1))
-           (= c c-0)
-           )))
-
-(defgoal pkinit-fix1
-  (forall ((c c-0 as name) (k skey) (z z-0 strd))
-          (implies
-           (and (p "client" z 2)
-                (p "client" "c" z c)
-                (p "client" "as" z as)
-                (p "client" "k" z k)
-                (p "auth" z-0 1)
-                (p "auth" "k" z-0 k)
-                (p "auth" "c" z-0 c-0)
-                (non (privk as))
-                (non (privk c)))
-           (exists ((z-1 strd))
-                   (p "client" z-1 1))
-           ;(= c c-0)
-           )))
-
-(defgoal pkinit-fix2
-  (forall ((c c-0 as name) (k skey) (z z-0 strd))
-          (implies
-           (and (p "client" z 2)
-                (p "client" "c" z c)
-                (p "client" "as" z as)
-                (p "client" "k" z k)
-                (p "auth" z-0 1)
-                (p "auth" "k" z-0 k)
-                (p "auth" "c" z-0 c-0)
-                (non (privk as))
-                (non (privk c)))
-           (exists ((z-1 strd))
-                   (p "client" z-1 1)))))

@@ -1,29 +1,31 @@
 ;;; Unified Model  This version used in the paper, tooldev/dh/conf_dh/dh_ebn.tex
 
 ;;; This file models the "Unified Model" method of determining a fresh
-;;; key from long-term and ephemeral Diffie-Hellman exponents.  We use
-;;; function relation declarations to link names to long-term public
-;;; values.
+;;; key from long-term and ephemeral Diffie-Hellman exponents. We use
+;;; self-signed certificates to link names to long-term public values.
 
 ;;; This file contains the standard version, in which the two
 ;;; ephemeral are mixed, as are the two static exponents.
 
-;;; A role is provided in which a party signs a fresh long-term
-;;; Diffie-Hellman value, and then leaks the exponent.  The latter step
-;;; is used to test the notion of forward security.
-
-;;; Two inputs are analyzed.  In the first, we model that two
-;;; participants exist that agree on the UM key.  The notion of
-;;; "implicit authentication" suggests that if one participant exists
-;;; and another party knows the same key, that party must be either the
-;;; participant or the participant's intended partner.
-
-;;; In this version, we assume that the long-term keys of the
-;;; participants do not leak.
-
-;;; The second input checks whether the key can be learned when the key
-;;; is generated honestly.  In this version, we do NOT assume that the
-;;; long-term keys of the participants do not leak.
+;;; The ltx-gen role generates, stores, and certifies a long-term
+;;; Diffie-Hellman exponent. A separate ltx-disclose role erases the
+;;; stored value and then releases the exponent.
+;;;
+;;; Ten skeleton queries explore completed exchanges under different
+;;; disclosure assumptions:
+;;;
+;;; 1-4. Complete initiator, with both, peer, own, or neither static
+;;;      exponent constrained to remain undisclosed.
+;;; 5.   Complete initiator and responder with the same participant
+;;;      names, without assuming they belong to the same exchange.
+;;; 6-9. Complete responder, with the corresponding four disclosure
+;;;      profiles.
+;;; 10.  Initiator through reception of the key-confirmation message,
+;;;      using a freshly generated peer static exponent, with
+;;;      disclosure permitted.
+;;;
+;;; These queries explore possible exchanges and disclosure scenarios.
+;;; They do not directly test session-key secrecy with a listener.
 
 ;;; CPSA4 revisions:
 ;;;
@@ -157,6 +159,9 @@
 	 ;;	 (undisclosed la)
 	 ))
 
+; Complete initiator and responder with the same participant names.
+; Their own static exponents are undisclosed.
+; The two strands are not assumed to belong to the same exchange.
 (defskeleton dhcr-um
   (vars (a b name) (la lb rndx) (alpha beta expt))
   (defstrand resp 5 (a a) (b b) (lb lb) (alpha alpha))
@@ -204,7 +209,9 @@
 	 ;;	 (undisclosed lb)
 	 ))
 
-;;; Initiator point of view: partner's exponent secret
+;;; Initiator through reception of the key-confirmation message.
+;;; The received certificate uses a freshly generated static exponent.
+;;; Its generator is not assumed to be b, and disclosure is permitted.
 (defskeleton dhcr-um
   (vars (la beta rndx) (a b name))
   (defstrand init 4 (la la) (beta beta) (a a) (b b))

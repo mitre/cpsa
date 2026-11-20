@@ -1,4 +1,15 @@
 ;; Reconstructed from or.scm with bidirectional long-term keys.
+;; All executable forms differ only by ltk -> bltk and protocol renaming.
+;; bltk(a,s) and bltk(s,a) denote the same key.
+;;
+;; The POV is a complete responder with a fresh nb and uncompromised long-term
+;; keys. It does not require a, b, and s to be distinct. Current complete analysis
+;; has seven shapes, versus five for or.scm. The two additional shapes use names
+;; in both client and server positions; they are not session-key secrecy tests.
+;; As a controlled comparison, adding (facts (neq a b) (neq a s) (neq b s)) to
+;; a copy of the POV leaves one matching-exchange shape in either key model.
+;;
+;; Analyze this file and generate bltk_or.xhtml to inspect the results.
 (herald "Otway-Rees Protocol"
 	(comment "Standard version using variables of sort mesg"))
 

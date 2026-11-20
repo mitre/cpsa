@@ -4,8 +4,7 @@ CPSAFLAGS ?= +RTS -M512m -N -RTS
 CPSATIME ?= time
 
 # SAS inputs are reviewed separately; rule fragments live under reference/.
-# iadh-um.scm is an alternate entry point for dhcr_um_expt_assume.scm.
-SRCS := $(filter-out %_sas.scm %_converted.scm iadh-um.scm,$(wildcard *.scm))
+SRCS := $(filter-out %_sas.scm %_converted.scm,$(wildcard *.scm))
 
 include cpsa4.mk
 
