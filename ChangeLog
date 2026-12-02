@@ -1,3 +1,17 @@
+2026-12-02 Paul D. Rowe <prowe@mitre.org>
+	* src/CPSA/Db/{Loader,Structs,Tree,Displayer}.hs: Parse and
+	validate homomorphism-check seen operations. Reconstruct strand
+	and term mappings from the covering shape into the covered
+	skeleton and report them in database step order.
+
+	* tests/check-db-coverage.py: Check coverage mappings across
+	unequal strand counts and trace lengths, malformed maps, and
+	legacy seen operations.
+
+	* src/CPSA/DbProlog/Main.hs (sexpr, prologAtom): Quote and escape
+	symbols that require Prolog atom quoting after normalization.
+	Preserve escape-set markers such as /* in the resulting atoms.
+	
 2026-11-20 Paul D. Rowe <prowe@mitre.org>
 	* cpsatst, tst/README, tst/regressions/README.md: Select duplicate
 	basenames in .scm, .prot, .lsp preference order and explicitly
