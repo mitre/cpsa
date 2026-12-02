@@ -4962,9 +4962,14 @@ rCompress k s s' =
         (kauth k)
         (map (updateFact $ updateStrand s s') (kfacts k))
         (updatePriority perm (kpriority k))
-        (let op = operation k in 
-         addStrandMap (compressUpdate s s' (getStrandMap op))
-                      op)
+        (let op = operation k
+             sm = case op of
+                    Generalized reverseMap _ ->
+                        compressUpdate s s' reverseMap
+                    -- Keep the parent indices fixed and renumber only the
+                    -- strands they point to in the child.
+                    _ -> updatePerm s s' (getStrandMap op)
+         in addStrandMap sm op)
         (krules k)
         (pprob k)
         (updateProb perm (prob k))

@@ -1,5 +1,6 @@
 module CPSA.Db.Structs (Prot (..), Role (..), Skel (..),
-                        SeenOp (..), seenLabel, matchTraces, mtwa, coverageMtwa) where
+                        SeenOp (..), seenLabel, matchTraces,
+                        mtwa, forwardMtwa, coverageMtwa) where
 
 import Control.Monad
 import qualified Data.List as L
@@ -90,19 +91,26 @@ matchTraces _ _ _ = []
 mtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
 mtwa = mtwaWith matchTraces
 
--- Coverage matches the source trace against a prefix of the target trace.
-coverageMtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
-coverageMtwa source target mapping
+-- A forward step can extend a source strand or merge several strands.
+forwardMtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
+forwardMtwa source target mapping
     | any (\s -> s < 0 || s >= targetCount) mapping = Nothing
-    | length (L.nub mapping) /= length mapping = Nothing
     | otherwise = mtwaWith matchSourcePrefix source target mapping
     where
       targetCount = length (ktraces target)
-      matchSourcePrefix patternTrace targetTrace env
-          | length targetTrace < height = []
-          | otherwise = matchTraces patternTrace (take height targetTrace) env
-          where
-            height = length patternTrace
+
+-- Shape coverage additionally requires an injective strand map.
+coverageMtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
+coverageMtwa source target mapping
+    | length (L.nub mapping) /= length mapping = Nothing
+    | otherwise = forwardMtwa source target mapping
+
+matchSourcePrefix :: TraceMatcher
+matchSourcePrefix patternTrace targetTrace env
+    | length targetTrace < height = []
+    | otherwise = matchTraces patternTrace (take height targetTrace) env
+    where
+      height = length patternTrace
 
 mtwaWith :: TraceMatcher -> Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
 mtwaWith matchTrace k k' mapping =

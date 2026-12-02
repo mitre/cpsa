@@ -1,4 +1,4 @@
-"""Run the database coverage regression with a built cpsa4db executable."""
+"""Run the database mapping regression with a built cpsa4db executable."""
 
 import argparse
 from pathlib import Path
@@ -27,6 +27,7 @@ FIXTURE = """
   (defstrand sender 1 (x c))
   (defstrand sender 2 (x b))
   (label 3) (parent 0)
+  (operation extension) (strand-map 1)
   (seen 2)
   (seen-ops (2 (operation generalization) (strand-map 0)))
   (seen-ops (COVERING (homomorphism-check MAPPING))))
@@ -71,6 +72,12 @@ def main():
         "(mtwa 3 c (generalization) 2 a)",
     }
     assert legacy.issubset(lines), legacy.difference(lines)
+    extension = {
+        "(step 0 (extension) 3)",
+        "(stwa 0 0 (extension) 3 1)",
+        "(mtwa 0 r (extension) 3 b)",
+    }
+    assert extension.issubset(lines), extension.difference(lines)
 
     for mapping, covering, diagnostic in [
         ("bad", "2", "Malformed strand map"),
@@ -88,7 +95,7 @@ def main():
     result = convert(binary, "0", fixture=longer_source)
     assert result.returncode != 0, result
     assert "Invalid homomorphism-check strand map" in result.stderr, result.stderr
-    print("Database coverage regression passed.")
+    print("Database mapping regressions passed.")
 
 
 if __name__ == "__main__":

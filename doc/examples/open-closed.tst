@@ -3430,7 +3430,7 @@
     ((7 3) (2 0)) ((7 3) (2 3)))
   (rule fact-dev-up-same-dev0 power-deliver-once)
   (operation encryption-test (added-strand dev-up 6) (enc "up" k) (0 1))
-  (strand-map 0 1 3 4 5 6 7 2)
+  (strand-map 0 1 7 2 3 4 5 6)
   (traces ((send start-ch (cat "power-up" d o k)) (recv (enc "up" k)))
     ((load lk (cat pt-5 (dev-key-state d o k)))
       (load ls (cat pt (door-state d (opened b nb n))))

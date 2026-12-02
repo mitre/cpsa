@@ -182,7 +182,7 @@ twa h m k k' op mapping =
 
 ftwa :: Handle -> Int -> Skel -> Skel -> SExpr () -> [Int] -> IO ()
 ftwa h m k k' op mapping =
-    case mtwa k k' mapping of
+    case forwardMtwa k k' mapping of
       Nothing -> hPutStrLn h "; No forward mapping"
       Just env ->
           do
