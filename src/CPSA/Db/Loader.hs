@@ -192,7 +192,7 @@ loadStrands _ _ p kvars gen insts xs =
                           ktraces = reverse insts,
                           label = l,
                           parent = parent,
-                          seen = L.sortOn (\(tag, _, _) -> tag) seen,
+                          seen = L.sortOn seenLabel seen,
                           alist = xs }
         Nothing -> fail "Skeleton without a label"
 
@@ -255,20 +255,25 @@ grow (t : ts) gen env =
 
 -- Association lists
 
-loadSeen :: MonadFail m => Maybe [SExpr Pos] -> m [(Int, [SExpr Pos], [Int])]
+loadSeen :: MonadFail m => Maybe [SExpr Pos] -> m [SeenOp]
 loadSeen Nothing = return []
 loadSeen (Just xs) = mapM loadSeenOp xs
 
-loadSeenOp :: MonadFail m => SExpr Pos -> m (Int, [SExpr Pos], [Int])
+--loadSeenOp :: MonadFail m => SExpr Pos -> m (Int, [SExpr Pos], [Int])
+loadSeenOp :: MonadFail m => SExpr Pos -> m SeenOp
+loadSeenOp (L pos [N _ l, L _ (S _ "homomorphism-check" : nums)]) =
+    do
+      mapping <- mapM loadStrandMap nums
+      return (SeenHomomorphism l pos mapping)
 loadSeenOp (L _ [N _ l, L _ (S _ "operation" : xs)]) =
-    return (l, xs, [])
+    return (SeenOperation l xs [])
 loadSeenOp (L _ [N _ l, L _ (S _ "operation" : xs),
                  L _ (S _ "strand-map" : nums)]) =
     do
       sm <- mapM loadStrandMap nums
-      return (l, xs, sm)
+      return (SeenOperation l xs sm)
 loadSeenOp (L pos [N _ l]) =
-    return (l, [S pos "new"], [])
+    return (SeenOperation l [S pos "new"] [])
 loadSeenOp x = fail (shows (annotation x) "Malformed seen operation")
 
 loadStrandMap :: MonadFail m => SExpr Pos -> m Int

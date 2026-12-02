@@ -140,9 +140,26 @@ child h m r k t =
               writeSExpr h m y
               tree h m r t
 
-dup :: Handle -> Int -> Tree -> Skel -> (Int, [SExpr a], [Int]) -> IO ()
-dup _ _ _ k (lab, _, _) | label k == lab = return () -- Ignore self loops
-dup h m r k (lab, op, mapping) =
+--dup :: Handle -> Int -> Tree -> Skel -> (Int, [SExpr a], [Int]) -> IO ()
+--dup _ _ _ k (lab, _, _) | label k == lab = return () -- Ignore self loops
+--dup h m r k (lab, op, mapping) =
+dup :: Handle -> Int -> Tree -> Skel -> SeenOp -> IO ()
+dup h m r covered (SeenHomomorphism lab pos mapping)
+    | lab == label covered =
+        fail (shows pos "Self reference in homomorphism-check")
+    | otherwise =
+        case findSkel lab r of
+          Nothing -> fail (shows pos ("Cannot find homomorphism-check skeleton " ++ show lab))
+          Just covering ->
+              case coverageMtwa covering covered mapping of
+                Nothing -> fail (shows pos "Invalid homomorphism-check strand map")
+                Just env ->
+                    do
+                      let op = L () [S () "homomorphism-check"]
+                      writeSExpr h m (L () [S () "step", N () (label covered), op, N () lab])
+                      displayReverseTwa h m covered covering op mapping env
+dup _ _ _ k (SeenOperation lab _ _) | label k == lab = return () -- Ignore self loops
+dup h m r k (SeenOperation lab op mapping) =
     do
       let l = label k
       let dop = map strip op
@@ -178,14 +195,17 @@ rtwa :: Handle -> Int -> Skel -> Skel -> SExpr () -> [Int] -> IO ()
 rtwa h m k k' op mapping =
     case mtwa k' k mapping of
       Nothing -> hPutStrLn h "; No reverse mapping"
-      Just env ->
-          do
-            let l = label k
-            let l' = label k'
-            mapM_ (strands h m l l' op) (zip mapping [0..])
-            mapM_ (bindings h m l l' op) (map swap env)
-    where
-      swap (x, y) = (y, x)
+      Just env -> displayReverseTwa h m k k' op mapping env
+
+-- A reverse witness is reported in step order, like generalization.
+displayReverseTwa :: Handle -> Int -> Skel -> Skel -> SExpr () -> [Int] ->
+                     [(SExpr (), SExpr ())] -> IO ()
+displayReverseTwa h m k k' op mapping env =
+    do
+      let l = label k
+      let l' = label k'
+      mapM_ (strands h m l l' op) (zip mapping [0..])
+      mapM_ (bindings h m l l' op) [(y, x) | (x, y) <- env]
 
 strands :: Handle -> Int -> Int -> Int -> SExpr () -> (Int, Int) -> IO ()
 strands h m l l' op (s, s') =

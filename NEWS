@@ -63,6 +63,11 @@ CPSA NEWS -- history of user-visible changes.
    Escape-set entries in operation descriptions mark the affected
    variables with a /* suffix.
 
+** Fixed database and Prolog conversion of CPSA analysis output.
+   cpsa4db now accepts the final shape comparison records and reports
+   their strand and term mappings. cpsa4dbprolog quotes atoms such as
+   'n/*' so SWI-Prolog can load databases containing escape-set markers.
+
 ** Added receive-before-originate alternatives during augmentation and
    contraction. These alternatives recover executions previously lost
    when a proposed strand or substitution appeared to introduce an

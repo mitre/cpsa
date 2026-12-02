@@ -76,8 +76,8 @@ assemble table k =
             Just (_, ks) -> map (assemble table) (reverse ks)
       dups k =
           [ makeTree k' [] []   -- Make an empty tree for a duplicate
-            | (tag, _, _) <- seen k,
-              k' <- maybe [] (\(k, _) -> [k]) (M.lookup tag table) ]
+            | op <- seen k,
+              k' <- maybe [] (\(k, _) -> [k]) (M.lookup (seenLabel op) table) ]
 
 findSkel :: Int -> Tree -> Maybe Skel
 findSkel lab t | lab == label (vertex t) =

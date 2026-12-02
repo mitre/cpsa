@@ -1,5 +1,5 @@
 module CPSA.Db.Structs (Prot (..), Role (..), Skel (..),
-                        matchTraces, mtwa) where
+                        SeenOp (..), seenLabel, matchTraces, mtwa, coverageMtwa) where
 
 import Control.Monad
 import qualified Data.List as L
@@ -32,6 +32,15 @@ data Prot = Prot
       psig :: Sig }    -- the protocol's signature
     deriving Show
 
+data SeenOp
+    = SeenOperation Int [SExpr Pos] [Int]
+    | SeenHomomorphism Int Pos [Int]
+    deriving Show
+
+seenLabel :: SeenOp -> Int
+seenLabel (SeenOperation l _ _) = l
+seenLabel (SeenHomomorphism l _ _) = l
+
 data Skel = Skel
     { prot :: Prot,
       kvars :: [Term], -- Skeleton vars
@@ -43,23 +52,26 @@ data Skel = Skel
       parent :: Maybe Int,      -- Parent from the input
       -- Seen preskeletons isomorphic to cohort members
       -- with their operation field
-      seen :: [(Int, [SExpr Pos], [Int])],
+      seen :: [SeenOp],         -- Repeated cohort members and coverage links
       alist :: [SExpr Pos] }
     deriving Show
 
-homomorphism :: Skel -> Skel -> [Int] -> [Env]
-homomorphism k k' mapping =
+type TraceMatcher = Trace -> Trace -> (Gen, Env) -> [(Gen, Env)]
+
+homomorphism :: TraceMatcher -> Skel -> Skel -> [Int] -> [Env]
+homomorphism matchTrace k k' mapping =
     if L.length mapping == L.length (ktraces k)
     then
         let gg = gmerge (kgen k) (kgen k') in
         let strandids = take (L.length (ktraces k)) [0..] in
-        let ge = foldM (matchStrand k k' mapping) (gg, emptyEnv) strandids in
+        let ge = foldM (matchStrand matchTrace k k' mapping) (gg, emptyEnv) strandids in
         map snd ge
     else []
 
-matchStrand :: Skel -> Skel -> [Int] -> (Gen, Env) -> Int -> [(Gen, Env)]
-matchStrand k k' mapping env s =
-    matchTraces (ktraces k !! s) (ktraces k' !! s') env
+matchStrand :: TraceMatcher -> Skel -> Skel -> [Int] -> (Gen, Env) -> Int ->
+               [(Gen, Env)]
+matchStrand matchTrace k k' mapping env s =
+    matchTrace (ktraces k !! s) (ktraces k' !! s') env
     where
       s' = mapping !! s
 
@@ -76,8 +88,25 @@ matchTraces (Out t : c) (Out t' : c') env =
 matchTraces _ _ _ = []
 
 mtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
-mtwa k k' mapping =
-    case homomorphism k k' mapping of
+mtwa = mtwaWith matchTraces
+
+-- Coverage matches the source trace against a prefix of the target trace.
+coverageMtwa :: Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
+coverageMtwa source target mapping
+    | any (\s -> s < 0 || s >= targetCount) mapping = Nothing
+    | length (L.nub mapping) /= length mapping = Nothing
+    | otherwise = mtwaWith matchSourcePrefix source target mapping
+    where
+      targetCount = length (ktraces target)
+      matchSourcePrefix patternTrace targetTrace env
+          | length targetTrace < height = []
+          | otherwise = matchTraces patternTrace (take height targetTrace) env
+          where
+            height = length patternTrace
+
+mtwaWith :: TraceMatcher -> Skel -> Skel -> [Int] -> Maybe [(SExpr (), SExpr ())]
+mtwaWith matchTrace k k' mapping =
+    case homomorphism matchTrace k k' mapping of
       [] -> Nothing
       env : _ ->
           Just (map (displayMaplet (kctx k) rangeCtx) maplets)

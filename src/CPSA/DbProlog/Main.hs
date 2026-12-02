@@ -64,10 +64,15 @@ sexprs h (x : xs) =
       hPutStr h "]"
 
 sexpr :: Handle -> SExpr a -> IO ()
-sexpr h (S _ []) = -- This should never happen
+sexpr h (S _ name) =
+    hPutStr h (prologAtom (normalizeSymbol name))
+    where
+      normalizeSymbol [] = []
+      normalizeSymbol (c : cs) = map toUnderScore (toLower c : cs)
+{- sexpr h (S _ []) = -- This should never happen
     hPutStr h []
 sexpr h (S _ (c : s)) = -- Ensure symbol is a Prolog constant
-    hPutStr h (map toUnderScore (toLower c : s))
+    hPutStr h (map toUnderScore (toLower c : s)) -}
 sexpr h (Q _ q) =
     do
       hPutStr h "\""
@@ -81,6 +86,20 @@ sexpr h (L _ xs) =
 toUnderScore :: Char -> Char
 toUnderScore '-' = '_'
 toUnderScore c = c
+
+prologAtom :: String -> String
+prologAtom name@(c : cs)
+    | lower c && all identifierChar cs = name
+    where
+      lower x = 'a' <= x && x <= 'z'
+      identifierChar x =
+          lower x || ('A' <= x && x <= 'Z') ||
+          ('0' <= x && x <= '9') || x == '_'
+prologAtom name = "'" ++ concatMap escape name ++ "'"
+    where
+      escape '\'' = "''"
+      escape '\\' = "\\\\"
+      escape c = [c]
 
 rest :: Handle -> [SExpr a] -> IO ()
 rest _ [] =
