@@ -1489,7 +1489,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (8 0)
     (ch-msg priv-stor-1 (cat pt-1 (pv self l-0))))
-  (strand-map 0 1 2 4 5 6 7 8 3)
+  (strand-map 0 1 2 8 3 4 5 6 7)
   (traces
     ((load priv-stor (cat pt (pv a l-0)))
       (recv (sig (body b (exp (gen) l) (pubk "sig" b)) (privk "sig" b)))
@@ -1565,7 +1565,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (8 0)
     (ch-msg priv-stor-2 (cat pt-3 (pv self-0 l-0))))
-  (strand-map 0 1 2 3 5 6 7 8 4)
+  (strand-map 0 1 2 3 8 4 5 6 7)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv
@@ -2031,7 +2031,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l (5 0)
     (ch-msg priv-stor-1 (cat pt-2 (pv self l))))
-  (strand-map 0 1 2 4 5 6 3)
+  (strand-map 0 1 2 6 3 4 5)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv (sig (body b (exp (gen) l) (pubk "sig" b)) (privk "sig" b)))
@@ -2419,7 +2419,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l (7 0)
     (ch-msg priv-stor-1 (cat pt-1 (pv self l))))
-  (strand-map 0 1 2 4 5 6 7 3)
+  (strand-map 0 1 2 7 3 4 5 6)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv (sig (body b (exp (gen) l) (pubk "sig" b)) (privk "sig" b)))
@@ -4737,7 +4737,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (9 0)
     (ch-msg priv-stor-2 (cat pt-2 (pv self-0 l-0))))
-  (strand-map 0 1 2 4 5 6 7 8 9 3)
+  (strand-map 0 1 2 9 3 4 5 6 7 8)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv
@@ -5552,7 +5552,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (9 0)
     (ch-msg priv-stor-1 (cat pt-1 (pv self l-0))))
-  (strand-map 0 1 2 4 5 6 7 8 9 3)
+  (strand-map 0 1 2 9 3 4 5 6 7 8)
   (traces
     ((load priv-stor (cat pt (pv a l-0)))
       (recv (sig (body b (exp (gen) l) (pubk "sig" b)) (privk "sig" b)))
@@ -7052,7 +7052,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (2 0)
     (ch-msg priv-stor-1 (cat pt-1 (pv self l-0))))
-  (strand-map 0 1 2 4 5 6 3)
+  (strand-map 0 1 2 6 3 4 5)
   (traces
     ((load priv-stor (cat pt (pv a l-0)))
       (recv (sig (body b (exp (gen) l) (pubk "sig" b)) (privk "sig" b)))
@@ -24766,7 +24766,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (2 0)
     (ch-msg priv-stor-2 (cat pt-3 (pv self-0 l-0))))
-  (strand-map 0 1 2 3 5 6 4)
+  (strand-map 0 1 2 3 6 4 5)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv

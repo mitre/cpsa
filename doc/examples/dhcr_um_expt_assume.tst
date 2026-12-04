@@ -102900,7 +102900,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-1 (7 0)
     (ch-msg priv-stor-0 (cat pt-1 (pv self l-1))))
-  (strand-map 0 1 2 3 5 6 7 4)
+  (strand-map 0 1 2 3 7 4 5 6)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv
@@ -103050,7 +103050,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-0 (7 0)
     (ch-msg priv-stor-0 (cat pt-1 (pv self l-0))))
-  (strand-map 0 1 2 3 5 6 7 4)
+  (strand-map 0 1 2 3 7 4 5 6)
   (traces
     ((load priv-stor (cat pt (pv a l)))
       (recv
@@ -115866,7 +115866,7 @@
   (rule scissorsRule)
   (operation nonce-test (added-strand ltx-disclose 3) l-1 (9 0)
     (ch-msg priv-stor-0 (cat pt-1 (pv self l-1))))
-  (strand-map 0 1 2 3 5 6 7 8 9 4)
+  (strand-map 0 1 2 3 9 4 5 6 7 8)
   (traces
     ((load priv-stor (cat pt (pv a l-0)))
       (recv
