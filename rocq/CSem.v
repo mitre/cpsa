@@ -1509,8 +1509,7 @@ Proof.
     eapply Sim_stmts in G; eauto.
 Qed.
 
-(** The desired simulation between abstract and concrete statement
-    sequences *)
+(** Simulation between abstract and concrete statement sequences. *)
 
 Lemma stmt_list_sem_sim_csem:
   forall stmts ev tr us outs ev' cev rs

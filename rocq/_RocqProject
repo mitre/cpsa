@@ -1,4 +1,4 @@
--R . Roletran --no-rocq-package-warning
+-R . Roletran
 Intro.v
 Preamble.v
 Monad.v

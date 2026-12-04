@@ -1,3 +1,11 @@
+2026-12-04 Paul D. Rowe <prowe@mitre.org>
+	* rocq/_RocqProject, rocq/Examples/_RocqProject: Remove the
+	warning-suppression option that Rocq 9.2 does not recognize.
+
+	* rocq/{Intro,Unilateral_proof,Alt_sem,CSem}.v: Reflow
+	documentation comments and shorten headings to eliminate
+	overfull lines in the generated PDF.
+
 2026-12-02 Paul D. Rowe <prowe@mitre.org>
 	* src/CPSA/Db/{Loader,Structs,Tree,Displayer}.hs: Parse and
 	validate homomorphism-check seen operations. Reconstruct strand
