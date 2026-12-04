@@ -15,7 +15,10 @@ body.tex:	$(VTEXFILES) $(PROJ)
 	-rm body.tex
 	for i in $(COQMF_VFILES); do echo "\\include{$$i}" >> body.tex; done
 
+# A clean build can gain contents pages on the second pass.
+# The third pass prints the resulting page numbers.
 $(DOC):	$(TEXFILES)
+	pdflatex $(DOC:.pdf=)
 	pdflatex $(DOC:.pdf=)
 	pdflatex $(DOC:.pdf=)
 

@@ -31,7 +31,7 @@
 	Add regressions for forward trace extension and rule-driven
 	strand compression. Refresh the four affected open-closed
 	analysis expectations in doc/examples/.
-	
+
 2026-11-20 Paul D. Rowe <prowe@mitre.org>
 	* cpsatst, tst/README, tst/regressions/README.md: Select duplicate
 	basenames in .scm, .prot, .lsp preference order and explicitly

@@ -33,7 +33,7 @@ CPSA NEWS -- history of user-visible changes.
    generalization to listener deletion and compares the resulting
    candidates using point-of-view-preserving, strand-injective
    homomorphisms. Candidates covered by more general candidates are
-   excluded from the reported shapes. The --generalize runtime option 
+   excluded from the reported shapes. The --generalize runtime option
    selects the previous generalization method.
 
    With file output (-o), CPSA initially writes (shape candidate)
@@ -138,11 +138,11 @@ CPSA NEWS -- history of user-visible changes.
 ** Updated VS Code extension dependencies, including flatted and
    serialize-javascript, and removed a redundant activation event.
 
-** Known limitations: CPSA allows a defskeleton to include a goal whose 
-   antecedent does not correspond to the point of view. The semantics of 
-   such inputs is not guaranteed to be coherent. Equality conclusions with 
-   two unbound existential operands can still cause a crash. Regression 
-   examples for these limitations are retained separately from the passing 
+** Known limitations: CPSA allows a defskeleton to include a goal whose
+   antecedent does not correspond to the point of view. The semantics of
+   such inputs is not guaranteed to be coherent. Equality conclusions with
+   two unbound existential operands can still cause a crash. Regression
+   examples for these limitations are retained separately from the passing
    suite. Under --generalize, variable separation also retains its
    known limitations for long-term-key arguments and exponent
    variables; the default shape-identification path does not use those
