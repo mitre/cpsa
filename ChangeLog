@@ -19,6 +19,18 @@
 	* src/CPSA/DbProlog/Main.hs (sexpr, prologAtom): Quote and escape
 	symbols that require Prolog atom quoting after normalization.
 	Preserve escape-set markers such as /* in the resulting atoms.
+
+	* src/CPSA/Db/{Displayer,Structs}.hs: Match each parent trace
+	against a prefix of its mapped child trace when reconstructing
+	forward strand and term mappings.
+
+	* src/CPSA/Strand.hs (rCompress): Renumber the child indices
+	in forward strand maps after rule-driven strand compression.
+
+	* tests/check-db-coverage.py, tst/regressions/rule-strand-map.*:
+	Add regressions for forward trace extension and rule-driven
+	strand compression. Refresh the four affected open-closed
+	analysis expectations in doc/examples/.
 	
 2026-11-20 Paul D. Rowe <prowe@mitre.org>
 	* cpsatst, tst/README, tst/regressions/README.md: Select duplicate

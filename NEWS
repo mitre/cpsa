@@ -68,6 +68,10 @@ CPSA NEWS -- history of user-visible changes.
    their strand and term mappings. cpsa4dbprolog quotes atoms such as
    'n/*' so SWI-Prolog can load databases containing escape-set markers.
 
+** Fixed forward strand mappings when a derivation step extends or
+   merges strands. cpsa4db now reports the corresponding strand and
+   term mappings for these steps.
+
 ** Added receive-before-originate alternatives during augmentation and
    contraction. These alternatives recover executions previously lost
    when a proposed strand or substitution appeared to introduce an
